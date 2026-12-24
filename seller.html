@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#25265e">
+  <title>Кабинети фурӯшанда — Бозорча</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header id="siteHeader" class="top"></header>
+<main>
+  <section aria-labelledby="pageTitle">
+    <div class="intro">
+      <p class="eyebrow">Барои соҳибкорон</p>
+      <h2 id="pageTitle">Кабинети фурӯшанда</h2>
+      <p>Дукони худро идора кунед ва маҳсулоти худро ба харидорон нишон диҳед.</p>
+    </div>
+
+    <div id="authBox" class="form" hidden>
+      <h2 id="authTitle">Ворид</h2>
+      <form id="authForm">
+        <label>Почтаи электронӣ
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>Рамз (на кам аз 6 аломат)
+          <input name="password" type="password" minlength="6" autocomplete="current-password" required>
+        </label>
+        <button id="authSubmit" type="submit" class="btn">Ворид</button>
+      </form>
+      <p id="authError" class="error" hidden></p>
+      <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабти ном шавам</button>
+    </div>
+
+    <div id="logoutBar" class="logout" hidden>
+      <span id="userEmail" class="muted"></span>
+      <button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button>
+    </div>
+
+    <p id="storeNotice" class="notice" hidden></p>
+
+    <form id="storeForm" class="form" hidden>
+      <h2>Дукони худро сабт кунед</h2>
+      <label>Номи дукон
+        <input name="name" required>
+      </label>
+      <label>Телефон
+        <input name="phone" type="tel" inputmode="tel" required>
+      </label>
+      <label>WhatsApp (рақам)
+        <input name="whatsapp" type="tel" inputmode="tel">
+      </label>
+      <label>Telegram (@ном)
+        <input name="telegram">
+      </label>
+      <button type="submit" class="btn">Сабт кардан</button>
+    </form>
+
+    <div id="productBox" hidden>
+      <section class="dashboard-card" aria-labelledby="subscriptionTitle">
+        <h2 id="subscriptionTitle">Обунаи фурӯшанда</h2>
+        <p class="price">100 <small>сомонӣ дар як моҳ</small></p>
+        <p class="muted">Пардохт ва ҳолати обуна ҳанӯз ба сервер пайваст нашудаанд. Санаи анҷом, маҳдуд кардани боркуниҳо ва нигоҳдории маводро бояд танзим кард.</p>
+      </section>
+      <section class="dashboard-card" aria-labelledby="statsTitle">
+        <h2 id="statsTitle">Омор</h2>
+        <p class="muted">Омори тамошо ва фармоишҳо ҳанӯз аз сервер дастрас нест.</p>
+      </section>
+      <h2 id="storeName"></h2>
+      <form id="productForm" class="form">
+        <h3>Маҳсулоти нав</h3>
+        <label>Номи маҳсулот
+          <input name="name" required>
+        </label>
+        <label>Нарх (сомонӣ)
+          <input name="price" type="number" min="0" step="0.01" required>
+        </label>
+        <label>Расм
+          <input name="photo" type="file" accept="image/*">
+        </label>
+        <div class="geo">
+          <button type="button" id="geoBtn" class="btn ghost">Ҷойгиршавиро гирифтан</button>
+          <span id="geoStatus" class="muted"></span>
+        </div>
+        <button type="submit" class="btn">Нашр кардан</button>
+      </form>
+
+      <h3>Маҳсулотҳои шумо</h3>
+      <ul id="myProducts" class="list"></ul>
+    </div>
+  </section>
+</main>
+<footer id="siteFooter"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>

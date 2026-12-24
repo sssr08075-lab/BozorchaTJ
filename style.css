@@ -1,13 +1,13 @@
 :root {
-  --ink: #1d2a44;
-  --ivory: #f7f0e1;
-  --paper: #fffaf0;
-  --pomegranate: #a33a2f;
-  --saffron: #d9a23b;
-  --turq: #2c7c76;
-  --muted: #6d6657;
-  --line: #e2d5b8;
-  --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M8 0 L16 4 L8 8 L0 4Z' fill='%23d9a23b'/%3E%3C/svg%3E");
+  --ink: #25265e;
+  --ivory: #f6f7fb;
+  --paper: #fff;
+  --pomegranate: #25265e;
+  --saffron: #d2a940;
+  --turq: #3f4380;
+  --muted: #686a80;
+  --line: #e2e4ef;
+  --band: linear-gradient(90deg, #d2a940, #f0d78e, #d2a940);
 }
 
 * { box-sizing: border-box; }
@@ -35,7 +35,7 @@ h3 { font-size: 21px; }
   z-index: 5;
   background: var(--ink);
   color: var(--ivory);
-  padding: 16px 16px 22px;
+  padding: 14px max(16px, calc((100% - 960px) / 2)) 16px;
 }
 .top::after {
   content: "";
@@ -43,9 +43,8 @@ h3 { font-size: 21px; }
   left: 0;
   right: 0;
   bottom: 0;
-  height: 8px;
-  background-image: var(--band);
-  background-size: 16px 8px;
+  height: 4px;
+  background: var(--band);
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand h1 {
@@ -54,6 +53,7 @@ h3 { font-size: 21px; }
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+.brand h1 a { color: inherit; text-decoration: none; }
 .mark {
   width: 22px;
   height: 22px;
@@ -63,8 +63,26 @@ h3 { font-size: 21px; }
   box-shadow: inset 0 0 0 4px var(--ink);
   flex: none;
 }
-.back-line { margin: 8px 0 0; }
-.back-line a { color: var(--saffron); }
+.site-nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-top: 12px;
+  padding: 2px 0;
+  scrollbar-width: thin;
+}
+.site-nav a,
+.footer-nav a {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--ivory);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.site-nav a[aria-current="page"] { background: var(--saffron); color: var(--ink); }
+.site-nav a:focus-visible { outline-color: var(--saffron); }
 
 input[type="search"] {
   width: 100%;
@@ -77,30 +95,32 @@ input[type="search"] {
   color: var(--ink);
 }
 
-.tabs { display: flex; gap: 8px; margin-top: 12px; }
-.tab {
-  flex: 1;
-  padding: 9px;
-  border: 1px solid var(--saffron);
-  background: none;
-  color: var(--ivory);
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tab.active { background: var(--saffron); color: var(--ink); }
-
 /* Layout */
-main { padding: 16px; max-width: 720px; margin: 0 auto; }
+main { padding: 20px 16px 32px; max-width: 960px; margin: 0 auto; min-height: 68vh; }
 
 footer {
   text-align: center;
-  padding: 24px 16px 32px;
+  padding: 20px 16px 28px;
   color: var(--muted);
   font-size: 14px;
+  border-top: 1px solid var(--line);
 }
-footer a { color: var(--turq); }
+footer p { margin: 10px 0 0; }
+.footer-nav { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.footer-nav a { color: var(--ink); }
+
+.intro {
+  margin: 0 0 22px;
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff 0%, #f0f1fa 100%);
+  border: 1px solid var(--line);
+}
+.intro h2 { font-size: clamp(26px, 5vw, 36px); }
+.intro p { margin: 0 0 8px; }
+.eyebrow { color: var(--turq); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.search-label { font-size: 14px; }
+.intro input[type="search"] { border: 1px solid var(--line); margin-top: 6px; }
 
 /* Catalog */
 .grid {
@@ -152,6 +172,14 @@ footer a { color: var(--turq); }
   border: 1px solid var(--line);
   margin: 12px 0;
 }
+.dashboard-card {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.dashboard-card h2 { margin-top: 0; }
 .form h2, .form h3 { margin: 0; }
 label {
   display: grid;
@@ -292,4 +320,13 @@ input:focus-visible {
 
 @media (min-width: 640px) {
   .grid { grid-template-columns: repeat(3, 1fr); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .site-nav { margin-top: 0; }
+  main { padding-top: 28px; }
+}
+
+@media (max-width: 380px) {
+  .site-nav a { padding: 8px 9px; font-size: 13px; }
+  .intro { padding: 16px; }
+  .list li, .row { align-items: flex-start; }
 }

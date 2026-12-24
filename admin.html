@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Панели идоракунӣ — BozorchaTJ</title>
+  <meta name="theme-color" content="#25265e">
+  <title>Панели идоракунӣ — Бозорча</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,28 +13,26 @@
 </head>
 <body>
 
-<header class="top">
-  <div class="brand">
-    <span class="mark" aria-hidden="true"></span>
-    <h1>Панели идоракунӣ</h1>
-  </div>
-  <p class="back-line"><a href="index.html">← Ба саҳифаи асосӣ</a></p>
-</header>
+<header id="siteHeader" class="top"></header>
 
 <main>
+  <div class="intro">
+    <p class="eyebrow">Идоракунии бозор</p>
+    <h2 id="pageTitle">Панели администратор</h2>
+  </div>
   <div id="authBox" class="form" hidden>
     <h2 id="authTitle">Ворид</h2>
     <form id="authForm">
-      <label>Почта (email)
+      <label>Почтаи электронӣ
         <input name="email" type="email" autocomplete="email" required>
       </label>
-      <label>Парол
+      <label>Рамз
         <input name="password" type="password" minlength="6" autocomplete="current-password" required>
       </label>
       <button id="authSubmit" type="submit" class="btn">Ворид</button>
     </form>
     <p id="authError" class="error" hidden></p>
-    <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button>
+    <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабти ном шавам</button>
   </div>
 
   <div id="logoutBar" class="logout" hidden>
@@ -43,10 +42,27 @@
 
   <p id="adminDenied" class="notice" hidden>Ин ҳисоб администратор нест.</p>
 
-  <h2>Дуконҳо</h2>
-  <ul id="adminList" class="list" hidden></ul>
+  <div id="adminDashboard" hidden>
+    <section class="dashboard-card" aria-labelledby="analyticsTitle">
+      <h2 id="analyticsTitle">Таҳлили умумӣ</h2>
+      <p class="muted">Маълумоти оморӣ ҳанӯз ба сервер пайваст нашудааст.</p>
+    </section>
+    <section class="dashboard-card" aria-labelledby="subscriptionsTitle">
+      <h2 id="subscriptionsTitle">Обунаҳо</h2>
+      <p class="muted">Идоракунии пардохт, муҳлати обуна ва огоҳии пеш аз ҳазф ҳанӯз танзим нашудааст.</p>
+    </section>
+    <section aria-labelledby="storesTitle">
+      <h2 id="storesTitle">Фурӯшандагон ва дуконҳо</h2>
+      <ul id="adminList" class="list" hidden></ul>
+    </section>
+    <section class="dashboard-card" aria-labelledby="productsTitle">
+      <h2 id="productsTitle">Маҳсулот</h2>
+      <p class="muted">Идоракунии умумии маҳсулот дар сервер ҳанӯз дастрас нест.</p>
+    </section>
+  </div>
 </main>
 
+<footer id="siteFooter"></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 </body>
