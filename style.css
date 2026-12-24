@@ -1,0 +1,295 @@
+:root {
+  --ink: #1d2a44;
+  --ivory: #f7f0e1;
+  --paper: #fffaf0;
+  --pomegranate: #a33a2f;
+  --saffron: #d9a23b;
+  --turq: #2c7c76;
+  --muted: #6d6657;
+  --line: #e2d5b8;
+  --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M8 0 L16 4 L8 8 L0 4Z' fill='%23d9a23b'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: "Manrope", system-ui, sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  margin: 8px 0 12px;
+}
+h2 { font-size: 26px; }
+h3 { font-size: 21px; }
+
+/* Header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ink);
+  color: var(--ivory);
+  padding: 16px 16px 22px;
+}
+.top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background-image: var(--band);
+  background-size: 16px 8px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.mark {
+  width: 22px;
+  height: 22px;
+  background: var(--saffron);
+  transform: rotate(45deg);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 4px var(--ink);
+  flex: none;
+}
+.back-line { margin: 8px 0 0; }
+.back-line a { color: var(--saffron); }
+
+input[type="search"] {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.tabs { display: flex; gap: 8px; margin-top: 12px; }
+.tab {
+  flex: 1;
+  padding: 9px;
+  border: 1px solid var(--saffron);
+  background: none;
+  color: var(--ivory);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab.active { background: var(--saffron); color: var(--ink); }
+
+/* Layout */
+main { padding: 16px; max-width: 720px; margin: 0 auto; }
+
+footer {
+  text-align: center;
+  padding: 24px 16px 32px;
+  color: var(--muted);
+  font-size: 14px;
+}
+footer a { color: var(--turq); }
+
+/* Catalog */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.card img,
+.noimg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--line);
+}
+.card span {
+  display: block;
+  padding: 10px 12px 12px;
+  font-weight: 600;
+}
+
+.empty { color: var(--muted); text-align: center; padding: 24px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.notice {
+  background: #f3e3b8;
+  border-left: 4px solid var(--saffron);
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+/* Forms */
+.form {
+  display: grid;
+  gap: 12px;
+  background: var(--paper);
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin: 12px 0;
+}
+.form h2, .form h3 { margin: 0; }
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+input {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+.geo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 12px 18px;
+  background: var(--pomegranate);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.btn.ghost {
+  background: none;
+  color: var(--pomegranate);
+  border: 1px solid var(--pomegranate);
+}
+.btn.small { padding: 7px 12px; font-size: 14px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+/* Seller list and admin rows */
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+}
+.list li,
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+.list img,
+.list .noimg.small {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+.grow { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.badge {
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--line);
+  margin-top: 4px;
+}
+.badge.approved { background: #cfe6dc; color: var(--turq); }
+.badge.pending { background: #f3e3b8; }
+.badge.rejected { background: #f2d0cb; color: var(--pomegranate); }
+.badge.inactive { background: #e3e0da; }
+
+/* Product detail modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 42, 68, 0.6);
+  display: grid;
+  place-items: end center;
+  z-index: 10;
+}
+.sheet {
+  position: relative;
+  background: var(--ivory);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 18px 18px 0 0;
+  padding: 20px 18px 28px;
+}
+.sheet h2 { margin-top: 0; }
+.sheet .big {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid var(--saffron);
+}
+.close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: 0;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+}
+.price {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--pomegranate);
+  margin: 8px 0 0;
+}
+.price small { font-size: 16px; color: var(--muted); }
+.contacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+@media (min-width: 640px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}
