@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extra.css">
 </head>
 <body>
 
@@ -29,6 +30,26 @@
   </section>
 
   <section id="seller" hidden>
+    <div id="authBox" class="form" hidden>
+      <h2 id="authTitle">Ворид</h2>
+      <form id="authForm">
+        <label>Почта (email)
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>Парол (на кам аз 6 аломат)
+          <input name="password" type="password" minlength="6" autocomplete="current-password" required>
+        </label>
+        <button id="authSubmit" type="submit" class="btn">Ворид</button>
+      </form>
+      <p id="authError" class="error" hidden></p>
+      <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button>
+    </div>
+
+    <div id="logoutBar" class="logout" hidden>
+      <span id="userEmail" class="muted"></span>
+      <button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button>
+    </div>
+
     <p id="storeNotice" class="notice" hidden></p>
 
     <form id="storeForm" class="form" hidden>
@@ -85,6 +106,7 @@
   <a href="admin.html">Панели идоракунӣ</a>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 </body>
 </html>
