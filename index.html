@@ -1,0 +1,654 @@
+<!doctype html><html lang="tg"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Бозори маҳаллӣ</title><style>
+:root{--bg:#f5f3ef;--card:#fff;--text:#1d1d22;--muted:#7a7a85;--acc:#4338a0;--acc2:#eeebff;--warn:#c77d12;--bad:#c0392b;--line:#e6e2da;--r:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+[data-theme=dark]{--bg:#121216;--card:#1d1d24;--text:#eeeef2;--muted:#9a9aa6;--acc:#b4a4ff;--acc2:#302951;--line:#2e2e38}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121216;--card:#1d1d24;--text:#eeeef2;--muted:#9a9aa6;--acc:#b4a4ff;--acc2:#302951;--line:#2e2e38}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;color:var(--acc)}
+main{max-width:1000px;margin:auto;padding:16px}
+.fade{animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bnav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:6}
+.bnav a{display:flex;flex-direction:column;align-items:center;font-size:18px;color:var(--muted);text-decoration:none;gap:2px;min-width:0}
+.bnav a span{font-size:11px;white-space:nowrap}
+.bnav a.on{color:var(--acc)}
+.cartN{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;padding:0 5px;font-size:10px}
+.hero{background:linear-gradient(135deg,var(--acc),#241b60);color:#fff;border-radius:var(--r);padding:20px;margin-bottom:14px}
+.hero h2{margin:0 0 6px}
+.hero p{margin:0 0 12px;opacity:.9}
+.search,input,select,textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.search{width:100%;margin-bottom:12px}
+input,select{min-width:0;flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:7px 14px;white-space:nowrap;cursor:pointer;font:inherit}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{font:inherit;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.btn.light{background:rgba(255,255,255,.2);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.img{height:90px;border-radius:10px;background:var(--acc2);display:flex;align-items:center;justify-content:center;font-size:42px}
+.price{font-weight:700}
+.stock{font-size:12px;color:var(--muted)}
+.stock.low{color:var(--warn)}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qty{display:flex;align-items:center;gap:8px}
+.form{display:grid;gap:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--line);font-size:12px}
+.st-wait{background:#f6e7cf;color:#8a5a00}
+.st-ok{background:var(--acc2);color:var(--acc)}
+.st-no{background:#f8dcd8;color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats .panel b{font-size:20px}
+.bar-row{display:grid;grid-template-columns:140px 1fr 40px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.track{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--acc)}
+.map{width:100%;height:auto;border-radius:var(--r);background:var(--acc2);border:1px solid var(--line);margin-bottom:12px}
+.svgt{font:12px system-ui;fill:var(--text)}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;font-size:14px;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+h2,h3{margin:12px 0 8px}
+a{color:var(--acc)}
+
+:root{--acc:#4338a0;--acc2:#eeebff;--gold:#c99a39} .brand{border-left:3px solid var(--gold);padding-left:8px} main{max-width:640px} .btn{border-radius:12px} .bnav{overflow-x:auto;gap:8px;justify-content:space-around} .bnav a{flex-shrink:0} .hero{border:1px solid var(--gold)}
+</style></head><body data-route="home">
+<header class="top">
+  <div class="brand">🛍️ Бозори маҳаллӣ</div>
+  <button class="btn ghost" data-act="theme" aria-label="Тарҳ">🌓</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="bnav">
+  <a href="#/home">🏠<span>Бозор</span></a>
+  <a href="#/map">🗺️<span>Харита</span></a>
+  <a href="#/cart">🛒<span>Сабад <i class="cartN">0</i></span></a>
+  <a href="#/orders">📦<span>Фармоишҳо</span></a>
+  <a href="#/sell">🏪<span>Фурӯшанда</span></a>
+  <a href="#/admin">🛡️<span>Админ</span></a>
+</nav>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = "bozor-pro-v1";
+const DEF = { lat: 38.5598, lng: 68.7870 };
+const CATS = ["Ҳама", "Электроника", "Либос", "Хона", "Хӯрок", "Кӯдакон"];
+const TYPES = ["Бозор", "Мағоза", "Дукон", "Склад", "Завод", "Фабрика"];
+const ST = { "интизор": "st-wait", "тасдиқ": "st-ok", "таҳвил": "st-ok", "рад": "st-no", "approved": "st-ok", "pending": "st-wait" };
+const SHOP_LABEL = { approved: "тасдиқ", pending: "интизор", "рад": "рад" };
+const COL = { "Бозор": "#c77d12", "Мағоза": "#d35400", "Дукон": "#1e7a4c", "Склад": "#3b6fb6", "Завод": "#8e44ad", "Фабрика": "#16a085" };
+
+const seed = {
+  shops: [
+    { id: "k1", name: "Бозори марказӣ", type: "Бозор (ҷойгоҳ)", address: "Душанбе, маркази шаҳр", lat: 38.5598, lng: 68.7870, phone: "+992 00 000 0001", status: "approved" },
+    { id: "k2", name: "Дукони «Намуна»", type: "Дукон", address: "Душанбе, кӯчаи намунавӣ", lat: 38.5720, lng: 68.7740, phone: "+992 00 000 0002", status: "approved" },
+    { id: "k3", name: "Склади «Норак»", type: "Склад", address: "Душанбе, ҷануб", lat: 38.5450, lng: 68.8100, phone: "+992 00 000 0003", status: "approved" },
+    { id: "k4", name: "Корхонаи намунавӣ", type: "Завод / корхона", address: "Душанбе, шимол", lat: 38.5900, lng: 68.7650, phone: "+992 00 000 0004", status: "pending" }
+  ],
+  items: [
+    { id: "i1", shopId: "k1", title: "Наушники Bluetooth", price: 150, stock: 12, cat: "Электроника", emoji: "🎧" },
+    { id: "i2", shopId: "k2", title: "Куртка зимистонӣ", price: 320, stock: 3, cat: "Либос", emoji: "🧥" },
+    { id: "i3", shopId: "k3", title: "Чойники барқӣ", price: 90, stock: 40, cat: "Хона", emoji: "🫖" },
+    { id: "i4", shopId: "k1", title: "Сумка", price: 110, stock: 20, cat: "Дигар", emoji: "👜" },
+    { id: "i5", shopId: "k2", title: "Пойафзол", price: 260, stock: 8, cat: "Либос", emoji: "👟" },
+    { id: "i6", shopId: "k3", title: "Офтобкаш", price: 110, stock: 15, cat: "Хона", emoji: "🕶️" }
+  ],
+  orders: []
+};
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || structuredClone(seed); } catch (e) { S = structuredClone(seed); }
+S.cart = S.cart || {}; S.buyer = S.buyer || { name: "", phone: "" }; S.pay = S.pay || "card";
+const UI = { q: "", cat: "Ҳама", radius: 5, sort: "dist", myShop: "" };
+let me = { ...DEF, gps: false };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => `${Number(n)} сом.`;
+const badge = s => `<span class="badge ${ST[s] || ""}">${esc(s)}</span>`;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
+const shopOf = id => S.shops.find(s => s.id === id);
+const itemOf = id => S.items.find(i => i.id === id);
+const approved = () => S.shops.filter(s => s.status === "approved");
+const cartCount = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
+function dist(a, b, c, d) {
+  const R = 6371, t = x => x * Math.PI / 180;
+  const h = Math.sin(t(c - a) / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(t(d - b) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const shopDist = s => dist(me.lat, me.lng, s.lat, s.lng);
+function getLoc(ok, fail) {
+  if (!navigator.geolocation) return fail();
+  navigator.geolocation.getCurrentPosition(p => ok(p.coords.latitude, p.coords.longitude), fail, { timeout: 8000 });
+}
+
+// ---------- Views ----------
+function home() {
+  return `
+  <section class="hero">
+    <h2>Харидан аз наздикӣ</h2>
+    <p>Бинед, ки дар бозор ва дукони наздики шумо чӣ ҳаст, ва пешпардохт заказ кунед.</p>
+    <button class="btn light" data-act="locate">📍 Ҷойгиршавии ман</button>
+    <span class="small" style="color:#fff;opacity:.85;margin-left:8px">${me.gps ? "GPS фаъол" : "Маркази Душанбе"}</span>
+  </section>
+  <input class="search" data-in="q" value="${esc(UI.q)}" placeholder="Ҷустуҷӯи мол...">
+  <div class="chips">${CATS.map(c => `<button class="chip${UI.cat === c ? " on" : ""}" data-act="cat" data-v="${c}">${c}</button>`).join("")}</div>
+  <div class="bar2">
+    <label class="small">Радиус <select data-in="radius">${[2, 5, 20, 100].map(r => `<option value="${r}"${UI.radius == r ? " selected" : ""}>${r === 100 ? "ҳама" : "то " + r + " км"}</option>`).join("")}</select></label>
+    <label class="small">Тартиб <select data-in="sort"><option value="dist"${UI.sort === "dist" ? " selected" : ""}>Наздиктар</option><option value="price"${UI.sort === "price" ? " selected" : ""}>Арзонтар</option></select></label>
+  </div>
+  <div id="grid" class="grid"></div>`;
+}
+function gridRender() {
+  const g = $("grid"); if (!g) return;
+  const q = UI.q.trim().toLowerCase();
+  const rows = S.items
+    .filter(i => i.stock > 0 && (UI.cat === "Ҳама" || i.cat === UI.cat) && i.title.toLowerCase().includes(q))
+    .map(i => { const s = shopOf(i.shopId); return { i, s, d: s ? shopDist(s) : Infinity }; })
+    .filter(x => x.s && x.s.status === "approved" && (UI.radius >= 100 || x.d <= UI.radius))
+    .sort((a, b) => UI.sort === "price" ? a.i.price - b.i.price : a.d - b.d);
+  g.innerHTML = rows.length ? rows.map(({ i, s, d }) => `
+    <article class="card">
+      <div class="img">${esc(i.emoji || "📦")}</div>
+      <strong>${esc(i.title)}</strong>
+      <span class="small">${esc(s.name)} · ${d.toFixed(1)} км</span>
+      <div class="row2"><span class="price">${money(i.price)}</span><span class="stock${i.stock <= 3 ? " low" : ""}">${i.stock} дона</span></div>
+      <div class="bar2"><button class="btn ghost" data-act="shop" data-v="${s.id}">Дукон</button><button class="btn" data-act="add" data-v="${i.id}">＋ Сабад</button></div>
+    </article>`).join("") : `<div class="empty">Ба ин ҷустуҷӯ ва радиус мол нест</div>`;
+}
+function map() {
+  const pts = approved();
+  const lats = [...pts.map(s => s.lat), me.lat], lngs = [...pts.map(s => s.lng), me.lng];
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const W = 600, H = 380, P = 50;
+  const rl = Math.max(maxLat - minLat, 0.01), rg = Math.max(maxLng - minLng, 0.01);
+  const X = lng => P + (lng - minLng) / rg * (W - 2 * P), Y = lat => P + (maxLat - lat) / rl * (H - 2 * P);
+  const pins = pts.map(s => `
+    <g data-act="shop" data-v="${s.id}" style="cursor:pointer">
+      <circle cx="${X(s.lng)}" cy="${Y(s.lat)}" r="14" fill="${COL[s.type] || "#555"}" stroke="#fff" stroke-width="3"/>
+      <text x="${X(s.lng)}" y="${Y(s.lat) + 30}" text-anchor="middle" class="svgt">${esc(s.name)}</text>
+    </g>`).join("");
+  const meP = `<circle cx="${X(me.lng)}" cy="${Y(me.lat)}" r="7" fill="#2f80ed" stroke="#fff" stroke-width="2"/>`;
+  const list = [...pts].sort((a, b) => shopDist(a) - shopDist(b)).map(s => `
+    <div class="row"><a href="#/shop/${s.id}">${esc(s.name)}</a>
+    <span class="small">${esc(s.type)} · ${shopDist(s).toFixed(1)} км · ${S.items.filter(i => i.shopId === s.id && i.stock > 0).length} мол</span></div>`).join("");
+  return `<h2>Харита</h2>
+    <p class="small">Нуқтаҳо — дукону бозорҳо, нуқтаи кабуд — шумо. Пахш кунед, то дукон кушода шавад.</p>
+    <svg viewBox="0 0 ${W} ${H}" class="map">${pins}${meP}</svg>
+    <div class="panel">${list || '<div class="empty">Дукон нест</div>'}</div>`;
+}
+function shop(id) {
+  const s = shopOf(id);
+  if (!s || s.status !== "approved") return `<div class="empty">Дукон ёфт нашуд</div>`;
+  const items = S.items.filter(i => i.shopId === id);
+  return `<a href="#/map" class="small">← Харита</a>
+    <section class="panel"><h2 style="margin:0">${esc(s.name)}</h2>
+      <span class="badge">${esc(s.type)}</span>
+      <p class="small">📍 ${esc(s.address)} · ${shopDist(s).toFixed(1)} км · ☎ ${esc(s.phone || "—")}</p></section>
+    <div class="grid">${items.map(i => `
+      <article class="card">
+        <div class="img">${esc(i.emoji || "📦")}</div>
+        <strong>${esc(i.title)}</strong>
+        <div class="row2"><span class="price">${money(i.price)}</span><span class="stock${i.stock <= 3 ? " low" : ""}">${i.stock} дона</span></div>
+        ${i.stock > 0 ? `<button class="btn" data-act="add" data-v="${i.id}">＋ Сабад</button>` : `<span class="small">Тамом шудааст</span>`}
+      </article>`).join("") || '<div class="empty">Мол нест</div>'}</div>`;
+}
+function cart() {
+  const lines = Object.entries(S.cart).map(([id, q]) => ({ i: itemOf(id), q })).filter(x => x.i && x.q > 0);
+  const total = lines.reduce((a, x) => a + x.i.price * x.q, 0);
+  return `<h2>Сабад</h2>
+    ${lines.map(({ i, q }) => `
+      <div class="row">
+        <span>${esc(i.emoji || "📦")} ${esc(i.title)} <span class="small">· ${esc(shopOf(i.shopId)?.name || "")}</span></span>
+        <span class="qty"><button class="btn ghost" data-act="dec" data-v="${i.id}">−</button><b>${q}</b><button class="btn ghost" data-act="inc" data-v="${i.id}">＋</button></span>
+        <b>${money(i.price * q)}</b>
+      </div>`).join("") || '<div class="empty">Сабад холӣ аст</div>'}
+    <div class="panel form" style="margin-top:14px">
+      <input data-in="bname" value="${esc(S.buyer.name)}" placeholder="Номи шумо">
+      <input data-in="bphone" value="${esc(S.buyer.phone)}" placeholder="Телефон">
+      <select data-in="pay">
+        <option value="card"${S.pay === "card" ? " selected" : ""}>Пешпардохт бо корт (демо)</option>
+        <option value="mobile"${S.pay === "mobile" ? " selected" : ""}>Пардохти мобилӣ (демо)</option>
+      </select>
+      <div class="row2"><strong>Ҷамъ: ${money(total)}</strong>
+        <button class="btn" data-act="checkout"${lines.length ? "" : " disabled"}>Пешпардохт ва заказ</button></div>
+      <p class="small">Заказ ба ҳар дукон алоҳида меравад. Пардохти воқеӣ ҳанӯз пайваст нест.</p>
+    </div>`;
+}
+function orders() {
+  return `<h2>Фармоишҳо</h2>
+    ${S.orders.map(o => `
+      <article class="panel">
+        <div class="row"><strong>${esc(shopOf(o.shopId)?.name || "Дукон")}</strong>${badge(o.status)}</div>
+        <div class="small">${esc(o.date)} · ${esc(o.buyer)} · ${esc(o.phone)}</div>
+        ${o.lines.map(l => `<div class="small">${esc(l.title)} × ${l.qty} — ${money(l.price * l.qty)}</div>`).join("")}
+        <div class="row"><span class="small">Пешпардохт: ${esc(o.pay)}</span><b>${money(o.total)}</b></div>
+      </article>`).join("") || '<div class="empty">Фармоиш нест</div>'}`;
+}
+function sell() {
+  const mine = S.shops;
+  const sid = shopOf(UI.myShop) ? UI.myShop : (mine[0]?.id || "");
+  const items = S.items.filter(i => i.shopId === sid);
+  const incoming = S.orders.filter(o => o.shopId === sid);
+  const maxS = Math.max(1, ...items.map(i => i.stock));
+  const sales = incoming.filter(o => o.status === "тасдиқ").reduce((a, o) => a + o.total, 0);
+  return `<h2>Фурӯшанда</h2>
+    <div class="panel"><label class="small">Дукони шумо
+      <select data-in="myShop">${mine.map(s => `<option value="${s.id}"${s.id === sid ? " selected" : ""}>${esc(s.name)}${s.status === "pending" ? " (дар интизор)" : ""}</option>`).join("")}</select></label></div>
+    <div class="stats">
+      <div class="panel"><span class="small">Молҳо</span><b>${items.length}</b></div>
+      <div class="panel"><span class="small">Фурӯши тасдиқшуда</span><b>${money(sales)}</b></div>
+      <div class="panel"><span class="small">Дархости нав</span><b>${incoming.filter(o => o.status === "интизор").length}</b></div>
+    </div>
+    <h3>Қолдиқи анбор</h3>
+    <div class="panel">${items.map(i => `
+      <div class="bar-row"><span>${esc(i.title)}</span><div class="track"><div class="fill" style="width:${i.stock / maxS * 100}%"></div></div><b>${i.stock}</b></div>`).join("") || '<span class="small">Мол нест</span>'}</div>
+    <h3>Дархостҳо</h3>
+    ${incoming.map(o => `
+      <article class="panel">
+        <div class="row"><span>${esc(o.buyer)} · ${esc(o.phone)}</span>${badge(o.status)}</div>
+        ${o.lines.map(l => `<div class="small">${esc(l.title)} × ${l.qty}</div>`).join("")}
+        <div class="small">Ҷамъ: ${money(o.total)} · ${esc(o.pay)}</div>
+        ${o.status === "интизор" ? `<div class="bar2"><button class="btn" data-act="acc" data-v="${o.id}">Тасдиқ</button><button class="btn ghost" data-act="rej" data-v="${o.id}">Рад</button></div>` : ""}
+      </article>`).join("") || '<div class="empty">Дархост нест</div>'}
+    <h3>Таҳрири қолдиқ</h3>
+    <div class="panel">${items.map(i => `
+      <div class="row"><span>${esc(i.title)}</span><span class="small">${money(i.price)}</span>
+      <input type="number" min="0" value="${i.stock}" data-in="stock" data-id="${i.id}" style="max-width:110px"></div>`).join("") || '<span class="small">Мол нест</span>'}</div>
+    <form class="panel form" data-form="item"><h3 style="margin:0">Илова кардани мол</h3>
+      <input type="hidden" name="shop" value="${sid}">
+      <input name="title" placeholder="Номи мол" required>
+      <div class="bar2"><input name="price" type="number" min="1" placeholder="Нарх" required><input name="stock" type="number" min="0" placeholder="Миқдор" required></div>
+      <select name="cat">${CATS.slice(1).map(c => `<option>${c}</option>`).join("")}</select>
+      <button class="btn" type="submit">Илова кардан</button></form>
+    <form class="panel form" data-form="shop"><h3 style="margin:0">Сабти дукон, бозор, склад ё завод</h3>
+      <input name="name" placeholder="Ном" required>
+      <select name="type">${TYPES.map(t => `<option>${t}</option>`).join("")}</select>
+      <input name="address" placeholder="Суроға" required>
+      <div class="bar2"><button class="btn ghost" type="button" data-act="geo">📍 GPS</button>
+        <input name="lat" id="glat" placeholder="lat" required><input name="lng" id="glng" placeholder="lng" required></div>
+      <input name="phone" placeholder="Телефон" required>
+      <label class="small">Акси патент ё шиноснома (дар намоиш танҳо ном сабт мешавад)<input type="file" name="doc" accept="image/*"></label>
+      <button class="btn" type="submit">Барои тасдиқ фиристодан</button>
+      <p class="small">Пас аз тасдиқи админ дукон дар харита ва бозор пайдо мешавад.</p></form>`;
+}
+function admin() {
+  const pend = S.shops.filter(s => s.status === "pending");
+  return `<h2>Админ</h2>
+    <div class="stats">
+      <div class="panel"><span class="small">Дукон</span><b>${S.shops.length}</b></div>
+      <div class="panel"><span class="small">Мол</span><b>${S.items.length}</b></div>
+      <div class="panel"><span class="small">Заказ</span><b>${S.orders.length}</b></div>
+    </div>
+    <h3>Дар интизори тасдиқ (${pend.length})</h3>
+    ${pend.map(s => `
+      <article class="panel">
+        <div class="row"><div><b>${esc(s.name)}</b>
+          <div class="small">${esc(s.type)} · ${esc(s.address)} · ${Number(s.lat).toFixed(4)}, ${Number(s.lng).toFixed(4)}</div></div>
+          <div class="bar2"><button class="btn" data-act="okshop" data-v="${s.id}">Тасдиқ</button>
+          <button class="btn ghost" data-act="noshop" data-v="${s.id}">Рад</button></div></div>
+      </article>`).join("") || '<div class="empty">Нест</div>'}
+    <h3>Ҳамаи дуконҳо</h3>
+    <div class="panel">${S.shops.map(s => `
+      <div class="row"><span>${esc(s.name)}</span>${badge(SHOP_LABEL[s.status] || s.status)}</div>`).join("")}</div>`;
+}
+
+const views = { home, map, shop, cart, orders, sell, admin };
+
+function render() {
+  const parts = (location.hash || "#/home").slice(2).split("/");
+  const r = parts[0] || "home", arg = parts[1];
+  const app = $("app");
+  app.innerHTML = (views[r] || home)(arg);
+  app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade");
+  if (r === "home") gridRender();
+  if (r === "admin") admRows();
+  document.querySelectorAll(".bnav a").forEach(a => a.classList.toggle("on", a.getAttribute("href").slice(2).split("/")[0] === r));
+  document.querySelectorAll(".cartN").forEach(n => n.textContent = cartCount());
+}
+window.addEventListener("hashchange", render);
+
+// ---------- Actions ----------
+function decide(id, ok) {
+  const o = S.orders.find(x => x.id === id);
+  if (!o || o.status !== "интизор") return;
+  if (ok) {
+    const short = o.lines.some(l => !itemOf(l.itemId) || itemOf(l.itemId).stock < l.qty);
+    if (short) { o.status = "рад"; toast("Анбор кам аст, рад шуд"); }
+    else { o.lines.forEach(l => itemOf(l.itemId).stock -= l.qty); o.status = "тасдиқ"; toast("Тасдиқ шуд"); }
+  } else { o.status = "рад"; toast("Рад шуд"); }
+  save(); render();
+}
+function setShop(id, status) {
+  const s = shopOf(id); if (!s) return;
+  s.status = status; save(); toast(status === "approved" ? "Дукон тасдиқ шуд" : "Рад шуд"); render();
+}
+
+const act = {
+  theme() {
+    const d = document.documentElement;
+    const now = d.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    d.dataset.theme = now === "dark" ? "light" : "dark";
+  },
+  locate() {
+    getLoc((a, b) => { me = { lat: a, lng: b, gps: true }; toast("Ҷойгиршавӣ гирифта шуд"); render(); },
+           () => toast("GPS дастрас нест, маркази Душанбе истифода мешавад"));
+  },
+  cat(v) { UI.cat = v; render(); },
+  shop(id) { location.hash = "#/shop/" + id; },
+  add(id) {
+    const it = itemOf(id); if (!it) return;
+    if ((S.cart[id] || 0) >= it.stock) return toast("Миқдори бештар нест");
+    S.cart[id] = (S.cart[id] || 0) + 1; save(); toast("Ба сабад илова шуд"); render();
+  },
+  inc(id) { act.add(id); },
+  dec(id) { S.cart[id] = (S.cart[id] || 0) - 1; if (S.cart[id] <= 0) delete S.cart[id]; save(); render(); },
+  checkout() {
+    const lines = Object.entries(S.cart).map(([id, q]) => ({ i: itemOf(id), q })).filter(x => x.i && x.q > 0);
+    if (!lines.length) return toast("Сабад холӣ аст");
+    if (!S.buyer.name.trim() || !S.buyer.phone.trim()) return toast("Ном ва телефонро нависед");
+    if (lines.some(x => x.q > x.i.stock)) return toast("Баъзе молҳо кам шуданд");
+    const groups = {};
+    lines.forEach(({ i, q }) => { (groups[i.shopId] = groups[i.shopId] || []).push({ itemId: i.id, title: i.title, qty: q, price: i.price }); });
+    Object.entries(groups).forEach(([sid, ls]) => S.orders.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: new Date().toLocaleString(), shopId: sid, buyer: S.buyer.name, phone: S.buyer.phone,
+      pay: S.pay === "mobile" ? "пардохти мобилӣ (демо)" : "корт (демо)",
+      lines: ls, total: ls.reduce((a, l) => a + l.qty * l.price, 0), status: "интизор"
+    }));
+    S.cart = {}; save(); toast("Заказ фиристода шуд"); location.hash = "#/orders";
+  },
+  acc(id) { decide(id, true); },
+  rej(id) { decide(id, false); },
+  okshop(id) { setShop(id, "approved"); },
+  noshop(id) { setShop(id, "рад"); },
+  geo() {
+    getLoc((a, b) => { $("glat").value = a.toFixed(6); $("glng").value = b.toFixed(6); toast("GPS гирифта шуд"); },
+           () => toast("GPS дастрас нест, координатаро дастӣ ворид кунед"));
+  }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (el && act[el.dataset.act]) act[el.dataset.act](el.dataset.v);
+});
+
+const inp = {
+  q(el) { UI.q = el.value; gridRender(); },
+  radius(el) { UI.radius = Number(el.value); gridRender(); },
+  sort(el) { UI.sort = el.value; gridRender(); },
+  bname(el) { S.buyer.name = el.value; save(); },
+  bphone(el) { S.buyer.phone = el.value; save(); },
+  pay(el) { S.pay = el.value; save(); },
+  myShop(el) { UI.myShop = el.value; render(); },
+  stock(el) { const it = itemOf(el.dataset.id); if (it) { it.stock = Math.max(0, Math.floor(Number(el.value) || 0)); save(); } }
+};
+document.addEventListener("input", e => {
+  const n = e.target.dataset && e.target.dataset.in;
+  if (n && inp[n]) inp[n](e.target);
+});
+
+const forms = {
+  item(f) {
+    const shop = f.get("shop");
+    if (!shop) return toast("Аввал дукон интихоб кунед");
+    S.items.push({ id: "i" + Date.now().toString(36), shopId: shop, title: f.get("title"), price: Number(f.get("price")),
+      stock: Math.max(0, Math.floor(Number(f.get("stock")))), cat: f.get("cat"), emoji: "📦" });
+    save(); toast("Мол илова шуд"); render();
+  },
+  shop(f) {
+    const lat = Number(f.get("lat")), lng = Number(f.get("lng"));
+    if (!lat || !lng) return toast("Ҷойгиршавӣ лозим аст");
+    S.shops.push({ id: "k" + Date.now().toString(36), name: f.get("name"), type: f.get("type"), address: f.get("address"),
+      lat, lng, phone: f.get("phone"), status: "pending" });
+    save(); toast("Барои тасдиқ фиристода шуд"); render();
+  }
+};
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const k = e.target.dataset.form;
+  if (forms[k]) forms[k](new FormData(e.target));
+});
+
+// ===== Ҳисоби фурӯшанда, ҳимояи бот ва сабти молҳо =====
+S.account = S.account || null; S.otp = S.otp || null; S.otpLog = S.otpLog || []; S.adds = S.adds || [];
+const ITEM_UNITS = ["дона", "кг", "литр", "метр", "ҷуфт"];
+const inTJ = (a, b) => a >= 36.6 && a <= 41.1 && b >= 67.3 && b <= 75.2;
+const ownerShops = () => S.account ? S.shops.filter(s => s.owner === S.account.phone) : [];
+const hp = () => `<div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>`;
+function newCap() { UI.cap = { a: 2 + Math.floor(Math.random() * 8), b: 2 + Math.floor(Math.random() * 8) }; UI.capAt = Date.now(); }
+
+function onboard() {
+  if (!UI.cap) newCap();
+  if (!S.otp) return `<h2>Сабти фурӯшанда</h2>
+    <p class="small">Барои фурӯш ҳисоб лозим аст. Ҳисоб бо рақами телефон ва санҷиши инсон тасдиқ мешавад, то ботҳо ва ҳисобҳои худкор роҳ наёбанд.</p>
+    <form class="panel form" data-form="phone"><h3 style="margin:0">Қадами 1: маълумоти шумо</h3>
+      <input name="name" placeholder="Ном ва насаб" required>
+      <input name="phone" placeholder="Рақами телефон (+992…)" required>
+      <div class="bar2"><span class="small">Санҷиши инсон: ${UI.cap.a} + ${UI.cap.b} = ?</span>
+        <input name="cap" type="number" required style="max-width:120px"></div>
+      ${hp()}<input type="hidden" name="ts" value="${UI.capAt}">
+      <button class="btn" type="submit">Рамзи SMS фиристодан</button></form>`;
+  return `<h2>Сабти фурӯшанда</h2>
+    <form class="panel form" data-form="verify"><h3 style="margin:0">Қадами 2: тасдиқи телефон</h3>
+      <p class="small">Рамз ба ${esc(S.otp.phone)} фиристода шуд. <b>Демо:</b> рамз ${esc(S.otp.code)}</p>
+      <input name="code" inputmode="numeric" placeholder="Рамзи 4-рақамӣ" required>
+      <button class="btn" type="submit">Тасдиқ</button>
+      <button class="btn ghost" type="button" data-act="resend">Рақами дигар</button></form>`;
+}
+
+function shopForm() {
+  return `<form class="panel form" data-form="shop"><h3 style="margin:0">Сабти дукон, бозор, склад ё завод</h3>
+    <input name="name" placeholder="Ном" required>
+    <select name="type">${TYPES.map(t => `<option>${t}</option>`).join("")}</select>
+    <input name="address" placeholder="Суроға" required>
+    <div class="bar2"><button class="btn ghost" type="button" data-act="geo">📍 GPS</button>
+      <input name="lat" id="glat" placeholder="lat" required><input name="lng" id="glng" placeholder="lng" required></div>
+    <label class="small">Акси патент ё шиноснома<input type="file" name="doc" accept="image/*"></label>
+    ${hp()}<input type="hidden" name="ts" value="${Date.now()}">
+    <button class="btn" type="submit">Барои тасдиқ фиристодан</button>
+    <p class="small">Дукон пас аз санҷиши админ ба харита меояд. Ҳар дукон ҷойгиршавии воқеӣ ва ҳуҷҷат лозим дорад.</p></form>`;
+}
+
+function itemForm(sid) {
+  return `<form class="panel form" data-form="item"><h3 style="margin:0">Сабти мол дар дукон</h3>
+    <input type="hidden" name="shop" value="${sid}">
+    <input name="title" placeholder="Номи мол" required>
+    <input name="sku" placeholder="Код ё штрихкод (ихтиёрӣ)">
+    <div class="bar2"><input name="price" type="number" min="1" step="any" placeholder="Нарх (сомонӣ)" required>
+      <input name="stock" type="number" min="0" placeholder="Миқдор дар анбор" required></div>
+    <div class="bar2"><select name="unit">${ITEM_UNITS.map(u => `<option>${u}</option>`).join("")}</select>
+      <select name="cat">${CATS.slice(1).map(c => `<option>${c}</option>`).join("")}</select></div>
+    <button class="btn" type="submit">Сабт кардани мол</button>
+    <p class="small">Молҳо пас аз тасдиқи дукон ба харидорон нишон дода мешаванд. Дар як соат ҳадди 30 мол.</p></form>`;
+}
+
+function sellV2() {
+  if (!S.account || !S.account.verified) return onboard();
+  const mine = ownerShops();
+  if (!shopOf(UI.myShop) || shopOf(UI.myShop).owner !== S.account.phone) UI.myShop = mine[0] ? mine[0].id : "";
+  const sid = UI.myShop, sh = shopOf(sid);
+  const items = S.items.filter(i => i.shopId === sid);
+  const incoming = S.orders.filter(o => o.shopId === sid);
+  const maxS = Math.max(1, ...items.map(i => i.stock));
+  const sales = incoming.filter(o => o.status === "тасдиқ").reduce((a, o) => a + o.total, 0);
+  return `<h2>Кабинети фурӯшанда</h2>
+    <div class="panel row2"><span>👤 <b>${esc(S.account.name)}</b> · ${esc(S.account.phone)}</span>
+      <button class="btn ghost" data-act="logout">Аз ҳисоб баромадан</button></div>
+    ${sh ? `
+    <div class="panel"><label class="small">Дукони шумо
+      <select data-in="myShop">${mine.map(s => `<option value="${s.id}"${s.id === sid ? " selected" : ""}>${esc(s.name)} — ${esc(SHOP_LABEL[s.status] || s.status)}</option>`).join("")}</select></label>
+      ${sh.status !== "approved" ? `<p class="small">То тасдиқи админ дукон ба харидорон нишон дода намешавад.</p>` : ""}</div>
+    <div class="stats">
+      <div class="panel"><span class="small">Молҳо</span><b>${items.length}</b></div>
+      <div class="panel"><span class="small">Фурӯши тасдиқшуда</span><b>${money(sales)}</b></div>
+      <div class="panel"><span class="small">Дархости нав</span><b>${incoming.filter(o => o.status === "интизор").length}</b></div>
+    </div>
+    <h3>Қолдиқи анбор</h3>
+    <div class="panel">${items.map(i => `<div class="bar-row"><span>${esc(i.title)}</span><div class="track"><div class="fill" style="width:${i.stock / maxS * 100}%"></div></div><b>${i.stock}</b></div>`).join("") || '<span class="small">Мол нест</span>'}</div>
+    <h3>Молҳои дукон</h3>
+    <div class="panel">${items.map(i => `<div class="row"><span>${esc(i.title)} <span class="small">${esc(i.sku || "")}</span></span>
+      <span class="small">${money(i.price)}</span><input type="number" min="0" value="${i.stock}" data-in="stock" data-id="${i.id}" style="max-width:110px"></div>`).join("") || '<span class="small">Мол нест</span>'}</div>
+    <h3>Дархостҳо</h3>
+    ${incoming.map(o => `
+      <article class="panel">
+        <div class="row"><span>${esc(o.buyer)} · ${esc(o.phone)}</span>${badge(o.status)}</div>
+        ${o.lines.map(l => `<div class="small">${esc(l.title)} × ${l.qty}</div>`).join("")}
+        <div class="small">Ҷамъ: ${money(o.total)} · ${esc(o.pay)}</div>
+        ${o.status === "интизор" ? `<div class="bar2"><button class="btn" data-act="acc" data-v="${o.id}">Тасдиқ</button><button class="btn ghost" data-act="rej" data-v="${o.id}">Рад</button></div>` : ""}
+      </article>`).join("") || '<div class="empty">Дархост нест</div>'}
+    ${itemForm(sid)}` : `<div class="empty">Ҳанӯз дукон сабт нашудааст. Дукони худро сабт кунед.</div>`}
+    <h3>Сабти дукони нав</h3>
+    ${shopForm()}`;
+}
+
+function adminV2() {
+  const pend = S.shops.filter(s => s.status === "pending");
+  const owners = new Set(S.shops.filter(s => s.owner).map(s => s.owner)).size;
+  return `<h2>Админ</h2>
+    <div class="panel small">Дукон фақат пас аз санҷиши ҳуҷҷат ва ҷойгиршавӣ тасдиқ мешавад. Ҳисоби бе тасдиқи телефон ба харита роҳ намеёбад.</div>
+    <div class="stats">
+      <div class="panel"><span class="small">Дукон</span><b>${S.shops.length}</b></div>
+      <div class="panel"><span class="small">Фурӯшанда</span><b>${owners}</b></div>
+      <div class="panel"><span class="small">Мол</span><b>${S.items.length}</b></div>
+      <div class="panel"><span class="small">Заказ</span><b>${S.orders.length}</b></div>
+    </div>
+    <h3>Дар интизори тасдиқ (${pend.length})</h3>
+    ${pend.map(s => `
+      <article class="panel">
+        <div class="row"><div><b>${esc(s.name)}</b> <span class="small">${esc(s.type)}</span>
+          <div class="small">Фурӯшанда: ${esc(s.owner || "—")} · ${esc(s.address)}</div>
+          <div class="small">GPS: ${Number(s.lat).toFixed(4)}, ${Number(s.lng).toFixed(4)} · Ҳуҷҷат: ${esc(s.doc || "нест")}</div>
+          <div class="small">Молҳо: ${S.items.filter(i => i.shopId === s.id).length}</div></div>
+          <div class="bar2"><button class="btn" data-act="okshop" data-v="${s.id}">Тасдиқ</button>
+          <button class="btn ghost" data-act="noshop" data-v="${s.id}">Рад</button></div></div>
+      </article>`).join("") || '<div class="empty">Нест</div>'}
+    <h3>Ҳамаи дуконҳо</h3>
+    <div class="panel">${S.shops.map(s => `<div class="row"><span>${esc(s.name)}</span>${badge(SHOP_LABEL[s.status] || s.status)}</div>`).join("")}</div>`;
+}
+
+views.sell = sellV2;
+views.admin = adminV2;
+
+act.resend = () => { S.otp = null; save(); render(); };
+act.logout = () => { S.account = null; S.otp = null; save(); toast("Аз ҳисоб баромадед"); render(); };
+
+forms.phone = f => {
+  if (f.get("website")) return toast("Дархост рад шуд");
+  if (Date.now() - Number(f.get("ts")) < 3000) return toast("Лутфан каме интизор шавед");
+  if (Number(f.get("cap")) !== UI.cap.a + UI.cap.b) { newCap(); toast("Ҷавоби санҷиш нодуруст аст"); return render(); }
+  const phone = String(f.get("phone")).replace(/\s+/g, "");
+  if (!/^\+?\d{9,13}$/.test(phone)) return toast("Рақами телефон нодуруст аст");
+  const hour = Date.now() - 3600e3;
+  S.otpLog = S.otpLog.filter(t => t > hour);
+  if (S.otpLog.length >= 3) return toast("Аз ҳад зиёд дархост. Як соат интизор шавед");
+  S.otpLog.push(Date.now());
+  S.otp = { phone, name: String(f.get("name")).trim(), code: String(1000 + Math.floor(Math.random() * 9000)) };
+  save(); toast("Рамз фиристода шуд"); render();
+};
+forms.verify = f => {
+  if (!S.otp) return;
+  if (String(f.get("code")).trim() !== S.otp.code) return toast("Рамз нодуруст аст");
+  S.account = { phone: S.otp.phone, name: S.otp.name || "Фурӯшанда", verified: true, at: new Date().toLocaleString() };
+  S.otp = null; newCap(); save(); toast("Ҳисоб тасдиқ шуд"); render();
+};
+forms.shop = f => {
+  if (!S.account || !S.account.verified) return toast("Аввал ҳисобро тасдиқ кунед");
+  if (f.get("website")) return toast("Дархост рад шуд");
+  if (Date.now() - Number(f.get("ts")) < 3000) return toast("Лутфан каме интизор шавед");
+  const lat = Number(f.get("lat")), lng = Number(f.get("lng"));
+  if (!inTJ(lat, lng)) return toast("Ҷойгиршавии дурусти Тоҷикистон лозим аст (GPS)");
+  const name = String(f.get("name")).trim(), address = String(f.get("address")).trim();
+  if (S.shops.some(s => s.name.toLowerCase() === name.toLowerCase() && s.address.toLowerCase() === address.toLowerCase()))
+    return toast("Ин дукон аллакай сабт шудааст");
+  if (ownerShops().length >= 10) return toast("Ҳадди дуконҳо (10) пур шудааст");
+  const id = "k" + Date.now().toString(36);
+  S.shops.push({ id, owner: S.account.phone, name, type: f.get("type"), address, lat, lng,
+    phone: S.account.phone, doc: (f.get("doc") && f.get("doc").name) || "", status: "pending" });
+  UI.myShop = id; save(); toast("Барои тасдиқи админ фиристода шуд"); render();
+};
+forms.item = f => {
+  if (!S.account || !S.account.verified) return toast("Аввал ҳисобро тасдиқ кунед");
+  const sh = shopOf(f.get("shop"));
+  if (!sh || sh.owner !== S.account.phone) return toast("Дукон ёфт нашуд");
+  const sku = String(f.get("sku")).trim();
+  if (sku && S.items.some(i => i.shopId === sh.id && i.sku === sku)) return toast("Ин код аллакай дар дукон ҳаст");
+  const price = Number(f.get("price")), stock = Math.floor(Number(f.get("stock")));
+  if (!(price > 0) || !(stock >= 0)) return toast("Нарх ва миқдор дуруст нест");
+  S.adds = S.adds.filter(t => t > Date.now() - 3600e3);
+  if (S.adds.length >= 30) return toast("Аз ҳад зиёд молҳои нав. Баъдтар кӯшиш кунед");
+  S.adds.push(Date.now());
+  S.items.push({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), shopId: sh.id,
+    title: String(f.get("title")).trim(), sku, unit: f.get("unit"), price, stock, cat: f.get("cat"), emoji: "📦" });
+  save(); toast("Мол сабт шуд"); render();
+};
+
+// ===== Админ: ҳамаи макон бо категория, суроға ва фурӯшанда =====
+SHOP_LABEL.suspended = "боздошта";
+const FIX = { "Бозор (ҷойгоҳ)": "Бозор", "Завод / корхона": "Завод" };
+S.shops.forEach(s => { s.type = FIX[s.type] || s.type; });
+const ADM = { cat: "Ҳама", st: "all", q: "" };
+const ADM_STATUS = [["all", "Ҳама ҳолатҳо"], ["pending", "Дар интизор"], ["approved", "Тасдиқшуда"], ["suspended", "Боздошташуда"], ["рад", "Рад шуда"]];
+
+function admRows() {
+  const el = $("admRows"); if (!el) return;
+  const q = ADM.q.trim().toLowerCase();
+  const rows = S.shops.filter(s =>
+    (ADM.cat === "Ҳама" || s.type === ADM.cat) &&
+    (ADM.st === "all" || s.status === ADM.st) &&
+    (!q || [s.name, s.address, s.owner || "", s.phone || ""].join(" ").toLowerCase().includes(q)));
+  el.innerHTML = rows.map(s => {
+    const items = S.items.filter(i => i.shopId === s.id).length;
+    const ords = S.orders.filter(o => o.shopId === s.id).length;
+    const acts = s.status === "pending"
+      ? `<button class="btn" data-act="okshop" data-v="${s.id}">Тасдиқ</button><button class="btn ghost" data-act="noshop" data-v="${s.id}">Рад</button>`
+      : s.status === "approved"
+        ? `<button class="btn ghost" data-act="suspend" data-v="${s.id}">Боздоштан</button>`
+        : `<button class="btn" data-act="okshop" data-v="${s.id}">Аз нав тасдиқ</button>`;
+    return `<article class="panel">
+      <div class="row"><div><b>${esc(s.name)}</b> <span class="badge">${esc(s.type)}</span></div>${badge(SHOP_LABEL[s.status] || s.status)}</div>
+      <div class="small">📍 ${esc(s.address)} · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(s.lat)},${Number(s.lng)}">харита</a></div>
+      <div class="small">Фурӯшанда: ${esc(s.owner || "—")} · ☎ ${esc(s.phone || "—")}</div>
+      <div class="small">Ҳуҷҷат: ${esc(s.doc || "нест")} · Молҳо: ${items} · Заказҳо: ${ords}</div>
+      <div class="bar2">${acts}</div></article>`;
+  }).join("") || '<div class="empty">Дуконе бо ин филтр нест</div>';
+}
+
+function adminRegistry() {
+  const owners = {};
+  S.shops.forEach(s => { if (s.owner) (owners[s.owner] = owners[s.owner] || []).push(s); });
+  if (S.account && S.account.verified && !owners[S.account.phone]) owners[S.account.phone] = [];
+  const count = t => S.shops.filter(s => s.type === t).length;
+  return `<h2>Админ: ҳамаи макон</h2>
+    <div class="stats">
+      <div class="panel"><span class="small">Ҳамаи макон</span><b>${S.shops.length}</b></div>
+      <div class="panel"><span class="small">Дар интизор</span><b>${S.shops.filter(s => s.status === "pending").length}</b></div>
+      <div class="panel"><span class="small">Фурӯшандагон</span><b>${Object.keys(owners).length}</b></div>
+      <div class="panel"><span class="small">Молҳо</span><b>${S.items.length}</b></div>
+    </div>
+    <div class="chips">${["Ҳама", ...TYPES].map(c => `<button class="chip${ADM.cat === c ? " on" : ""}" data-act="admcat" data-v="${esc(c)}">${esc(c)}${c === "Ҳама" ? "" : " · " + count(c)}</button>`).join("")}</div>
+    <div class="bar2">
+      <input class="search" data-in="admq" value="${esc(ADM.q)}" placeholder="Ҷустуҷӯ: ном, суроға, телефон">
+      <select data-in="admst">${ADM_STATUS.map(([v, l]) => `<option value="${v}"${ADM.st === v ? " selected" : ""}>${l}</option>`).join("")}</select>
+    </div>
+    <div id="admRows"></div>
+    <h3>Фурӯшандагон ва дуконҳояшон</h3>
+    <div class="panel">${Object.entries(owners).map(([ph, ss]) => `
+      <div class="row"><span><b>${esc(ph)}</b> <span class="small">${ss.map(s => esc(s.name)).join(", ") || "дукон надорад"}</span></span>
+      <span class="badge">${ss.length} дукон</span></div>`).join("") || '<div class="empty">Фурӯшанда нест</div>'}</div>`;
+}
+
+views.admin = adminRegistry;
+act.admcat = v => { ADM.cat = v; render(); };
+act.suspend = id => setShop(id, "suspended");
+inp.admq = el => { ADM.q = el.value; admRows(); };
+inp.admst = el => { ADM.st = el.value; admRows(); };
+
+render();
+</script></body></html>
