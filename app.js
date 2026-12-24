@@ -1,37 +1,35 @@
 (() => {
-  const KEY = "bozorcha_v1";
-  const STORE_KEY = "bozorcha_my_store";
+  const SUPABASE_URL = "https://ylcuaeqrvimwxfzwlepd.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_O3NrCbhyO-n6k1sweUk1Gg_0-aVM_2X";
+  const BUCKET = "product-photos";
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => [...document.querySelectorAll(sel)];
+
   const STATUS_TEXT = {
     pending: "Интизор",
     approved: "Тасдиқшуда",
     rejected: "Рад шуда",
     inactive: "Ғайрифаъол",
   };
-  // Buttons available to the admin for each store status: [new status, label]
+  // Admin buttons for each store status: [new status, label]
   const ADMIN_ACTIONS = {
     pending: [["approved", "Тасдиқ"], ["rejected", "Рад"]],
     approved: [["inactive", "Ғайрифаъол"], ["rejected", "Рад"]],
     inactive: [["approved", "Фаъол кардан"], ["rejected", "Рад"]],
     rejected: [["approved", "Тасдиқ"]],
   };
+  const AUTH_ERRORS = [
+    ["Invalid login credentials", "Почта ё парол нодуруст аст."],
+    ["User already registered", "Ин почта аллакай сабт шудааст."],
+    ["Password should be at least", "Парол на кам аз 6 аломат бошад."],
+    ["Email not confirmed", "Аввал почтаи худро тасдиқ кунед."],
+    ["Unable to validate email address", "Почтаи электронӣ нодуруст аст."],
+  ];
 
-  const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => [...document.querySelectorAll(sel)];
-
-  // ---------- Data (stored in this browser) ----------
-  function load() {
-    try {
-      return JSON.parse(localStorage.getItem(KEY)) || { stores: [], products: [] };
-    } catch {
-      return { stores: [], products: [] };
-    }
-  }
-  function save(db) {
-    localStorage.setItem(KEY, JSON.stringify(db));
-  }
-  function uid() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  }
+  // ---------- Helpers ----------
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -43,28 +41,103 @@
   function handle(s) {
     return String(s || "").trim().replace(/^@/, "");
   }
-
-  // Shrink photo so it fits comfortably in localStorage
-  function readImage(file) {
+  function authErrorText(message) {
+    const hit = AUTH_ERRORS.find(([en]) => String(message).includes(en));
+    return hit ? hit[1] : "Хатогӣ рух дод. Дубора кӯшед.";
+  }
+  // Shrinks a photo before upload to keep it fast on mobile networks
+  function compressImage(file) {
     return new Promise((resolve, reject) => {
-      if (!file || !file.size) return resolve("");
+      if (!file || !file.size) return resolve(null);
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
-        const k = Math.min(1, 900 / Math.max(img.width, img.height));
+        const k = Math.min(1, 1000 / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * k);
         canvas.height = Math.round(img.height * k);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error("Blob failed"))),
+          "image/jpeg",
+          0.8
+        );
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
-        reject(new Error("Файл расм нест"));
+        reject(new Error("Bad image"));
       };
       img.src = url;
     });
+  }
+
+  // ---------- Auth ----------
+  let authMode = "login";
+  let onAuthChange = () => {};
+
+  // Supabase recommends not calling the client inside the auth callback itself
+  sb.auth.onAuthStateChange(() => setTimeout(() => onAuthChange(), 0));
+
+  async function getUser() {
+    const { data } = await sb.auth.getUser();
+    return data?.user ?? null;
+  }
+
+  function showAuthUI(user) {
+    $("#authBox").hidden = !!user;
+    $("#logoutBar").hidden = !user;
+    if (user) $("#userEmail").textContent = user.email;
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const login = mode === "login";
+    $("#authTitle").textContent = login ? "Ворид" : "Сабти нав";
+    $("#authSubmit").textContent = login ? "Ворид" : "Сабт шудан";
+    $("#authToggle").textContent = login
+      ? "Ҳисоб надорам — сабт шавам"
+      : "Ҳисоб дорам — ворид шавам";
+    $("#authError").hidden = true;
+  }
+
+  async function onAuthSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const email = String(f.get("email")).trim();
+    const password = String(f.get("password"));
+    const btn = $("#authSubmit");
+    const err = $("#authError");
+
+    btn.disabled = true;
+    err.hidden = true;
+    const res = authMode === "login"
+      ? await sb.auth.signInWithPassword({ email, password })
+      : await sb.auth.signUp({ email, password });
+    btn.disabled = false;
+
+    if (res.error) {
+      err.textContent = authErrorText(res.error.message);
+      err.hidden = false;
+      return;
+    }
+    if (authMode === "signup" && !res.data.session) {
+      err.textContent = "Ҳисоб сохта шуд. Барои ворид шудан почтаи худро тасдиқ кунед.";
+      err.hidden = false;
+      return;
+    }
+    form.reset();
+  }
+
+  function wireAuth() {
+    if (!$("#authForm")) return;
+    $("#authForm").addEventListener("submit", onAuthSubmit);
+    $("#authToggle").addEventListener("click", () =>
+      setAuthMode(authMode === "login" ? "signup" : "login")
+    );
+    $("#logoutBtn").addEventListener("click", () => sb.auth.signOut());
+    setAuthMode("login");
   }
 
   // ---------- Buyer: catalog, search, product detail ----------
@@ -73,60 +146,74 @@
     const search = $("#search");
     const modal = $("#modal");
     const detail = $("#detail");
+    let catalog = [];
+
+    function card(p) {
+      return `
+        <button class="card" data-id="${esc(p.id)}">
+          ${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
+          <span>${esc(p.name)}</span>
+        </button>`;
+    }
 
     function render() {
-      const db = load();
       const q = search.value.trim().toLowerCase();
-      const openStores = new Set(
-        db.stores.filter((s) => s.status === "approved").map((s) => s.id)
-      );
-      const items = db.products.filter(
-        (p) => openStores.has(p.storeId) && p.name.toLowerCase().includes(q)
-      );
+      const items = catalog.filter((p) => p.name.toLowerCase().includes(q));
       grid.innerHTML = items.length
-        ? items.map((p) => `
-          <button class="card" data-id="${esc(p.id)}">
-            ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="noimg"></div>`}
-            <span>${esc(p.name)}</span>
-          </button>`).join("")
+        ? items.map(card).join("")
         : `<p class="empty">Маҳсулот ёфт нашуд.</p>`;
     }
 
-    function openDetail(id) {
-      const db = load();
-      const product = db.products.find((p) => p.id === id);
-      const store = product && db.stores.find((s) => s.id === product.storeId);
-      if (!product || !store) return;
+    async function loadCatalog() {
+      grid.innerHTML = `<p class="empty">Боргирӣ…</p>`;
+      const { data, error } = await sb
+        .from("products")
+        .select("id,name,price,photo_url,lat,lng,stores(name,phone,whatsapp,telegram)")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) {
+        console.error(error);
+        grid.innerHTML = `<p class="empty">Маълумот боргирӣ нашуд.</p>`;
+        return;
+      }
+      catalog = data;
+      render();
+    }
 
-      const wa = onlyDigits(store.whatsapp);
-      const tg = handle(store.telegram);
-      const hasMap = product.lat != null && product.lng != null;
+    function openDetail(id) {
+      const p = catalog.find((x) => x.id === id);
+      const s = p && p.stores;
+      if (!p || !s) return;
+
+      const wa = onlyDigits(s.whatsapp);
+      const tg = handle(s.telegram);
+      const hasMap = p.lat != null && p.lng != null;
 
       detail.innerHTML = `
-        ${product.photo ? `<img class="big" src="${product.photo}" alt="">` : ""}
-        <h2>${esc(product.name)}</h2>
-        <p class="price">${esc(product.price)} <small>сомонӣ</small></p>
-        <p class="muted">Дукон: ${esc(store.name)}</p>
+        ${p.photo_url ? `<img class="big" src="${esc(p.photo_url)}" alt="">` : ""}
+        <h2>${esc(p.name)}</h2>
+        <p class="price">${esc(p.price)} <small>сомонӣ</small></p>
+        <p class="muted">Дукон: ${esc(s.name)}</p>
         <div class="contacts">
           ${wa ? `<a class="btn" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
           ${tg ? `<a class="btn ghost" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>` : ""}
-          ${store.phone ? `<a class="btn ghost" href="tel:${esc(onlyDigits(store.phone))}">${esc(store.phone)}</a>` : ""}
-          ${hasMap ? `<a class="btn ghost" href="https://www.google.com/maps?q=${product.lat},${product.lng}" target="_blank" rel="noopener">Харита</a>` : ""}
+          ${s.phone ? `<a class="btn ghost" href="tel:${esc(onlyDigits(s.phone))}">${esc(s.phone)}</a>` : ""}
+          ${hasMap ? `<a class="btn ghost" href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Харита</a>` : ""}
         </div>`;
       modal.hidden = false;
     }
 
     search.addEventListener("input", render);
     grid.addEventListener("click", (e) => {
-      const card = e.target.closest(".card");
-      if (card) openDetail(card.dataset.id);
+      const el = e.target.closest(".card");
+      if (el) openDetail(el.dataset.id);
     });
     $("#closeModal").addEventListener("click", () => { modal.hidden = true; });
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.hidden = true;
     });
 
-    render();
+    loadCatalog();
   }
 
   function initTabs() {
@@ -141,54 +228,74 @@
     });
   }
 
-  // ---------- Seller: registration, products ----------
+  // ---------- Seller: store registration and products ----------
   let geo = null;
 
-  function myStore(db) {
-    const id = localStorage.getItem(STORE_KEY);
-    return db.stores.find((s) => s.id === id) || null;
-  }
+  async function renderSeller() {
+    const user = await getUser();
+    showAuthUI(user);
 
-  function renderSeller() {
-    const db = load();
-    const store = myStore(db);
+    const storeForm = $("#storeForm");
     const notice = $("#storeNotice");
-    const form = $("#storeForm");
     const box = $("#productBox");
-
-    form.hidden = true;
-    box.hidden = true;
+    storeForm.hidden = true;
     notice.hidden = true;
+    box.hidden = true;
 
+    if (!user) return;
+
+    const { data, error } = await sb
+      .from("stores")
+      .select("*")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (error) {
+      console.error(error);
+      notice.textContent = "Маълумот боргирӣ нашуд. Дубора кӯшед.";
+      notice.hidden = false;
+      return;
+    }
+
+    const store = data[0] ?? null;
     if (!store) {
-      form.hidden = false;
+      storeForm.hidden = false;
       return;
     }
 
     if (store.status === "pending") {
-      notice.textContent = "Дархост фиристода шуд. Админ онро тасдиқ мекунад.";
+      notice.textContent = "Дархост фиристода шуд. Администратор онро тасдиқ мекунад.";
       notice.hidden = false;
     } else if (store.status === "rejected") {
       notice.textContent = "Дархост рад карда шуд. Маълумотро дуруст карда, дубора сабт кунед.";
       notice.hidden = false;
-      form.hidden = false;
+      storeForm.hidden = false;
     } else if (store.status === "inactive") {
       notice.textContent = "Дукони шумо ғайрифаъол аст. Бо администратор тамос гиред.";
       notice.hidden = false;
     } else {
       box.hidden = false;
       $("#storeName").textContent = store.name;
-      renderMyProducts(db, store);
+      renderMyProducts(store.id);
     }
   }
 
-  function renderMyProducts(db, store) {
+  async function renderMyProducts(storeId) {
     const list = $("#myProducts");
-    const mine = db.products.filter((p) => p.storeId === store.id);
-    list.innerHTML = mine.length
-      ? mine.map((p) => `
+    const { data, error } = await sb
+      .from("products")
+      .select("id,name,price,photo_url")
+      .eq("store_id", storeId)
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error(error);
+      list.innerHTML = `<p class="empty">Маълумот боргирӣ нашуд.</p>`;
+      return;
+    }
+    list.innerHTML = data.length
+      ? data.map((p) => `
         <li>
-          ${p.photo ? `<img src="${p.photo}" alt="">` : `<div class="noimg small"></div>`}
+          ${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="">` : `<div class="noimg small"></div>`}
           <div class="grow">
             <strong>${esc(p.name)}</strong>
             <span class="muted">${esc(p.price)} сомонӣ</span>
@@ -198,27 +305,88 @@
       : `<p class="empty">Ҳанӯз маҳсулот нест.</p>`;
   }
 
-  function initSeller() {
-    $("#storeForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const form = e.currentTarget;
-      const f = new FormData(form);
-      const db = load();
-      const store = {
-        id: uid(),
-        name: f.get("name").trim(),
-        phone: f.get("phone").trim(),
-        whatsapp: f.get("whatsapp").trim(),
-        telegram: f.get("telegram").trim(),
-        status: "pending",
-        createdAt: Date.now(),
-      };
-      db.stores.push(store);
-      save(db);
-      localStorage.setItem(STORE_KEY, store.id);
-      form.reset();
-      renderSeller();
+  async function onStoreSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const user = await getUser();
+    if (!user) return;
+    const f = new FormData(form);
+    const { error } = await sb.from("stores").insert({
+      owner_id: user.id,
+      name: String(f.get("name")).trim(),
+      phone: String(f.get("phone")).trim(),
+      whatsapp: String(f.get("whatsapp")).trim(),
+      telegram: String(f.get("telegram")).trim(),
     });
+    if (error) {
+      console.error(error);
+      alert("Сабт нашуд. Дубора кӯшед.");
+      return;
+    }
+    form.reset();
+    renderSeller();
+  }
+
+  async function onProductSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const btn = form.querySelector("button[type=submit]");
+    const user = await getUser();
+    if (!user) return;
+
+    const { data: stores } = await sb
+      .from("stores")
+      .select("id")
+      .eq("owner_id", user.id)
+      .eq("status", "approved")
+      .limit(1);
+    const store = stores?.[0];
+    if (!store) {
+      alert("Дукони шумо ҳоло тасдиқшуда нест.");
+      return;
+    }
+
+    const f = new FormData(form);
+    btn.disabled = true;
+    try {
+      let photo_url = null;
+      const blob = await compressImage(f.get("photo"));
+      if (blob) {
+        const path = `${user.id}/${Date.now()}.jpg`;
+        const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+        photo_url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      }
+
+      const { error } = await sb.from("products").insert({
+        store_id: store.id,
+        name: String(f.get("name")).trim(),
+        price: Number(f.get("price")),
+        photo_url,
+        lat: geo ? geo.lat : null,
+        lng: geo ? geo.lng : null,
+      });
+      if (error) throw error;
+
+      form.reset();
+      geo = null;
+      $("#geoStatus").textContent = "";
+      renderSeller();
+    } catch (err) {
+      console.error(err);
+      alert("Нашр нашуд. Дубора кӯшед ё расми дигарро интихоб кунед.");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function initSeller() {
+    onAuthChange = () => {
+      if (!$("#seller").hidden) renderSeller();
+    };
+
+    $("#storeForm").addEventListener("submit", onStoreSubmit);
+    $("#productForm").addEventListener("submit", onProductSubmit);
 
     $("#geoBtn").addEventListener("click", () => {
       const status = $("#geoStatus");
@@ -239,46 +407,15 @@
       );
     });
 
-    $("#productForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const form = e.currentTarget;
-      const f = new FormData(form);
-      const db = load();
-      const store = myStore(db);
-      if (!store || store.status !== "approved") return;
-
-      const btn = form.querySelector("button[type=submit]");
-      btn.disabled = true;
-      try {
-        const photo = await readImage(f.get("photo"));
-        db.products.push({
-          id: uid(),
-          storeId: store.id,
-          name: f.get("name").trim(),
-          price: Number(f.get("price")),
-          photo,
-          lat: geo ? geo.lat : null,
-          lng: geo ? geo.lng : null,
-          createdAt: Date.now(),
-        });
-        save(db);
-        form.reset();
-        geo = null;
-        $("#geoStatus").textContent = "";
-        renderSeller();
-      } catch (err) {
-        alert("Нашр нашуд. Расми дигарро кӯшед.");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $("#myProducts").addEventListener("click", (e) => {
+    $("#myProducts").addEventListener("click", async (e) => {
       const id = e.target.closest("[data-del]")?.dataset.del;
       if (!id || !confirm("Маҳсулотро нест кунем?")) return;
-      const db = load();
-      db.products = db.products.filter((p) => p.id !== id);
-      save(db);
+      const { error } = await sb.from("products").delete().eq("id", id);
+      if (error) {
+        console.error(error);
+        alert("Нест нашуд. Дубора кӯшед.");
+        return;
+      }
       renderSeller();
     });
   }
@@ -286,12 +423,21 @@
   // ---------- Admin: approve, reject, deactivate stores ----------
   function initAdmin() {
     const list = $("#adminList");
+    const denied = $("#adminDenied");
 
-    function render() {
-      const db = load();
-      list.innerHTML = db.stores.length
-        ? db.stores.map((s) => {
-            const count = db.products.filter((p) => p.storeId === s.id).length;
+    async function renderList() {
+      const { data, error } = await sb
+        .from("stores")
+        .select("*, products(count)")
+        .order("created_at", { ascending: false });
+      if (error) {
+        console.error(error);
+        list.innerHTML = `<p class="empty">Маълумот боргирӣ нашуд.</p>`;
+        return;
+      }
+      list.innerHTML = data.length
+        ? data.map((s) => {
+            const count = s.products?.[0]?.count ?? 0;
             const actions = (ADMIN_ACTIONS[s.status] || [])
               .map(([status, label]) =>
                 `<button class="btn small ${status === "rejected" ? "ghost" : ""}" data-id="${esc(s.id)}" data-status="${status}">${label}</button>`
@@ -309,22 +455,44 @@
         : `<p class="empty">Дукон ҳанӯз нест.</p>`;
     }
 
-    list.addEventListener("click", (e) => {
+    async function refresh() {
+      const user = await getUser();
+      showAuthUI(user);
+      list.hidden = true;
+      denied.hidden = true;
+      if (!user) return;
+
+      const { data: isAdmin, error } = await sb.rpc("is_admin");
+      if (error || !isAdmin) {
+        denied.hidden = false;
+        return;
+      }
+      list.hidden = false;
+      renderList();
+    }
+
+    list.addEventListener("click", async (e) => {
       const btn = e.target.closest("button[data-id]");
       if (!btn) return;
-      const db = load();
-      const store = db.stores.find((s) => s.id === btn.dataset.id);
-      if (!store) return;
-      store.status = btn.dataset.status;
-      save(db);
-      render();
+      btn.disabled = true;
+      const { error } = await sb
+        .from("stores")
+        .update({ status: btn.dataset.status })
+        .eq("id", btn.dataset.id);
+      if (error) {
+        console.error(error);
+        alert("Статус иваз нашуд.");
+      }
+      renderList();
     });
 
-    render();
+    onAuthChange = refresh;
+    refresh();
   }
 
   // ---------- Start ----------
   document.addEventListener("DOMContentLoaded", () => {
+    wireAuth();
     if ($("#grid")) {
       initIndex();
       initTabs();

@@ -1,0 +1,29 @@
+.error {
+  color: var(--pomegranate);
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--turq);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.logout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+#authBox .btn {
+  width: 100%;
+}
