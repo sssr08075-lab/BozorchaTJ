@@ -3,10 +3,37 @@
   const SUPABASE_KEY = "sb_publishable_O3NrCbhyO-n6k1sweUk1Gg_0-aVM_2X";
   const BUCKET = "product-photos";
 
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+  function mountChrome() {
+    const header = $("#siteHeader");
+    const footer = $("#siteFooter");
+    if (!header || !footer) return;
+
+    const page = location.pathname.split("/").pop() || "index.html";
+    const links = [
+      ["index.html", "Бозор", "buyer"],
+      ["seller.html", "Фурӯшанда", "seller"],
+      ["admin.html", "Администратор", "admin"],
+    ];
+    const nav = links.map(([href, label]) =>
+      `<a href="${href}"${page === href ? ' aria-current="page"' : ""}>${label}</a>`
+    ).join("");
+
+    header.innerHTML = `
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <h1><a href="index.html">Бозорча</a></h1>
+      </div>
+      <nav class="site-nav" aria-label="Навигатсияи асосӣ">${nav}</nav>`;
+    footer.innerHTML = `<nav class="footer-nav" aria-label="Саҳифаҳои бозор">${nav}</nav>
+      <p>Бозорча — бозори онлайн барои Тоҷикистон</p>`;
+  }
 
   const STATUS_TEXT = {
     pending: "Интизор",
@@ -22,10 +49,10 @@
     rejected: [["approved", "Тасдиқ"]],
   };
   const AUTH_ERRORS = [
-    ["Invalid login credentials", "Почта ё парол нодуруст аст."],
+    ["Invalid login credentials", "Почтаи электронӣ ё рамз нодуруст аст."],
     ["User already registered", "Ин почта аллакай сабт шудааст."],
-    ["Password should be at least", "Парол на кам аз 6 аломат бошад."],
-    ["Email not confirmed", "Аввал почтаи худро тасдиқ кунед."],
+    ["Password should be at least", "Рамз на кам аз 6 аломат бошад."],
+    ["Email not confirmed", "Аввал почтаи электронии худро тасдиқ кунед."],
     ["Unable to validate email address", "Почтаи электронӣ нодуруст аст."],
   ];
 
@@ -77,7 +104,7 @@
   let onAuthChange = () => {};
 
   // Supabase recommends not calling the client inside the auth callback itself
-  sb.auth.onAuthStateChange(() => setTimeout(() => onAuthChange(), 0));
+  if (sb) sb.auth.onAuthStateChange(() => setTimeout(() => onAuthChange(), 0));
 
   async function getUser() {
     const { data } = await sb.auth.getUser();
@@ -214,18 +241,6 @@
     });
 
     loadCatalog();
-  }
-
-  function initTabs() {
-    $$(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $$(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-        const isSeller = btn.dataset.tab === "seller";
-        $("#buyer").hidden = isSeller;
-        $("#seller").hidden = !isSeller;
-        if (isSeller) renderSeller();
-      });
-    });
   }
 
   // ---------- Seller: store registration and products ----------
@@ -382,7 +397,7 @@
 
   function initSeller() {
     onAuthChange = () => {
-      if (!$("#seller").hidden) renderSeller();
+      if ($("#productForm")) renderSeller();
     };
 
     $("#storeForm").addEventListener("submit", onStoreSubmit);
@@ -460,6 +475,7 @@
       showAuthUI(user);
       list.hidden = true;
       denied.hidden = true;
+      $("#adminDashboard").hidden = true;
       if (!user) return;
 
       const { data: isAdmin, error } = await sb.rpc("is_admin");
@@ -467,6 +483,7 @@
         denied.hidden = false;
         return;
       }
+      $("#adminDashboard").hidden = false;
       list.hidden = false;
       renderList();
     }
@@ -492,10 +509,23 @@
 
   // ---------- Start ----------
   document.addEventListener("DOMContentLoaded", () => {
+    mountChrome();
+    if (!sb) {
+      const main = $("main");
+      if (main) {
+        const notice = document.createElement("p");
+        notice.className = "notice";
+        notice.setAttribute("role", "status");
+        notice.textContent = "Пайвастшавӣ ба сервер дастрас нест. Маълумоти намунавӣ нишон дода намешавад.";
+        main.prepend(notice);
+      }
+      return;
+    }
     wireAuth();
     if ($("#grid")) {
       initIndex();
-      initTabs();
+    }
+    if ($("#productForm")) {
       initSeller();
     }
     if ($("#adminList")) initAdmin();
