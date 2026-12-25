@@ -228,7 +228,123 @@
     });
   }
 
-  // ---------- Seller: store registration and products ----------
+ // ---------- BOZORCHA PRIVATE ORDER CHAT ----------
+async function renderOrders() {
+  const box = document.querySelector("#orderList");
+  if (!box) return;
+
+  const { data: auth } = await sb.auth.getUser();
+  const user = auth?.user;
+
+  if (!user) {
+    box.innerHTML = "<p>Барои дидани фармоишҳо ворид шавед.</p>";
+    return;
+  }
+
+  const { data, error } = await sb
+    .from("orders")
+    .select("*")
+    .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    box.innerHTML = "<p>Фармоишҳо боргирӣ нашуданд.</p>";
+    return;
+  }
+
+  box.innerHTML = data.length
+    ? data.map(order => `
+      <div class="order-card">
+        <strong>${esc(order.product_name)}</strong>
+        <p>${esc(order.quantity)} адад · ${esc(order.price)} сомонӣ</p>
+        <p>Ҳолат: ${esc(order.status)}</p>
+        <button class="btn" data-open-order="${esc(order.id)}">
+          Кушодани чат
+        </button>
+      </div>
+    `).join("")
+    : "<p>Ҳоло фармоиш нест.</p>";
+}
+
+async function openOrderChat(orderId) {
+  const { data: auth } = await sb.auth.getUser();
+  const user = auth?.user;
+  if (!user) return;
+
+  const { data: order, error } = await sb
+    .from("orders")
+    .select("*")
+    .eq("id", orderId)
+    .single();
+
+  if (error || !order) {
+    alert("Фармоиш ёфт нашуд.");
+    return;
+  }
+
+  if (order.buyer_id !== user.id && order.seller_id !== user.id) {
+    alert("Ин фармоиш ба шумо тааллуқ надорад.");
+    return;
+  }
+
+  const { data: messages, error: msgError } = await sb
+    .from("order_messages")
+    .select("*")
+    .eq("order_id", orderId)
+    .order("created_at", { ascending: true });
+
+  if (msgError) {
+    alert("Паёмҳо боргирӣ нашуданд.");
+    return;
+  }
+
+  const modal = document.querySelector("#modal");
+  const detail = document.querySelector("#detail");
+
+  detail.innerHTML = `
+    <h2>Чати фармоиш</h2>
+    <p><strong>${esc(order.product_name)}</strong></p>
+    <div class="message-list">
+      ${(messages || []).map(m => `
+        <div class="message ${m.sender_id === user.id ? "mine" : ""}">
+          ${esc(m.message || "")}
+        </div>
+      `).join("")}
+    </div>
+    <form id="orderMessageForm" class="message-form">
+      <input name="message" maxlength="2000"
+        placeholder="Паём нависед..." required>
+      <button class="btn" type="submit">Фиристодан</button>
+    </form>
+  `;
+
+  modal.hidden = false;
+
+  document.querySelector("#orderMessageForm")
+    .addEventListener("submit", async e => {
+      e.preventDefault();
+
+      const form = e.currentTarget;
+      const message = new FormData(form).get("message").trim();
+      if (!message) return;
+
+      const { error } = await sb.from("order_messages").insert({
+        order_id: orderId,
+        sender_id: user.id,
+        message
+      });
+
+      if (error) {
+        alert("Паём фиристода нашуд.");
+        return;
+      }
+
+      openOrderChat(orderId);
+    });
+}
+// ---------- END PRIVATE ORDER CHAT ---------- 
+// ---------- Seller: store registration and products ----------
   let geo = null;
 
   async function renderSeller() {
