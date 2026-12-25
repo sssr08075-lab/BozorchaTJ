@@ -613,6 +613,19 @@ async function openOrderChat(orderId) {
       initIndex();
       initTabs();
       initSeller();
+
+      if ($("#orderList")) {
+        $("#orderList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-open-order]");
+          if (btn) openOrderChat(btn.dataset.openOrder);
+        });
+        renderOrders();
+        onAuthChange = () => {
+          renderOrders();
+          if (!$("#seller").hidden) renderSeller();
+        };
+      }
+
     }
     if ($("#adminList")) initAdmin();
   });
