@@ -168,7 +168,7 @@
       grid.innerHTML = `<p class="empty">Боргирӣ…</p>`;
       const { data, error } = await sb
         .from("products")
-        .select("id,name,price,photo_url,lat,lng,stores(name,phone,whatsapp,telegram)")
+        .select("id,store_id,name,price,photo_url,lat,lng,stores(owner_id,name,phone,whatsapp,telegram)")
         .order("created_at", { ascending: false })
         .limit(300);
       if (error) {
@@ -190,17 +190,66 @@
       const hasMap = p.lat != null && p.lng != null;
 
       detail.innerHTML = `
-        ${p.photo_url ? `<img class="big" src="${esc(p.photo_url)}" alt="">` : ""}
-        <h2>${esc(p.name)}</h2>
-        <p class="price">${esc(p.price)} <small>сомонӣ</small></p>
-        <p class="muted">Дукон: ${esc(s.name)}</p>
-        <div class="contacts">
-          ${wa ? `<a class="btn" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-          ${tg ? `<a class="btn ghost" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>` : ""}
-          ${s.phone ? `<a class="btn ghost" href="tel:${esc(onlyDigits(s.phone))}">${esc(s.phone)}</a>` : ""}
-          ${hasMap ? `<a class="btn ghost" href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Харита</a>` : ""}
-        </div>`;
-      modal.hidden = false;
+  ${p.photo_url ? `<img class="big" src="${esc(p.photo_url)}" alt="">` : ""}
+  <h2>${esc(p.name)}</h2>
+  <p class="price">${esc(p.price)} <small>сомонӣ</small></p>
+  <p class="muted">Дукон: ${esc(s.name)}</p>
+
+  <button class="btn" id="makeOrderBtn" type="button">
+    Фармоиш додан
+  </button>
+
+  <div class="contacts">
+    ${wa ? `<a class="btn" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+    ${tg ? `<a class="btn ghost" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>` : ""}
+    ${s.phone ? `<a class="btn ghost" href="tel:${esc(onlyDigits(s.phone))}">${esc(s.phone)}</a>` : ""}
+    ${hasMap ? `<a class="btn ghost" href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Харита</a>` : ""}
+  </div>`;
+
+modal.hidden = false;
+
+$("#makeOrderBtn").addEventListener("click", async () => {
+  const { data: auth } = await sb.auth.getUser();
+  const user = auth?.user;
+
+  if (!user) {
+    alert("Аввал ба аккаунт ворид шавед.");
+    return;
+  }
+
+  if (user.id === s.owner_id) {
+    alert("Шумо наметавонед аз дукони худ фармоиш диҳед.");
+    return;
+  }
+
+  const quantity = Number(prompt("Миқдори маҳсулотро нависед:", "1"));
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    alert("Миқдор нодуруст аст.");
+    return;
+  }
+
+  const { error } = await sb.from("orders").insert({
+    buyer_id: user.id,
+    seller_id: s.owner_id,
+    store_id: String(p.store_id),
+    product_id: String(p.id),
+    product_name: p.name,
+    price: Number(p.price),
+    quantity: quantity,
+    status: "new"
+  });
+
+  if (error) {
+    console.error(error);
+    alert("Фармоиш сабт нашуд: " + error.message);
+    return;
+  }
+
+  alert("Фармоиш қабул шуд!");
+  modal.hidden = true;
+  renderOrders();
+});
     }
 
     search.addEventListener("input", render);
