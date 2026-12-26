@@ -152,7 +152,7 @@ private fun BozorchaApp() {
             MainTab.ADMIN -> if (isAdmin) AdminScreen(
                 modifier = Modifier.padding(padding), stores = stores, isOwner = isOwnerAdmin,
                 onRefresh = { scope.launch { refresh() } }
-            )
+            ) else LaunchedEffect(Unit) { tab = MainTab.HOME }
             MainTab.ACCOUNT -> AccountScreen(
                 modifier = Modifier.padding(padding), userId = userId, busy = busy,
                 setBusy = { busy = it }, onAuth = { scope.launch { refresh() } }
