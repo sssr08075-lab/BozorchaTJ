@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class MainTab(val title: String) {
-    HOME("Асосӣ"), CATALOG("Каталог"), SELL("Фурӯш"), ORDERS("Фармоиш"), ACCOUNT("Ҳисоб")
+    HOME("Асосӣ"), CATALOG("Каталог"), SELL("Фурӯш"), ORDERS("Фармоиш"), ACCOUNT("Ҳисоб"), ADMIN("Админ")
 }
 
 private val categories = listOf(
@@ -73,6 +74,8 @@ private fun BozorchaApp() {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var isAdmin by remember { mutableStateOf(false) }
+    val isOwnerAdmin = userId == "c7825b44-4bc8-40ba-a05f-ab5fd76e447d"
     val authUserIdFlow = remember { SupabaseRepository.authUserIdFlow() }
     val userId by authUserIdFlow.collectAsState(initial = SupabaseRepository.userId())
 
@@ -82,7 +85,10 @@ private fun BozorchaApp() {
         try {
             products = SupabaseRepository.products().sortedByDescending { it.createdAt ?: "" }
             stores = SupabaseRepository.stores()
-            if (SupabaseRepository.userId() != null) orders = SupabaseRepository.orders()
+            if (SupabaseRepository.userId() != null) {
+                orders = SupabaseRepository.orders()
+                isAdmin = SupabaseRepository.isAdmin()
+            } else isAdmin = false
         } catch (e: Exception) {
             error = e.message ?: "Пайвастшавӣ ба сервер нашуд"
         } finally { loading = false }
@@ -102,13 +108,14 @@ private fun BozorchaApp() {
         containerColor = Canvas,
         bottomBar = {
             NavigationBar(containerColor = CardWhite, tonalElevation = 8.dp) {
-                MainTab.entries.forEach { item ->
+                (if (isAdmin) MainTab.entries else MainTab.entries.filter { it != MainTab.ADMIN }).forEach { item ->
                     val icon = when (item) {
                         MainTab.HOME -> Icons.Filled.Home
                         MainTab.CATALOG -> Icons.Filled.Category
                         MainTab.SELL -> Icons.Filled.AddCircle
                         MainTab.ORDERS -> Icons.Filled.ShoppingBag
                         MainTab.ACCOUNT -> Icons.Filled.Person
+                        MainTab.ADMIN -> Icons.Filled.Lock
                     }
                     NavigationBarItem(
                         selected = tab == item,
@@ -538,6 +545,104 @@ private fun OrdersScreen(modifier: Modifier, orders: List<OrderRow>, userId: Str
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun AdminScreen(
+    modifier: Modifier,
+    stores: List<Store>,
+    isOwner: Boolean,
+    onRefresh: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var targetUserId by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val pending = stores.filter { !it.status.equals("approved", ignoreCase = true) }
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(17.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        item { ScreenHeader("Панели маъмур", "БОЗОРЧА • ДАСТРАСИИ МАҲДУД") }
+        item {
+            FormCard("Муҳофизати маъмурият") {
+                Text("Ин бахш танҳо барои ҳисобҳое намоён аст, ки дар ҷадвали муҳофизатшудаи admins иҷозат доранд. Танҳо соҳиби асосӣ метавонад маъмури нав илова кунад.", color = Muted, fontSize = 12.sp)
+                Text("Ҳолат: Дастрасии маъмурӣ тасдиқ шуд", color = Color(0xFF287A50), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+        }
+        if (isOwner) {
+            item {
+                FormCard("Иҷозат додан ба маъмури нав") {
+                    StyledField("UUID-и ҳисоби Supabase", targetUserId, { targetUserId = it.trim() })
+                    GoldButton("ДОДАНИ ҲУҚУҚИ АДМИН", busy) {
+                        val valid = runCatching { java.util.UUID.fromString(targetUserId.trim()) }.isSuccess
+                        if (!valid) {
+                            message = "UUID нодуруст аст. UUID-и корбарро аз Supabase Auth гиред."
+                        } else {
+                            scope.launch {
+                                busy = true
+                                runCatching { SupabaseRepository.grantAdmin(targetUserId.trim()) }
+                                    .onSuccess { message = "Дастрасии маъмурӣ дода шуд."; targetUserId = ""; onRefresh() }
+                                    .onFailure { message = it.message ?: "Иҷозат дода нашуд." }
+                                busy = false
+                            }
+                        }
+                    }
+                    Text("Муҳофизат: сервер танҳо ба соҳиби асосии BOZORCHA иҷозати илова кардани админ медиҳад. Иваз кардани интерфейс ё сохтани APK ин қоидаро бекор карда наметавонад.", color = Muted, fontSize = 11.sp)
+                    if (message.isNotBlank()) Text(message, color = Gold, fontSize = 12.sp)
+                }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Мағозаҳо барои баррасӣ", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                TextButton(onClick = onRefresh) { Text("Навсозӣ", color = Gold) }
+            }
+        }
+        if (pending.isEmpty()) {
+            item { EmptyPanel("Мағозаи интизори тасдиқ нест", "Ҳамаи мағозаҳои воридшуда баррасӣ шудаанд.") }
+        } else {
+            items(pending, key = { it.id }) { store ->
+                Surface(color = CardWhite, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Border)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(store.name, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Ҳолат: ${store.status ?: "pending"}", color = Gold, fontSize = 11.sp)
+                        store.address?.let { Text("Суроға: $it", color = Muted, fontSize = 11.sp) }
+                        store.phone?.let { Text("Телефон: $it", color = Muted, fontSize = 11.sp) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        runCatching { SupabaseRepository.setStoreStatus(store.id, "approved") }
+                                            .onSuccess { message = "Мағоза тасдиқ шуд."; onRefresh() }
+                                            .onFailure { message = it.message ?: "Тасдиқ нашуд." }
+                                        busy = false
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Gold)
+                            ) { Text("Тасдиқ", fontWeight = FontWeight.Bold) }
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        runCatching { SupabaseRepository.setStoreStatus(store.id, "rejected") }
+                                            .onSuccess { message = "Мағоза рад карда шуд."; onRefresh() }
+                                            .onFailure { message = it.message ?: "Амалиёт иҷро нашуд." }
+                                        busy = false
+                                    }
+                                }
+                            ) { Text("Рад кардан") }
+                        }
+                    }
+                }
+            }
+        }
+        if (message.isNotBlank()) item { Text(message, color = Muted, fontSize = 12.sp) }
     }
 }
 
