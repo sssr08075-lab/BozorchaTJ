@@ -212,6 +212,15 @@
     }
     search.addEventListener("input",render);
     $("#categoryFilter")?.addEventListener("change",e=>{activeCategory=e.target.value;render();});
+    $(".home-category-grid [data-home-category],.home-all-cats").forEach(btn=>btn.addEventListener("click",()=>{
+      const wanted=btn.dataset.homeCategory||"all";
+      const select=$("#categoryFilter");
+      const available=[...select.options].map(o=>o.value);
+      activeCategory=available.includes(wanted)?wanted:"all";
+      select.value=activeCategory;
+      render();
+      document.querySelector('.multi-link[data-view="catalog"]')?.click();
+    }));
     grid.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openDetail(b.dataset.id);});
     $("#closeModal")?.addEventListener("click",()=>{modal.hidden=true;});
     modal.addEventListener("click",e=>{if(e.target===modal)modal.hidden=true;});
