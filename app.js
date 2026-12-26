@@ -413,7 +413,7 @@
         if(chat)openOrderChat(chat.dataset.openOrder);
         if(status)setOrderStatus(status.dataset.orderId,status.dataset.orderStatus,status);
       });
-      authListeners.push(()=>{renderOrders();if($("#seller")&&!$("#seller").hidden)renderSeller();});
+      authListeners.push(()=>renderOrders());
       renderOrders();
     }
     if($("#seller"))authListeners.push(()=>renderSeller());
