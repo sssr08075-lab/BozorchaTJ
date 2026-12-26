@@ -104,7 +104,11 @@ private fun BozorchaApp() {
         textMatch && (category == "Ҳама" || p.category == category)
     }
 
+    var assistantOpen by remember { mutableStateOf(false) }
     Scaffold(
+        floatingActionButton = {
+            if (tab == MainTab.HOME || tab == MainTab.CATALOG) FloatingActionButton(onClick = { assistantOpen = true }, containerColor = Gold) { Text("AI", color = Ink, fontWeight = FontWeight.Bold) }
+        },
         containerColor = Canvas,
         bottomBar = {
             NavigationBar(containerColor = CardWhite, tonalElevation = 8.dp) {
@@ -159,6 +163,8 @@ private fun BozorchaApp() {
             )
         }
     }
+
+    if (assistantOpen) AssistantDialog(products, { assistantOpen = false }) { selected = it; assistantOpen = false }
 
     selected?.let { product ->
         val store = stores.firstOrNull { it.id == product.storeId }
@@ -752,4 +758,39 @@ private fun EmptyPanel(title: String, subtitle: String) {
             Text(subtitle, color = Muted, fontSize = 11.sp)
         }
     }
+}
+
+@Composable
+private fun AssistantDialog(products: List<Product>, onClose: () -> Unit, onProduct: (Product) -> Unit) {
+    var input by remember { mutableStateOf("") }
+    var answer by remember { mutableStateOf("Салом! Номи мол ё категорияро нависед. Привет! Что ищете?") }
+    var matches by remember { mutableStateOf<List<Product>>(emptyList()) }
+    AlertDialog(onDismissRequest = onClose, title = { Text("Ёрдамчии BOZORCHA", color = Gold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(answer)
+                LazyColumn(Modifier.heightIn(max = 220.dp)) {
+                    items(matches, key = { it.id }) { p ->
+                        Text("${p.name} • ${p.price} сомонӣ", Modifier.fillMaxWidth().clickable { onProduct(p) }.padding(10.dp), color = Gold)
+                    }
+                }
+                OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text("Савол ё номи мол") }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val q = input.trim().lowercase()
+                val words = q.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 3 && it !in setOf("найди", "мне", "покажи", "мол", "молро", "барои", "ҷустуҷӯ", "есть", "какой", "чанд", "доред") }
+                matches = if (words.isEmpty()) emptyList() else products.filter { p ->
+                    val hay = listOf(p.name, p.category.orEmpty(), p.description.orEmpty()).joinToString(" ").lowercase()
+                    words.any { hay.contains(it) }
+                }.take(10)
+                answer = when {
+                    matches.isNotEmpty() -> "Молҳои мувофиқ: ${matches.size}. Барои дидан пахш кунед."
+                    q.contains("салом") || q.contains("привет") -> "Салом! Номи молро нависед."
+                    else -> "Мол ёфт нашуд. Номи кӯтоҳ ё категорияро нависед."
+                }
+                input = ""
+            }) { Text("Ҷустуҷӯ") }
+        }, dismissButton = { TextButton(onClick = onClose) { Text("Пӯшидан") } })
 }
