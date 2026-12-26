@@ -79,3 +79,14 @@ data class OrderInsert(
     val quantity: Int,
     val status: String = "new"
 )
+
+
+@Serializable
+data class AdminRow(
+    @SerialName("user_id") val userId: String
+)
+
+@Serializable
+data class AdminInsert(
+    @SerialName("user_id") val userId: String
+)
