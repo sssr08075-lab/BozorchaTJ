@@ -238,7 +238,7 @@
       window.scrollTo({top:0,behavior:"instant"});
     }
     nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
-    $("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
+    document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
     $("#menuToggle")?.addEventListener("click",()=>{
       const menu=$("#topMenu"),open=menu.hidden;menu.hidden=!open;$("#menuToggle").setAttribute("aria-expanded",String(open));
     });
