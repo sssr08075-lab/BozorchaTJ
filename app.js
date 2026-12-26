@@ -1,681 +1,422 @@
 (() => {
+  "use strict";
   const SUPABASE_URL = "https://ylcuaeqrvimwxfzwlepd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_O3NrCbhyO-n6k1sweUk1Gg_0-aVM_2X";
   const BUCKET = "product-photos";
-
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => [...document.querySelectorAll(sel)];
-
-  const STATUS_TEXT = {
-    pending: "Интизор",
-    approved: "Тасдиқшуда",
-    rejected: "Рад шуда",
-    inactive: "Ғайрифаъол",
-  };
-  // Admin buttons for each store status: [new status, label]
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const digits = v => String(v || "").replace(/\D/g, "");
+  const tgHandle = v => String(v || "").trim().replace(/^@/, "");
+  const money = v => Number(v || 0).toLocaleString("tg-TJ");
+  const STATUS = {new:"Нав",accepted:"Қабул шуд",processing:"Дар иҷро",completed:"Иҷро шуд",cancelled:"Бекор шуд"};
+  const STORE_STATUS = {pending:"Интизор",approved:"Тасдиқшуда",rejected:"Радшуда",inactive:"Ғайрифаъол"};
   const ADMIN_ACTIONS = {
-    pending: [["approved", "Тасдиқ"], ["rejected", "Рад"]],
-    approved: [["inactive", "Ғайрифаъол"], ["rejected", "Рад"]],
-    inactive: [["approved", "Фаъол кардан"], ["rejected", "Рад"]],
-    rejected: [["approved", "Тасдиқ"]],
+    pending:[["approved","Тасдиқ"],["rejected","Рад"]],
+    approved:[["inactive","Ғайрифаъол"],["rejected","Рад"]],
+    inactive:[["approved","Фаъол кардан"],["rejected","Рад"]],
+    rejected:[["approved","Тасдиқ"]]
   };
   const AUTH_ERRORS = [
-    ["Invalid login credentials", "Почта ё парол нодуруст аст."],
-    ["User already registered", "Ин почта аллакай сабт шудааст."],
-    ["Password should be at least", "Парол на кам аз 6 аломат бошад."],
-    ["Email not confirmed", "Аввал почтаи худро тасдиқ кунед."],
-    ["Unable to validate email address", "Почтаи электронӣ нодуруст аст."],
+    ["Invalid login credentials","Почта ё парол нодуруст аст."],
+    ["User already registered","Ин почта аллакай сабт шудааст."],
+    ["Password should be at least","Парол бояд на кам аз 6 аломат бошад."],
+    ["Email not confirmed","Аввал почтаи худро тасдиқ кунед."],
+    ["Unable to validate email address","Суроғаи почта нодуруст аст."],
+    ["Too many requests","Дархостҳо зиёд шуданд. Каме интизор шавед."]
   ];
-
-  // ---------- Helpers ----------
-  function esc(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[c]));
-  }
-  function onlyDigits(s) {
-    return String(s || "").replace(/\D/g, "");
-  }
-  function handle(s) {
-    return String(s || "").trim().replace(/^@/, "");
-  }
-  function authErrorText(message) {
-    const hit = AUTH_ERRORS.find(([en]) => String(message).includes(en));
-    return hit ? hit[1] : "Хатогӣ рух дод. Дубора кӯшед.";
-  }
-  // Shrinks a photo before upload to keep it fast on mobile networks
-  function compressImage(file) {
-    return new Promise((resolve, reject) => {
-      if (!file || !file.size) return resolve(null);
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 1000 / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * k);
-        canvas.height = Math.round(img.height * k);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        canvas.toBlob(
-          (blob) => (blob ? resolve(blob) : reject(new Error("Blob failed"))),
-          "image/jpeg",
-          0.8
-        );
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error("Bad image"));
-      };
-      img.src = url;
-    });
-  }
-
-  // ---------- Auth ----------
   let authMode = "login";
-  let onAuthChange = () => {};
+  let authListeners = [];
+  let geo = null;
+  let editingProductId = null;
+  let chatChannel = null;
 
-  // Supabase recommends not calling the client inside the auth callback itself
-  sb.auth.onAuthStateChange(() => setTimeout(() => onAuthChange(), 0));
-
+  function messageFromError(error, fallback) {
+    const raw = String(error?.message || "");
+    const found = AUTH_ERRORS.find(x => raw.includes(x[0]));
+    return found ? found[1] : (raw || fallback || "Хатогӣ рух дод. Дубора кӯшед.");
+  }
   async function getUser() {
-    const { data } = await sb.auth.getUser();
-    return data?.user ?? null;
+    const {data,error} = await sb.auth.getUser();
+    if (error) console.warn("Auth:", error.message);
+    return data?.user || null;
   }
-
   function showAuthUI(user) {
-    $("#authBox").hidden = !!user;
-    $("#logoutBar").hidden = !user;
-    if (user) $("#userEmail").textContent = user.email;
+    const auth = $("#authBox"), logout = $("#logoutBar"), email = $("#userEmail");
+    if (auth) auth.hidden = !!user;
+    if (logout) logout.hidden = !user;
+    if (email && user) email.textContent = user.email || "";
   }
+  function notifyAuth() { authListeners.forEach(fn => { try { fn(); } catch(e) { console.error(e); } }); }
+  sb.auth.onAuthStateChange(() => setTimeout(notifyAuth, 0));
 
   function setAuthMode(mode) {
     authMode = mode;
     const login = mode === "login";
-    $("#authTitle").textContent = login ? "Ворид" : "Сабти нав";
-    $("#authSubmit").textContent = login ? "Ворид" : "Сабт шудан";
-    $("#authToggle").textContent = login
-      ? "Ҳисоб надорам — сабт шавам"
-      : "Ҳисоб дорам — ворид шавам";
-    $("#authError").hidden = true;
+    if ($("#authTitle")) $("#authTitle").textContent = login ? "Ворид" : "Сабти нав";
+    if ($("#authSubmit")) $("#authSubmit").textContent = login ? "Ворид" : "Сабт шудан";
+    if ($("#authToggle")) $("#authToggle").textContent = login ? "Ҳисоб надорам — сабт шавам" : "Ҳисоб дорам — ворид шавам";
+    if ($("#authError")) $("#authError").hidden = true;
+    const pass = $('#authForm [name="password"]');
+    if (pass) pass.autocomplete = login ? "current-password" : "new-password";
   }
-
-  async function onAuthSubmit(e) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const f = new FormData(form);
-    const email = String(f.get("email")).trim();
-    const password = String(f.get("password"));
-    const btn = $("#authSubmit");
-    const err = $("#authError");
-
-    btn.disabled = true;
-    err.hidden = true;
-    const res = authMode === "login"
-      ? await sb.auth.signInWithPassword({ email, password })
-      : await sb.auth.signUp({ email, password });
-    btn.disabled = false;
-
-    if (res.error) {
-      err.textContent = authErrorText(res.error.message);
-      err.hidden = false;
-      return;
-    }
-    if (authMode === "signup" && !res.data.session) {
-      err.textContent = "Ҳисоб сохта шуд. Барои ворид шудан почтаи худро тасдиқ кунед.";
-      err.hidden = false;
-      return;
-    }
-    form.reset();
-  }
-
   function wireAuth() {
-    if (!$("#authForm")) return;
-    $("#authForm").addEventListener("submit", onAuthSubmit);
-    $("#authToggle").addEventListener("click", () =>
-      setAuthMode(authMode === "login" ? "signup" : "login")
-    );
-    $("#logoutBtn").addEventListener("click", () => sb.auth.signOut());
+    const form = $("#authForm");
+    if (!form) return;
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = new FormData(form), email = String(f.get("email") || "").trim(), password = String(f.get("password") || "");
+      const btn = $("#authSubmit"), err = $("#authError");
+      btn.disabled = true; if (err) err.hidden = true;
+      try {
+        const res = authMode === "login"
+          ? await sb.auth.signInWithPassword({email,password})
+          : await sb.auth.signUp({email,password});
+        if (res.error) throw res.error;
+        if (authMode === "signup" && !res.data.session) {
+          if (err) { err.textContent = "Ҳисоб сохта шуд. Барои ворид шудан почтаи худро тасдиқ кунед."; err.hidden = false; }
+        } else {
+          form.reset();
+          notifyAuth();
+        }
+      } catch(error) {
+        if (err) { err.textContent = messageFromError(error); err.hidden = false; }
+      } finally { btn.disabled = false; }
+    });
+    $("#authToggle")?.addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
+    $("#logoutBtn")?.addEventListener("click", async () => {
+      const {error} = await sb.auth.signOut();
+      if (error) alert(messageFromError(error,"Баромадан нашуд."));
+      else notifyAuth();
+    });
     setAuthMode("login");
   }
 
-  // ---------- Buyer: catalog, search, product detail ----------
+  function compressImage(file) {
+    return new Promise((resolve,reject) => {
+      if (!file || !file.size) return resolve(null);
+      if (!file.type.startsWith("image/")) return reject(new Error("Файл бояд акс бошад."));
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1400 / Math.max(img.width,img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) { URL.revokeObjectURL(url); reject(new Error("Коркарди акс имкон надорад.")); return; }
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Акс коркард нашуд.")),"image/jpeg",0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Акс кушода нашуд.")); };
+      img.src = url;
+    });
+  }
+  async function uploadPhoto(file,userId) {
+    const blob = await compressImage(file);
+    if (!blob) return null;
+    const path = userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2,8) + ".jpg";
+    const {error} = await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:false});
+    if (error) throw error;
+    return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
   function initIndex() {
-    const grid = $("#grid");
-    const search = $("#search");
-    const modal = $("#modal");
-    const detail = $("#detail");
-    let catalog = [];
-
+    const grid=$("#grid"), search=$("#search"), modal=$("#modal"), detail=$("#detail");
+    if (!grid || !search || !modal || !detail) return;
+    let catalog=[], activeCategory="all";
     function card(p) {
-      return `
-        <button class="card" data-id="${esc(p.id)}">
-          ${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
-          <span>${esc(p.name)}</span>
-        </button>`;
+      return '<button class="card" type="button" data-id="'+esc(p.id)+'">'+
+        (p.photo_url ? '<img src="'+esc(p.photo_url)+'" alt="" loading="lazy">' : '<div class="noimg"></div>')+
+        '<span>'+esc(p.name)+'</span><small class="card-price">'+money(p.price)+' сомонӣ</small></button>';
     }
-
+    function renderCategories() {
+      const select=$("#categoryFilter"); if (!select) return;
+      const cats=[...new Set(catalog.map(p=>p.category || "Дигар"))].sort((a,b)=>a.localeCompare(b,"tg"));
+      const keep=activeCategory;
+      select.innerHTML='<option value="all">Ҳамаи категорияҳо</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+      select.value=cats.includes(keep)?keep:"all"; activeCategory=select.value;
+    }
     function render() {
-      const q = search.value.trim().toLowerCase();
-      const items = catalog.filter((p) => p.name.toLowerCase().includes(q));
-      grid.innerHTML = items.length
-        ? items.map(card).join("")
-        : `<p class="empty">Маҳсулот ёфт нашуд.</p>`;
+      const q=search.value.trim().toLocaleLowerCase();
+      const items=catalog.filter(p=>{
+        const store=Array.isArray(p.stores)?p.stores[0]:p.stores;
+        const hay=[p.name,p.description,p.category,store?.name].join(" ").toLocaleLowerCase();
+        return hay.includes(q) && (activeCategory==="all" || (p.category||"Дигар")===activeCategory);
+      });
+      grid.innerHTML=items.length?items.map(card).join(""):'<p class="empty">Маҳсулот ёфт нашуд.</p>';
     }
-
     async function loadCatalog() {
-      grid.innerHTML = `<p class="empty">Боргирӣ…</p>`;
-      const { data, error } = await sb
-        .from("products")
-        .select("id,store_id,name,price,photo_url,lat,lng,stores(owner_id,name,phone,whatsapp,telegram)")
-        .order("created_at", { ascending: false })
-        .limit(300);
-      if (error) {
-        console.error(error);
-        grid.innerHTML = `<p class="empty">Маълумот боргирӣ нашуд.</p>`;
-        return;
-      }
-      catalog = data;
-      render();
+      grid.innerHTML='<p class="empty">Каталог боргирӣ шуда истодааст…</p>';
+      const {data,error}=await sb.from("products")
+        .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,phone,whatsapp,telegram)")
+        .order("created_at",{ascending:false}).limit(500);
+      if(error) { console.error(error); grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return; }
+      catalog=data||[]; renderCategories(); render();
     }
-
+    async function createOrder(p,store) {
+      const user=await getUser();
+      if(!user) { alert("Барои фармоиш аввал ворид шавед."); return; }
+      if(user.id===store.owner_id) { alert("Аз мағозаи худ фармоиш дода намешавад."); return; }
+      const raw=prompt("Миқдори маҳсулотро нависед:","1");
+      if(raw===null) return;
+      const quantity=Number(raw);
+      if(!Number.isInteger(quantity)||quantity<1||quantity>10000) { alert("Миқдор бояд аз 1 то 10000 бошад."); return; }
+      const btn=$("#makeOrderBtn"); if(btn) btn.disabled=true;
+      const {error}=await sb.from("orders").insert({
+        buyer_id:user.id,seller_id:store.owner_id,store_id:String(p.store_id),
+        product_id:String(p.id),product_name:p.name,price:Number(p.price),quantity,status:"new"
+      });
+      if(btn) btn.disabled=false;
+      if(error) { console.error(error); alert("Фармоиш сабт нашуд: "+messageFromError(error)); return; }
+      alert("Фармоиш қабул шуд!");
+      modal.hidden=true; renderOrders();
+    }
     function openDetail(id) {
-      const p = catalog.find((x) => x.id === id);
-      const s = p && p.stores;
-      if (!p || !s) return;
-
-      const wa = onlyDigits(s.whatsapp);
-      const tg = handle(s.telegram);
-      const hasMap = p.lat != null && p.lng != null;
-
-      detail.innerHTML = `
-  ${p.photo_url ? `<img class="big" src="${esc(p.photo_url)}" alt="">` : ""}
-  <h2>${esc(p.name)}</h2>
-  <p class="price">${esc(p.price)} <small>сомонӣ</small></p>
-  <p class="muted">Дукон: ${esc(s.name)}</p>
-
-  <button class="btn" id="makeOrderBtn" type="button">
-    Фармоиш додан
-  </button>
-
-  <div class="contacts">
-    ${wa ? `<a class="btn" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-    ${tg ? `<a class="btn ghost" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram</a>` : ""}
-    ${s.phone ? `<a class="btn ghost" href="tel:${esc(onlyDigits(s.phone))}">${esc(s.phone)}</a>` : ""}
-    ${hasMap ? `<a class="btn ghost" href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Харита</a>` : ""}
-  </div>`;
-
-modal.hidden = false;
-
-$("#makeOrderBtn").addEventListener("click", async () => {
-  const { data: auth } = await sb.auth.getUser();
-  const user = auth?.user;
-
-  if (!user) {
-    alert("Аввал ба аккаунт ворид шавед.");
-    return;
-  }
-
-  if (user.id === s.owner_id) {
-    alert("Шумо наметавонед аз дукони худ фармоиш диҳед.");
-    return;
-  }
-
-  const quantity = Number(prompt("Миқдори маҳсулотро нависед:", "1"));
-
-  if (!Number.isInteger(quantity) || quantity < 1) {
-    alert("Миқдор нодуруст аст.");
-    return;
-  }
-
-  const { error } = await sb.from("orders").insert({
-    buyer_id: user.id,
-    seller_id: s.owner_id,
-    store_id: String(p.store_id),
-    product_id: String(p.id),
-    product_name: p.name,
-    price: Number(p.price),
-    quantity: quantity,
-    status: "new"
-  });
-
-  if (error) {
-    console.error(error);
-    alert("Фармоиш сабт нашуд: " + error.message);
-    return;
-  }
-
-  alert("Фармоиш қабул шуд!");
-  modal.hidden = true;
-  renderOrders();
-});
+      const p=catalog.find(x=>x.id===id), store=p&&(Array.isArray(p.stores)?p.stores[0]:p.stores);
+      if(!p||!store) return;
+      const wa=digits(store.whatsapp), tg=tgHandle(store.telegram), phone=digits(store.phone);
+      const hasMap=p.lat!=null&&p.lng!=null;
+      detail.innerHTML=
+        (p.photo_url?'<img class="big" src="'+esc(p.photo_url)+'" alt="'+esc(p.name)+'">':"")+
+        '<p class="muted">'+esc(p.category||"Дигар")+'</p><h2>'+esc(p.name)+'</h2>'+
+        '<p class="price">'+money(p.price)+' <small>сомонӣ</small></p>'+
+        (p.description?'<p class="product-description">'+esc(p.description).replace(/\n/g,"<br>")+'</p>':"")+
+        '<p class="muted">Дукон: '+esc(store.name)+'</p>'+
+        '<button class="btn" id="makeOrderBtn" type="button">Фармоиш додан</button>'+
+        '<div class="contacts">'+
+        (wa?'<a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':"")+
+        (tg?'<a class="btn ghost" href="https://t.me/'+encodeURIComponent(tg)+'" target="_blank" rel="noopener">Telegram</a>':"")+
+        (phone?'<a class="btn ghost" href="tel:'+phone+'">'+esc(store.phone)+'</a>':"")+
+        (hasMap?'<a class="btn ghost" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Харита</a>':"")+
+        '</div>';
+      modal.hidden=false;
+      $("#makeOrderBtn").addEventListener("click",()=>createOrder(p,store));
     }
-
-    search.addEventListener("input", render);
-    grid.addEventListener("click", (e) => {
-      const el = e.target.closest(".card");
-      if (el) openDetail(el.dataset.id);
-    });
-    $("#closeModal").addEventListener("click", () => { modal.hidden = true; });
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.hidden = true;
-    });
-
+    search.addEventListener("input",render);
+    $("#categoryFilter")?.addEventListener("change",e=>{activeCategory=e.target.value;render();});
+    grid.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openDetail(b.dataset.id);});
+    $("#closeModal")?.addEventListener("click",()=>{modal.hidden=true;});
+    modal.addEventListener("click",e=>{if(e.target===modal)modal.hidden=true;});
     loadCatalog();
   }
 
   function initTabs() {
-    $$(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $$(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-        const isSeller = btn.dataset.tab === "seller";
-        $("#buyer").hidden = isSeller;
-        $("#seller").hidden = !isSeller;
-        if (isSeller) renderSeller();
-      });
-    });
+    $$(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+      $$(".tab").forEach(b=>{b.classList.toggle("active",b===btn);b.setAttribute("aria-selected",b===btn?"true":"false");});
+      const seller=btn.dataset.tab==="seller";
+      if($("#buyer"))$("#buyer").hidden=seller;
+      if($("#seller"))$("#seller").hidden=!seller;
+      if(seller)renderSeller();
+    }));
   }
 
- // ---------- BOZORCHA PRIVATE ORDER CHAT ----------
-async function renderOrders() {
-  const box = document.querySelector("#orderList");
-  if (!box) return;
-
-  const { data: auth } = await sb.auth.getUser();
-  const user = auth?.user;
-
-  if (!user) {
-    box.innerHTML = "<p>Барои дидани фармоишҳо ворид шавед.</p>";
-    return;
+  async function renderOrders() {
+    const box=$("#orderList"); if(!box)return;
+    const user=await getUser();
+    if(!user){box.innerHTML='<p>Барои дидани фармоишҳо ворид шавед.</p>';return;}
+    const {data,error}=await sb.from("orders").select("*")
+      .or("buyer_id.eq."+user.id+",seller_id.eq."+user.id)
+      .order("created_at",{ascending:false}).limit(100);
+    if(error){console.error(error);box.innerHTML='<p>Фармоишҳо боргирӣ нашуданд.</p>';return;}
+    if(!data?.length){box.innerHTML='<p>Ҳоло фармоиш нест.</p>';return;}
+    box.innerHTML=data.map(o=>{
+      const seller=o.seller_id===user.id;
+      const actions=seller && !["completed","cancelled"].includes(o.status)
+        ? '<div class="acts">'+
+          (o.status==="new"?'<button class="btn small" data-order-status="accepted" data-order-id="'+esc(o.id)+'">Қабул кардан</button>':"")+
+          (["new","accepted"].includes(o.status)?'<button class="btn ghost small" data-order-status="processing" data-order-id="'+esc(o.id)+'">Дар иҷро</button>':"")+
+          '<button class="btn ghost small" data-order-status="completed" data-order-id="'+esc(o.id)+'">Иҷро шуд</button>'+
+          '<button class="btn ghost small" data-order-status="cancelled" data-order-id="'+esc(o.id)+'">Бекор кардан</button></div>' : "";
+      return '<article class="order-card"><strong>'+esc(o.product_name)+'</strong>'+
+        '<p>'+esc(o.quantity)+' адад · '+money(o.price)+' сомонӣ барои як адад</p>'+
+        '<p>Ҳолат: <b>'+esc(STATUS[o.status]||o.status)+'</b> · '+(seller?"Фурӯшанда":"Харидор")+'</p>'+
+        '<button class="btn small" data-open-order="'+esc(o.id)+'">Кушодани чат</button>'+actions+'</article>';
+    }).join("");
   }
-
-  const { data, error } = await sb
-    .from("orders")
-    .select("*")
-    .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    box.innerHTML = "<p>Фармоишҳо боргирӣ нашуданд.</p>";
-    return;
+  async function setOrderStatus(id,status,button) {
+    if(button)button.disabled=true;
+    const {error}=await sb.from("orders").update({status}).eq("id",id);
+    if(error){console.error(error);alert("Ҳолати фармоиш иваз нашуд: "+messageFromError(error));}
+    await renderOrders();
   }
-
-  box.innerHTML = data.length
-    ? data.map(order => `
-      <div class="order-card">
-        <strong>${esc(order.product_name)}</strong>
-        <p>${esc(order.quantity)} адад · ${esc(order.price)} сомонӣ</p>
-        <p>Ҳолат: ${esc(order.status)}</p>
-        <button class="btn" data-open-order="${esc(order.id)}">
-          Кушодани чат
-        </button>
-      </div>
-    `).join("")
-    : "<p>Ҳоло фармоиш нест.</p>";
-}
-
-async function openOrderChat(orderId) {
-  const { data: auth } = await sb.auth.getUser();
-  const user = auth?.user;
-  if (!user) return;
-
-  const { data: order, error } = await sb
-    .from("orders")
-    .select("*")
-    .eq("id", orderId)
-    .single();
-
-  if (error || !order) {
-    alert("Фармоиш ёфт нашуд.");
-    return;
+  async function fetchMessages(orderId) {
+    const {data,error}=await sb.from("order_messages").select("*").eq("order_id",orderId).order("created_at",{ascending:true});
+    if(error)throw error;
+    return data||[];
   }
-
-  if (order.buyer_id !== user.id && order.seller_id !== user.id) {
-    alert("Ин фармоиш ба шумо тааллуқ надорад.");
-    return;
-  }
-
-  const { data: messages, error: msgError } = await sb
-    .from("order_messages")
-    .select("*")
-    .eq("order_id", orderId)
-    .order("created_at", { ascending: true });
-
-  if (msgError) {
-    alert("Паёмҳо боргирӣ нашуданд.");
-    return;
-  }
-
-  const modal = document.querySelector("#modal");
-  const detail = document.querySelector("#detail");
-
-  detail.innerHTML = `
-    <h2>Чати фармоиш</h2>
-    <p><strong>${esc(order.product_name)}</strong></p>
-    <div class="message-list">
-      ${(messages || []).map(m => `
-        <div class="message ${m.sender_id === user.id ? "mine" : ""}">
-          ${esc(m.message || "")}
-        </div>
-      `).join("")}
-    </div>
-    <form id="orderMessageForm" class="message-form">
-      <input name="message" maxlength="2000"
-        placeholder="Паём нависед..." required>
-      <button class="btn" type="submit">Фиристодан</button>
-    </form>
-  `;
-
-  modal.hidden = false;
-
-  document.querySelector("#orderMessageForm")
-    .addEventListener("submit", async e => {
+  async function openOrderChat(orderId) {
+    const user=await getUser(); if(!user)return;
+    const {data:order,error}=await sb.from("orders").select("*").eq("id",orderId).single();
+    if(error||!order||(order.buyer_id!==user.id&&order.seller_id!==user.id)){alert("Фармоиш ёфт нашуд ё дастрасӣ надоред.");return;}
+    const modal=$("#modal"),detail=$("#detail");
+    async function drawMessages() {
+      const messages=await fetchMessages(orderId);
+      const list=$("#messageList"); if(!list)return;
+      list.innerHTML=messages.map(m=>'<div class="message '+(m.sender_id===user.id?"mine":"")+'">'+esc(m.message||"")+'</div>').join("")||'<p class="muted">Паём ҳанӯз нест.</p>';
+      list.scrollTop=list.scrollHeight;
+    }
+    detail.innerHTML='<h2>Чати фармоиш</h2><p><strong>'+esc(order.product_name)+'</strong></p>'+
+      '<div id="messageList" class="message-list"><p>Боргирӣ…</p></div>'+
+      '<form id="orderMessageForm" class="message-form"><input name="message" maxlength="2000" placeholder="Паём нависед…" required>'+
+      '<button class="btn" type="submit">Фиристодан</button></form>';
+    modal.hidden=false;
+    try{await drawMessages();}catch(e){console.error(e);$("#messageList").innerHTML="<p>Паёмҳо боргирӣ нашуданд.</p>";}
+    if(chatChannel)await sb.removeChannel(chatChannel);
+    chatChannel=sb.channel("order-chat-"+orderId)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"order_messages",filter:"order_id=eq."+orderId},()=>drawMessages().catch(console.error))
+      .subscribe();
+    $("#orderMessageForm").addEventListener("submit",async e=>{
       e.preventDefault();
-
-      const form = e.currentTarget;
-      const message = new FormData(form).get("message").trim();
-      if (!message) return;
-
-      const { error } = await sb.from("order_messages").insert({
-        order_id: orderId,
-        sender_id: user.id,
-        message
-      });
-
-      if (error) {
-        alert("Паём фиристода нашуд.");
-        return;
-      }
-
-      openOrderChat(orderId);
+      const form=e.currentTarget, input=form.elements.message, button=form.querySelector("button");
+      const message=input.value.trim(); if(!message)return;
+      button.disabled=true;
+      const {error}=await sb.from("order_messages").insert({order_id:orderId,sender_id:user.id,message});
+      button.disabled=false;
+      if(error){alert("Паём фиристода нашуд: "+messageFromError(error));return;}
+      form.reset(); await drawMessages();
     });
-}
-// ---------- END PRIVATE ORDER CHAT ---------- 
-// ---------- Seller: store registration and products ----------
-  let geo = null;
+    $("#closeModal")?.addEventListener("click",async()=>{if(chatChannel){await sb.removeChannel(chatChannel);chatChannel=null;}});
+  }
 
   async function renderSeller() {
-    const user = await getUser();
-    showAuthUI(user);
-
-    const storeForm = $("#storeForm");
-    const notice = $("#storeNotice");
-    const box = $("#productBox");
-    storeForm.hidden = true;
-    notice.hidden = true;
-    box.hidden = true;
-
-    if (!user) return;
-
-    const { data, error } = await sb
-      .from("stores")
-      .select("*")
-      .eq("owner_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(1);
-    if (error) {
-      console.error(error);
-      notice.textContent = "Маълумот боргирӣ нашуд. Дубора кӯшед.";
-      notice.hidden = false;
-      return;
+    const user=await getUser(); showAuthUI(user);
+    const form=$("#storeForm"), notice=$("#storeNotice"), box=$("#productBox");
+    if(!form||!notice||!box)return;
+    form.hidden=true;notice.hidden=true;box.hidden=true;
+    if(!user)return;
+    const {data,error}=await sb.from("stores").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1);
+    if(error){console.error(error);notice.textContent="Маълумоти мағоза боргирӣ нашуд.";notice.hidden=false;return;}
+    const store=data?.[0];
+    if(!store){form.hidden=false;return;}
+    if(store.status==="pending"||store.status==="rejected"||store.status==="inactive"){
+      notice.textContent=store.status==="pending"?"Дархости шумо фиристода шуд. Пас аз тасдиқи администратор маҳсулот нашр карда метавонед.":store.status==="rejected"?"Дархости мағоза рад шуд. Бо дастгирӣ тамос гиред.":"Мағозаи шумо ғайрифаъол аст. Бо администратор тамос гиред.";
+      notice.hidden=false;return;
     }
-
-    const store = data[0] ?? null;
-    if (!store) {
-      storeForm.hidden = false;
-      return;
-    }
-
-    if (store.status === "pending") {
-      notice.textContent = "Дархост фиристода шуд. Администратор онро тасдиқ мекунад.";
-      notice.hidden = false;
-    } else if (store.status === "rejected") {
-      notice.textContent = "Дархост рад карда шуд. Маълумотро дуруст карда, дубора сабт кунед.";
-      notice.hidden = false;
-      storeForm.hidden = false;
-    } else if (store.status === "inactive") {
-      notice.textContent = "Дукони шумо ғайрифаъол аст. Бо администратор тамос гиред.";
-      notice.hidden = false;
-    } else {
-      box.hidden = false;
-      $("#storeName").textContent = store.name;
-      renderMyProducts(store.id);
-    }
+    box.hidden=false;$("#storeName").textContent=store.name;
+    await renderMyProducts(store.id);
   }
-
   async function renderMyProducts(storeId) {
-    const list = $("#myProducts");
-    const { data, error } = await sb
-      .from("products")
-      .select("id,name,price,photo_url")
-      .eq("store_id", storeId)
-      .order("created_at", { ascending: false });
-    if (error) {
-      console.error(error);
-      list.innerHTML = `<p class="empty">Маълумот боргирӣ нашуд.</p>`;
-      return;
-    }
-    list.innerHTML = data.length
-      ? data.map((p) => `
-        <li>
-          ${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="">` : `<div class="noimg small"></div>`}
-          <div class="grow">
-            <strong>${esc(p.name)}</strong>
-            <span class="muted">${esc(p.price)} сомонӣ</span>
-          </div>
-          <button class="btn ghost small" data-del="${esc(p.id)}">Нест кардан</button>
-        </li>`).join("")
-      : `<p class="empty">Ҳанӯз маҳсулот нест.</p>`;
+    const list=$("#myProducts"); if(!list)return;
+    const {data,error}=await sb.from("products").select("id,name,price,photo_url,category,description").eq("store_id",storeId).order("created_at",{ascending:false});
+    if(error){console.error(error);list.innerHTML='<p class="empty">Маҳсулот боргирӣ нашуд.</p>';return;}
+    list.innerHTML=data?.length?data.map(p=>'<li>'+
+      (p.photo_url?'<img src="'+esc(p.photo_url)+'" alt="">':'<div class="noimg small"></div>')+
+      '<div class="grow"><strong>'+esc(p.name)+'</strong><span class="muted">'+money(p.price)+' сомонӣ · '+esc(p.category||"Дигар")+'</span></div>'+
+      '<button class="btn ghost small" data-edit="'+esc(p.id)+'">Таҳрир</button>'+
+      '<button class="btn ghost small" data-del="'+esc(p.id)+'">Нест кардан</button></li>').join(""):'<p class="empty">Ҳанӯз маҳсулот нест.</p>';
   }
-
+  function resetProductForm() {
+    const form=$("#productForm"); if(!form)return;
+    form.reset();editingProductId=null;
+    const hidden=$("#editingProductId");if(hidden)hidden.value="";
+    const title=form.querySelector("h3");if(title)title.textContent="Маҳсулоти нав";
+    const submit=form.querySelector('button[type="submit"]');if(submit)submit.textContent="Нашр кардан";
+    const cancel=$("#cancelProductEdit");if(cancel)cancel.hidden=true;
+    geo=null;if($("#geoStatus"))$("#geoStatus").textContent="";
+  }
   async function onStoreSubmit(e) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const user = await getUser();
-    if (!user) return;
-    const f = new FormData(form);
-    const { error } = await sb.from("stores").insert({
-      owner_id: user.id,
-      name: String(f.get("name")).trim(),
-      phone: String(f.get("phone")).trim(),
-      whatsapp: String(f.get("whatsapp")).trim(),
-      telegram: String(f.get("telegram")).trim(),
-    });
-    if (error) {
-      console.error(error);
-      alert("Сабт нашуд. Дубора кӯшед.");
-      return;
-    }
-    form.reset();
-    renderSeller();
+    e.preventDefault();const form=e.currentTarget,user=await getUser();if(!user)return;
+    const f=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{
+      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim()});
+      if(error)throw error;form.reset();await renderSeller();
+    }catch(err){console.error(err);alert("Мағоза сабт нашуд: "+messageFromError(err));}
+    finally{button.disabled=false;}
   }
-
   async function onProductSubmit(e) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const btn = form.querySelector("button[type=submit]");
-    const user = await getUser();
-    if (!user) return;
-
-    const { data: stores } = await sb
-      .from("stores")
-      .select("id")
-      .eq("owner_id", user.id)
-      .eq("status", "approved")
-      .limit(1);
-    const store = stores?.[0];
-    if (!store) {
-      alert("Дукони шумо ҳоло тасдиқшуда нест.");
-      return;
-    }
-
-    const f = new FormData(form);
-    btn.disabled = true;
-    try {
-      let photo_url = null;
-      const blob = await compressImage(f.get("photo"));
-      if (blob) {
-        const path = `${user.id}/${Date.now()}.jpg`;
-        const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
-        if (up.error) throw up.error;
-        photo_url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-      }
-
-      const { error } = await sb.from("products").insert({
-        store_id: store.id,
-        name: String(f.get("name")).trim(),
-        price: Number(f.get("price")),
-        photo_url,
-        lat: geo ? geo.lat : null,
-        lng: geo ? geo.lng : null,
-      });
-      if (error) throw error;
-
-      form.reset();
-      geo = null;
-      $("#geoStatus").textContent = "";
-      renderSeller();
-    } catch (err) {
-      console.error(err);
-      alert("Нашр нашуд. Дубора кӯшед ё расми дигарро интихоб кунед.");
-    } finally {
-      btn.disabled = false;
-    }
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),user=await getUser();if(!user)return;
+    const f=new FormData(form),name=String(f.get("name")||"").trim(),price=Number(f.get("price")),category=String(f.get("category")||"Дигар"),description=String(f.get("description")||"").trim();
+    if(!name||!Number.isFinite(price)||price<0){alert("Номи маҳсулот ва нархи дурустро ворид кунед.");return;}
+    button.disabled=true;
+    try{
+      const {data:stores,error:storeError}=await sb.from("stores").select("id").eq("owner_id",user.id).eq("status","approved").limit(1);
+      if(storeError)throw storeError;const store=stores?.[0];if(!store)throw new Error("Мағозаи тасдиқшуда ёфт нашуд.");
+      let photo_url=null;const oldUrl=form.dataset.oldPhoto||"";
+      if(f.get("photo")?.size)photo_url=await uploadPhoto(f.get("photo"),user.id);
+      else if(editingProductId)photo_url=oldUrl||null;
+      const values={name,price,category,description,photo_url,lat:geo?.lat??null,lng:geo?.lng??null};
+      let result;
+      if(editingProductId)result=await sb.from("products").update(values).eq("id",editingProductId).eq("store_id",store.id);
+      else result=await sb.from("products").insert({...values,store_id:store.id});
+      if(result.error)throw result.error;
+      resetProductForm();delete form.dataset.oldPhoto;await renderMyProducts(store.id);
+      alert(editingProductId?"Маҳсулот нав шуд.":"Маҳсулот нашр шуд.");
+    }catch(err){console.error(err);alert("Маҳсулот сабт нашуд: "+messageFromError(err));}
+    finally{button.disabled=false;}
   }
-
   function initSeller() {
-    onAuthChange = () => {
-      if (!$("#seller").hidden) renderSeller();
-    };
-
-    $("#storeForm").addEventListener("submit", onStoreSubmit);
-    $("#productForm").addEventListener("submit", onProductSubmit);
-
-    $("#geoBtn").addEventListener("click", () => {
-      const status = $("#geoStatus");
-      if (!navigator.geolocation) {
-        status.textContent = "Геолокатсия дастрас нест.";
-        return;
-      }
-      status.textContent = "Ҷойгиршавӣ…";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          status.textContent = "Ҷойгиршавӣ сабт шуд ✓";
-        },
-        () => {
-          geo = null;
-          status.textContent = "Иҷозат дода нашуд. Геолокатсияро дар танзимоти браузер фаъол кунед.";
-        }
-      );
+    const storeForm=$("#storeForm"),productForm=$("#productForm");
+    storeForm?.addEventListener("submit",onStoreSubmit);
+    productForm?.addEventListener("submit",onProductSubmit);
+    $("#cancelProductEdit")?.addEventListener("click",()=>resetProductForm());
+    $("#geoBtn")?.addEventListener("click",()=>{
+      const status=$("#geoStatus");if(!navigator.geolocation){status.textContent="Геолокатсия дастрас нест.";return;}
+      status.textContent="Ҷойгиршавӣ муайян мешавад…";
+      navigator.geolocation.getCurrentPosition(pos=>{geo={lat:pos.coords.latitude,lng:pos.coords.longitude};status.textContent="Ҷойгиршавӣ сабт шуд ✓";},()=>{geo=null;status.textContent="Иҷозати ҷойгиршавӣ дода нашуд.";},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
     });
-
-    $("#myProducts").addEventListener("click", async (e) => {
-      const id = e.target.closest("[data-del]")?.dataset.del;
-      if (!id || !confirm("Маҳсулотро нест кунем?")) return;
-      const { error } = await sb.from("products").delete().eq("id", id);
-      if (error) {
-        console.error(error);
-        alert("Нест нашуд. Дубора кӯшед.");
-        return;
+    $("#myProducts")?.addEventListener("click",async e=>{
+      const edit=e.target.closest("[data-edit]")?.dataset.edit;
+      if(edit){
+        const {data,error}=await sb.from("products").select("*").eq("id",edit).single();
+        if(error||!data){alert("Маҳсулот кушода нашуд.");return;}
+        editingProductId=data.id;const f=$("#productForm");
+        f.elements.name.value=data.name;f.elements.price.value=data.price;
+        if(f.elements.category)f.elements.category.value=data.category||"Дигар";
+        if(f.elements.description)f.elements.description.value=data.description||"";
+        f.dataset.oldPhoto=data.photo_url||"";
+        if($("#editingProductId"))$("#editingProductId").value=data.id;
+        const title=f.querySelector("h3");if(title)title.textContent="Таҳрири маҳсулот";
+        const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent="Сабт кардани тағйирот";
+        if($("#cancelProductEdit"))$("#cancelProductEdit").hidden=false;
+        f.scrollIntoView({behavior:"smooth",block:"center"});return;
       }
-      renderSeller();
+      const id=e.target.closest("[data-del]")?.dataset.del;
+      if(!id||!confirm("Маҳсулотро нест кунем?"))return;
+      const {error}=await sb.from("products").delete().eq("id",id);
+      if(error){alert("Нест карда нашуд: "+messageFromError(error));return;}
+      const user=await getUser(),{data}=await sb.from("stores").select("id").eq("owner_id",user.id).eq("status","approved").limit(1);
+      if(data?.[0])await renderMyProducts(data[0].id);
     });
   }
 
-  // ---------- Admin: approve, reject, deactivate stores ----------
   function initAdmin() {
-    const list = $("#adminList");
-    const denied = $("#adminDenied");
-
-    async function renderList() {
-      const { data, error } = await sb
-        .from("stores")
-        .select("*, products(count)")
-        .order("created_at", { ascending: false });
-      if (error) {
-        console.error(error);
-        list.innerHTML = `<p class="empty">Маълумот боргирӣ нашуд.</p>`;
-        return;
-      }
-      list.innerHTML = data.length
-        ? data.map((s) => {
-            const count = s.products?.[0]?.count ?? 0;
-            const actions = (ADMIN_ACTIONS[s.status] || [])
-              .map(([status, label]) =>
-                `<button class="btn small ${status === "rejected" ? "ghost" : ""}" data-id="${esc(s.id)}" data-status="${status}">${label}</button>`
-              ).join("");
-            return `
-              <li class="row">
-                <div class="grow">
-                  <strong>${esc(s.name)}</strong>
-                  <span class="muted">${esc(s.phone)}, маҳсулот: ${count}</span>
-                  <span class="badge ${s.status}">${STATUS_TEXT[s.status] || s.status}</span>
-                </div>
-                <div class="acts">${actions}</div>
-              </li>`;
-          }).join("")
-        : `<p class="empty">Дукон ҳанӯз нест.</p>`;
-    }
-
+    const list=$("#adminList"),denied=$("#adminDenied");if(!list||!denied)return;
     async function refresh() {
-      const user = await getUser();
-      showAuthUI(user);
-      list.hidden = true;
-      denied.hidden = true;
-      if (!user) return;
-
-      const { data: isAdmin, error } = await sb.rpc("is_admin");
-      if (error || !isAdmin) {
-        denied.hidden = false;
-        return;
-      }
-      list.hidden = false;
-      renderList();
+      const user=await getUser();showAuthUI(user);list.hidden=true;denied.hidden=true;
+      if(!user)return;
+      const {data,error}=await sb.rpc("is_admin");
+      if(error||!data){denied.hidden=false;return;}
+      const {data:stores,error:storeError}=await sb.from("stores").select("*,products(count)").order("created_at",{ascending:false});
+      if(storeError){console.error(storeError);denied.textContent="Рӯйхати мағозаҳо боргирӣ нашуд.";denied.hidden=false;return;}
+      list.hidden=false;
+      list.innerHTML=stores?.length?stores.map(s=>{
+        const count=s.products?.[0]?.count??0;
+        const actions=(ADMIN_ACTIONS[s.status]||[]).map(a=>'<button class="btn small '+(a[0]==="rejected"?"ghost":"")+'" data-id="'+esc(s.id)+'" data-status="'+a[0]+'">'+a[1]+'</button>').join("");
+        return '<li class="row"><div class="grow"><strong>'+esc(s.name)+'</strong><span class="muted">'+esc(s.phone)+' · маҳсулот: '+count+'</span><span class="badge '+esc(s.status)+'">'+esc(STORE_STATUS[s.status]||s.status)+'</span></div><div class="acts">'+actions+'</div></li>';
+      }).join(""):'<p class="empty">Мағоза ҳанӯз нест.</p>';
     }
-
-    list.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-id]");
-      if (!btn) return;
-      btn.disabled = true;
-      const { error } = await sb
-        .from("stores")
-        .update({ status: btn.dataset.status })
-        .eq("id", btn.dataset.id);
-      if (error) {
-        console.error(error);
-        alert("Статус иваз нашуд.");
-      }
-      renderList();
+    list.addEventListener("click",async e=>{
+      const b=e.target.closest("button[data-id]");if(!b)return;b.disabled=true;
+      const {error}=await sb.from("stores").update({status:b.dataset.status}).eq("id",b.dataset.id);
+      if(error)alert("Статус иваз нашуд: "+messageFromError(error));
+      await refresh();
     });
-
-    onAuthChange = refresh;
-    refresh();
+    authListeners.push(refresh);refresh();
   }
 
-  // ---------- Start ----------
-  document.addEventListener("DOMContentLoaded", () => {
-    wireAuth();
-    if ($("#grid")) {
-      initIndex();
-      initTabs();
-      initSeller();
-
-      if ($("#orderList")) {
-        $("#orderList").addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-open-order]");
-          if (btn) openOrderChat(btn.dataset.openOrder);
-        });
-        renderOrders();
-        onAuthChange = () => {
-          renderOrders();
-          if (!$("#seller").hidden) renderSeller();
-        };
-      }
-
+  document.addEventListener("DOMContentLoaded",()=>{
+    wireAuth();initIndex();initTabs();initSeller();
+    if($("#orderList")){
+      $("#orderList").addEventListener("click",e=>{
+        const chat=e.target.closest("[data-open-order]"),status=e.target.closest("[data-order-status]");
+        if(chat)openOrderChat(chat.dataset.openOrder);
+        if(status)setOrderStatus(status.dataset.orderId,status.dataset.orderStatus,status);
+      });
+      authListeners.push(()=>{renderOrders();if($("#seller")&&!$("#seller").hidden)renderSeller();});
+      renderOrders();
     }
-    if ($("#adminList")) initAdmin();
+    if($("#seller"))authListeners.push(()=>renderSeller());
+    if($("#adminList"))initAdmin();
   });
 })();
