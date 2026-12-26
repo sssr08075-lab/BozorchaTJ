@@ -1,0 +1,71 @@
+package tj.bozorcha.app
+
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.storage.Storage
+
+object SupabaseRepository {
+    private val client = createSupabaseClient(
+        supabaseUrl = BuildConfig.SUPABASE_URL,
+        supabaseKey = BuildConfig.SUPABASE_KEY
+    ) {
+        install(Auth)
+        install(Postgrest)
+        install(Storage)
+    }
+
+    suspend fun products(): List<Product> =
+        client.from("products").select().decodeList<Product>()
+
+    suspend fun stores(): List<Store> =
+        client.from("stores").select().decodeList<Store>()
+
+    suspend fun signIn(email: String, password: String) {
+        client.auth.signInWith(Email) {
+            this.email = email
+            this.password = password
+        }
+    }
+
+    suspend fun signUp(email: String, password: String) {
+        client.auth.signUpWith(Email) {
+            this.email = email
+            this.password = password
+        }
+    }
+
+    fun userId(): String? = client.auth.currentUserOrNull()?.id
+
+    suspend fun orders(): List<OrderRow> =
+        client.from("orders").select().decodeList<OrderRow>()
+
+    suspend fun createStore(ownerId: String, name: String, phone: String, whatsapp: String, address: String) {
+        client.from("stores").insert(
+            StoreInsert(ownerId, name, phone, whatsapp.ifBlank { null }, address.ifBlank { null })
+        )
+    }
+
+    suspend fun createProduct(storeId: String, name: String, price: Double, category: String, description: String, photoUrl: String) {
+        client.from("products").insert(
+            ProductInsert(storeId, name, price, category, description, photoUrl.ifBlank { null })
+        )
+    }
+
+    suspend fun createOrder(product: Product, store: Store, buyerId: String, quantity: Int) {
+        client.from("orders").insert(
+            OrderInsert(
+                buyerId = buyerId,
+                sellerId = store.ownerId,
+                storeId = product.storeId,
+                productId = product.id,
+                productName = product.name,
+                price = product.price,
+                quantity = quantity
+            )
+        )
+    }
+}
