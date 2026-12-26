@@ -1,5 +1,7 @@
 package tj.bozorcha.app
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -548,6 +550,7 @@ private fun AccountScreen(modifier: Modifier, userId: String?, busy: Boolean, se
 
 @Composable
 private fun OrdersScreen(modifier: Modifier, orders: List<OrderRow>, userId: String?, onRefresh: () -> Unit) {
+    var chatOrder by remember { mutableStateOf<OrderRow?>(null) }
     LaunchedEffect(userId) { if (userId != null) onRefresh() }
     val mine = orders.filter { it.buyerId == userId || it.sellerId == userId }.sortedByDescending { it.createdAt ?: "" }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -560,11 +563,13 @@ private fun OrdersScreen(modifier: Modifier, orders: List<OrderRow>, userId: Str
                     Text(order.productName, fontWeight = FontWeight.Bold, color = Ink)
                     Text("${order.quantity} адад  •  ${order.price.toLong()} сомонӣ", color = Muted, fontSize = 12.sp)
                     Text("Ҳолат: ${order.status}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    TextButton(onClick = { chatOrder = order }) { Text("Чат бо фурӯшанда / харидор", color = Gold) }
                     Text(if (order.sellerId == userId) "Шумо фурӯшанда ҳастед" else "Шумо харидор ҳастед", color = Muted, fontSize = 10.sp)
                 }
             }
         }
     }
+    chatOrder?.let { order -> OrderChat(order, userId, { chatOrder = null }) }
 }
 
 
@@ -802,4 +807,49 @@ private fun AssistantDialog(products: List<Product>, onClose: () -> Unit, onProd
                 input = ""
             }) { Text("Ҷустуҷӯ") }
         }, dismissButton = { TextButton(onClick = onClose) { Text("Пӯшидан") } })
+}
+
+@Composable
+private fun OrderChat(order: OrderRow, userId: String?, close: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var messages by remember(order.id) { mutableStateOf<List<ChatMessage>>(emptyList()) }
+    var input by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    LaunchedEffect(order.id) {
+        while (true) {
+            runCatching { SupabaseRepository.messages(order.id) }
+                .onSuccess { messages = it; error = "" }
+                .onFailure { error = "Паёмҳо бор нашуданд." }
+            kotlinx.coroutines.delay(4000)
+        }
+    }
+    AlertDialog(onDismissRequest = close, title = { Text("Чат • ${order.productName}", color = Ink) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().height(230.dp), reverseLayout = true) {
+                    items(messages.asReversed()) { m ->
+                        Column(Modifier.fillMaxWidth().padding(4.dp), horizontalAlignment = if (m.senderId == userId) Alignment.End else Alignment.Start) {
+                            Surface(color = if (m.senderId == userId) Color(0xFFF0E7D5) else CardWhite, shape = RoundedCornerShape(12.dp)) {
+                                Text(m.message, Modifier.padding(10.dp), color = Ink)
+                            }
+                        }
+                    }
+                }
+                if (error.isNotBlank()) Text(error, color = Color.Red)
+                OutlinedTextField(value = input, onValueChange = { input = it.take(2000) }, label = { Text("Паём") }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton(enabled = input.isNotBlank() && !sending, onClick = {
+            val msg = input.trim()
+            scope.launch {
+                sending = true
+                runCatching { SupabaseRepository.sendMessage(order.id, msg) }
+                    .onSuccess { input = ""; messages = SupabaseRepository.messages(order.id); error = "" }
+                    .onFailure { error = it.message ?: "Паём фиристода нашуд." }
+                sending = false
+            }
+        }) { Text("Фиристодан") } },
+        dismissButton = { TextButton(onClick = close) { Text("Пӯшидан") } }
+    )
 }
