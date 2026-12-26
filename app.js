@@ -291,7 +291,7 @@
     if(!store){form.hidden=false;return;}
     if(store.status==="pending"||store.status==="rejected"||store.status==="inactive"){
       notice.textContent=store.status==="pending"?"Дархости шумо фиристода шуд. Пас аз тасдиқи администратор маҳсулот нашр карда метавонед.":store.status==="rejected"?"Дархости мағоза рад шуд. Бо дастгирӣ тамос гиред.":"Мағозаи шумо ғайрифаъол аст. Бо администратор тамос гиред.";
-      notice.hidden=false;return;
+      notice.hidden=false;if(store.status==="rejected")form.hidden=false;return;
     }
     box.hidden=false;$("#storeName").textContent=store.name;
     await renderMyProducts(store.id);
