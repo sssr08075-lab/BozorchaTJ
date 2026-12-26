@@ -73,7 +73,8 @@ private fun BozorchaApp() {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val userId = SupabaseRepository.userId()
+    val authUserIdFlow = remember { SupabaseRepository.authUserIdFlow() }
+    val userId by authUserIdFlow.collectAsState(initial = SupabaseRepository.userId())
 
     suspend fun refresh() {
         loading = true
