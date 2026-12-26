@@ -181,3 +181,15 @@ body{padding-bottom:84px}
  .page-shell{padding:15px 14px 0}
  body{padding-bottom:78px}
 }
+
+
+/* Complete product and store detail sheet */
+.detail-block{padding:16px 0;border-bottom:1px solid var(--line)}
+.detail-block>p:first-child{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#77945e}
+.detail-block h3{font-size:21px;margin:6px 0 10px}
+.store-detail{margin-top:4px}
+.store-detail p{font-size:13px;line-height:1.7;margin:8px 0}
+.map-link{display:inline-flex;align-items:center;gap:7px;margin:8px 0;padding:11px 14px;border-radius:9px;background:#edf4e7;color:#36552e;text-decoration:none;font-size:12px;font-weight:800}
+.order-detail-btn{width:100%;min-height:50px;margin:18px 0 4px;font-size:14px}
+.detail-noimg{display:grid;place-items:center;min-height:190px;border-radius:12px;background:#edf0e9;color:var(--muted)}
+@media(max-width:650px){.detail-block{padding:13px 0}.detail-block h3{font-size:19px}}
