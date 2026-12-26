@@ -7,6 +7,8 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.storage.Storage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 object SupabaseRepository {
     private val client = createSupabaseClient(
@@ -43,6 +45,10 @@ object SupabaseRepository {
     }
 
     fun userId(): String? = client.auth.currentUserOrNull()?.id
+
+    fun authUserIdFlow(): Flow<String?> = client.auth.sessionStatus.map {
+        client.auth.currentUserOrNull()?.id
+    }
 
     suspend fun orders(): List<OrderRow> =
         client.from("orders").select().decodeList<OrderRow>()
