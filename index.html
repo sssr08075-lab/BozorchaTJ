@@ -3,118 +3,120 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BozorchaTJ</title>
+  <meta name="theme-color" content="#101a16">
+  <meta name="description" content="BozorchaTJ — бозори онлайн барои хариду фурӯши осон дар Тоҷикистон.">
+  <title>BozorchaTJ — Бозори онлайн</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="extra.css">
 </head>
 <body>
-
-<header class="top">
-  <div class="brand">
-    <span class="mark" aria-hidden="true"></span>
-    <h1>BozorchaTJ</h1>
-  </div>
-  <input id="search" type="search" placeholder="Ҷустуҷӯи маҳсулот" aria-label="Ҷустуҷӯи маҳсулот">
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="buyer" role="tab">Харидор</button>
-    <button class="tab" data-tab="seller" role="tab">Фурӯшанда</button>
-  </nav>
-</header>
-
-<main>
-  <section id="buyer">
-    <div id="grid" class="grid"></div>
-  </section>
-
-  <section id="seller" hidden>
-    <div id="authBox" class="form" hidden>
-      <h2 id="authTitle">Ворид</h2>
-      <form id="authForm">
-        <label>Почта (email)
-          <input name="email" type="email" autocomplete="email" required>
-        </label>
-        <label>Парол (на кам аз 6 аломат)
-          <input name="password" type="password" minlength="6" autocomplete="current-password" required>
-        </label>
-        <button id="authSubmit" type="submit" class="btn">Ворид</button>
-      </form>
-      <p id="authError" class="error" hidden></p>
-      <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="BozorchaTJ — саҳифаи асосӣ">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>bozorcha<span>.tj</span></strong><small>БОЗОРИ ОНЛАЙНИ ТОҶИКИСТОН</small></span>
+      </a>
+      <label class="search-wrap" for="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Маҳсулот, бренд ё мағозаро ҷустуҷӯ кунед…" aria-label="Ҷустуҷӯи маҳсулот">
+        <span class="search-hint">Ҷустуҷӯ</span>
+      </label>
+      <nav class="header-actions" aria-label="Навигатсияи асосӣ">
+        <button class="tab active" data-tab="buyer" role="tab" type="button">Харид</button>
+        <button class="tab" data-tab="seller" role="tab" type="button">Фурӯш</button>
+      </nav>
     </div>
+  </header>
 
-    <div id="logoutBar" class="logout" hidden>
-      <span id="userEmail" class="muted"></span>
-      <button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button>
-    </div>
-
-    <p id="storeNotice" class="notice" hidden></p>
-
-    <form id="storeForm" class="form" hidden>
-      <h2>Дукони худро сабт кунед</h2>
-      <label>Номи дукон
-        <input name="name" required>
-      </label>
-      <label>Телефон
-        <input name="phone" type="tel" inputmode="tel" required>
-      </label>
-      <label>WhatsApp (рақам)
-        <input name="whatsapp" type="tel" inputmode="tel">
-      </label>
-      <label>Telegram (@ном)
-        <input name="telegram">
-      </label>
-      <button type="submit" class="btn">Сабт кардан</button>
-    </form>
-
-    <div id="productBox" hidden>
-      <h2 id="storeName"></h2>
-      <form id="productForm" class="form">
-        <h3>Маҳсулоти нав</h3>
-        <label>Номи маҳсулот
-          <input name="name" required>
-        </label>
-        <label>Нарх (сомонӣ)
-          <input name="price" type="number" min="0" step="0.01" required>
-        </label>
-        <label>Расм
-          <input name="photo" type="file" accept="image/*">
-        </label>
-        <div class="geo">
-          <button type="button" id="geoBtn" class="btn ghost">Ҷойгиршавиро гирифтан</button>
-          <span id="geoStatus" class="muted"></span>
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> ХАРИДУ ФУРӮШ ДАР ЯК ҶО</span>
+        <h1>Ҳама чиз барои<br><em>зиндагии беҳтар.</em></h1>
+        <p>Маҳсулоти дӯстдоштаатонро пайдо кунед, бо мағозаҳо мустақим тамос гиред ва осон фармоиш диҳед.</p>
+        <div class="hero-actions">
+          <a class="hero-primary" href="#catalog">Оғози харид <span>↗</span></a>
+          <span class="hero-note"><b>●</b> Мағозаҳои маҳаллӣ дар Тоҷикистон</span>
         </div>
-        <button type="submit" class="btn">Нашр кардан</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card art-card-back"><span>BOZORCHA</span><b>SHOP<br>LOCAL.</b></div>
+        <div class="art-card art-card-front"><span class="art-dot"></span><small>Бозори нав</small><strong>Пайдо кун.<br>Интихоб кун.<br><em>Харид кун.</em></strong><span class="art-line"></span><small>Як платформа — ҳазор имконият</small></div>
+        <div class="art-sticker">TJ <span>✦</span></div>
+      </div>
+    </section>
+
+    <section class="benefit-strip" aria-label="Бартариҳои Bozorcha">
+      <div><span class="benefit-icon">⌕</span><span><b>Ҷустуҷӯи осон</b><small>Маҳсулотро зуд ёбед</small></span></div>
+      <div><span class="benefit-icon">♧</span><span><b>Мағозаҳои маҳаллӣ</b><small>Бо фурӯшанда мустақим</small></span></div>
+      <div><span class="benefit-icon">↗</span><span><b>Фармоиши мустақим</b><small>Тамос ва фармоиш дар як ҷо</small></span></div>
+    </section>
+
+    <section id="buyer" class="catalog-section">
+      <div class="section-heading" id="catalog">
+        <div><span class="eyebrow dark-eyebrow">КАТАЛОГИ BOZORCHA</span><h2>Маҳсулотро кашф кунед<span>.</span></h2><p>Пешниҳодҳои мағозаҳои маҳаллӣ дар як саҳифа.</p></div>
+        <div class="catalog-label"><span class="live-dot"></span> Навгониҳо</div>
+      </div>
+      <div class="catalog-toolbar"><span>Ҳамаи маҳсулот</span><span class="toolbar-line"></span><small>Барои дидани тафсилот маҳсулотро интихоб кунед</small></div>
+      <div id="grid" class="grid" aria-live="polite"></div>
+    </section>
+
+    <section id="seller" class="seller-section" hidden>
+      <div class="seller-intro"><span class="eyebrow dark-eyebrow">BOZORCHA PARTNER</span><h2>Мағозаи худро<br><em>онлайн кунед.</em></h2><p>Маҳсулотро нашр кунед, бо харидорон тамос гиред ва фармоишҳоро идора намоед.</p></div>
+      <div id="authBox" class="form auth-panel" hidden>
+        <h2 id="authTitle">Ворид</h2>
+        <form id="authForm">
+          <label>Почта (email)<input name="email" type="email" autocomplete="email" required></label>
+          <label>Парол (на кам аз 6 аломат)<input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
+          <button id="authSubmit" type="submit" class="btn">Ворид</button>
+        </form>
+        <p id="authError" class="error" hidden></p>
+        <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button>
+      </div>
+
+      <div id="logoutBar" class="logout" hidden><span id="userEmail" class="muted"></span><button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button></div>
+      <p id="storeNotice" class="notice" hidden></p>
+
+      <form id="storeForm" class="form" hidden>
+        <h2>Дукони худро сабт кунед</h2>
+        <label>Номи дукон<input name="name" required></label>
+        <label>Телефон<input name="phone" type="tel" inputmode="tel" required></label>
+        <label>WhatsApp (рақам)<input name="whatsapp" type="tel" inputmode="tel"></label>
+        <label>Telegram (@ном)<input name="telegram"></label>
+        <button type="submit" class="btn">Сабт кардан</button>
       </form>
 
-      <h3>Маҳсулотҳои шумо</h3>
-      <ul id="myProducts" class="list"></ul>
-    </div>
-  </section>
+      <div id="productBox" class="seller-dashboard" hidden>
+        <div class="seller-dashboard-head"><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ФУРӮШАНДА</span><h2 id="storeName"></h2></div><span class="seller-status">Мағозаи шумо</span></div>
+        <form id="productForm" class="form">
+          <h3>Маҳсулоти нав</h3>
+          <label>Номи маҳсулот<input name="name" required></label>
+          <label>Нарх (сомонӣ)<input name="price" type="number" min="0" step="0.01" required></label>
+          <label>Расм<input name="photo" type="file" accept="image/*"></label>
+          <div class="geo"><button type="button" id="geoBtn" class="btn ghost">Ҷойгиршавиро гирифтан</button><span id="geoStatus" class="muted"></span></div>
+          <button type="submit" class="btn">Нашр кардан</button>
+        </form>
+        <h3>Маҳсулотҳои шумо</h3><ul id="myProducts" class="list"></ul>
+      </div>
+    </section>
 
-  <section id="ordersSection" class="orders-section">
-    <h2>Фармоишҳои ман</h2>
-    <p class="muted">Фармоишҳо ва суҳбати хусусӣ бо фурӯшанда.</p>
-    <div id="orderList">
-      <p class="muted">Барои дидани фармоишҳо ворид шавед.</p>
-    </div>
-  </section>
-</main>
+    <section id="ordersSection" class="orders-section">
+      <div class="orders-heading"><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ШАХСӢ</span><h2>Фармоишҳои ман</h2><p class="muted">Фармоишҳо ва суҳбати хусусӣ бо фурӯшанда.</p></div><span class="orders-symbol">↗</span></div>
+      <div id="orderList"><p class="muted">Барои дидани фармоишҳо ворид шавед.</p></div>
+    </section>
 
-<div id="modal" class="modal" hidden>
-  <div class="sheet" role="dialog" aria-modal="true">
-    <button id="closeModal" class="close" aria-label="Пӯшидан">×</button>
-    <div id="detail"></div>
-  </div>
-</div>
+    <section class="bottom-promo"><div><span class="eyebrow">БО BOZORCHA ОҒОЗ КУНЕД</span><h2>Бозор наздиктар аз ҳарвақта.</h2></div><span class="promo-mark">B<span>.</span></span></section>
+  </main>
 
-<footer>
-  <a href="admin.html">Панели идоракунӣ</a>
-</footer>
+  <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Тафсилоти маҳсулот"><button id="closeModal" class="close" aria-label="Пӯшидан">×</button><div id="detail"></div></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+  <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
 </body>
 </html>
