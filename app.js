@@ -214,7 +214,7 @@
 
   function initTabs() {
     const views = {
-      home: [".hero", ".benefit-strip", ".bottom-promo"],
+      home: [".hero", ".benefit-strip", "#buyer", ".bottom-promo"],
       catalog: ["#buyer"],
       seller: ["#seller"],
       orders: ["#ordersSection"],
