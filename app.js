@@ -230,7 +230,7 @@
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
     cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
-    search?.addEventListener("focus",()=>{if($("#buyer")?.hidden)showView("catalog");});
+    $("#search")?.addEventListener("focus",()=>{if($("#buyer")?.hidden)showView("catalog");});
     const initial=location.hash.slice(1);
     showView(views[initial]?initial:"home",false);
   }
