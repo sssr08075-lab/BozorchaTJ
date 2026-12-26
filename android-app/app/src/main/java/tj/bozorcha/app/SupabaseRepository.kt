@@ -20,6 +20,23 @@ object SupabaseRepository {
         install(Storage)
     }
 
+    suspend fun isAdmin(): Boolean {
+        val uid = userId() ?: return false
+        return client.from("admins").select {
+            filter { eq("user_id", uid) }
+        }.decodeList<AdminRow>().isNotEmpty()
+    }
+
+    suspend fun grantAdmin(userId: String) {
+        client.from("admins").insert(AdminInsert(userId))
+    }
+
+    suspend fun setStoreStatus(storeId: String, status: String) {
+        client.from("stores").update({ set("status", status) }) {
+            filter { eq("id", storeId) }
+        }
+    }
+
     suspend fun products(): List<Product> =
         client.from("products").select().decodeList<Product>()
 
