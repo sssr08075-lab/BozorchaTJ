@@ -343,7 +343,7 @@ private fun ProductCard(product: Product, modifier: Modifier, onClick: (Product)
 
 @Composable
 private fun ProductDetail(product: Product, store: Store?, onOrder: () -> Unit, onContact: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 18.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         if (!product.photoUrl.isNullOrBlank()) {
             AsyncImage(product.photoUrl, product.name, Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
         } else {
@@ -353,6 +353,8 @@ private fun ProductDetail(product: Product, store: Store?, onOrder: () -> Unit, 
         }
         Text(product.category ?: "Дигар", color = Muted, fontSize = 11.sp)
         Text(product.name, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
+        Text("Тамос бо фурӯшанда", color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        if (store == null) Text("Маълумоти фурӯшанда дастрас нест", color = Muted, fontSize = 12.sp)
         Text("${product.price.toLong()} сомонӣ", color = Gold, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
         Text(product.description?.takeIf { it.isNotBlank() } ?: "Тавсифи иловагӣ пешниҳод нашудааст.", color = Muted, fontSize = 13.sp)
         HorizontalDivider(color = Border)
@@ -365,8 +367,15 @@ private fun ProductDetail(product: Product, store: Store?, onOrder: () -> Unit, 
                 OutlinedButton(onClick = { onContact("https://wa.me/" + value.filter(Char::isDigit)) }, modifier = Modifier.weight(1f)) { Text("WhatsApp") }
             }
             store?.telegram?.takeIf { it.isNotBlank() }?.let { value ->
-                OutlinedButton(onClick = { onContact("https://t.me/" + value.removePrefix("@")) }, modifier = Modifier.weight(1f)) { Text("Telegram") }
+                OutlinedButton(onClick = { onContact(if (value.startsWith("https://")) value else "https://t.me/" + value.removePrefix("@")) }, modifier = Modifier.weight(1f)) { Text("Telegram") }
             }
+        }
+        store?.instagram?.trim()?.takeIf { it.isNotBlank() }?.let { value ->
+            val url = if (value.startsWith("https://")) value else "https://www.instagram.com/" + value.removePrefix("@").trim('/')
+            OutlinedButton(onClick = { onContact(url) }, modifier = Modifier.fillMaxWidth()) { Text("Instagram") }
+        }
+        store?.phone?.filter(Char::isDigit)?.takeIf { it.isNotBlank() }?.let { phone ->
+            OutlinedButton(onClick = { onContact("tel:+$phone") }, modifier = Modifier.fillMaxWidth()) { Text("Занг задан") }
         }
         Button(
             onClick = onOrder, modifier = Modifier.fillMaxWidth().height(52.dp),
