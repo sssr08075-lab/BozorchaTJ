@@ -560,6 +560,8 @@ private fun AdminScreen(
     var targetUserId by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var admins by remember { mutableStateOf<List<AdminRow>>(emptyList()) }
+    LaunchedEffect(isOwner) { if (isOwner) runCatching { SupabaseRepository.admins() }.onSuccess { admins = it } }
     val pending = stores.filter { !it.status.equals("approved", ignoreCase = true) }
 
     LazyColumn(
@@ -586,7 +588,7 @@ private fun AdminScreen(
                             scope.launch {
                                 busy = true
                                 runCatching { SupabaseRepository.grantAdmin(targetUserId.trim()) }
-                                    .onSuccess { message = "Дастрасии маъмурӣ дода шуд."; targetUserId = ""; onRefresh() }
+                                    .onSuccess { message = "Дастрасии маъмурӣ дода шуд."; targetUserId = ""; admins = SupabaseRepository.admins(); onRefresh() }
                                     .onFailure { message = it.message ?: "Иҷозат дода нашуд." }
                                 busy = false
                             }
@@ -594,6 +596,30 @@ private fun AdminScreen(
                     }
                     Text("Муҳофизат: сервер танҳо ба соҳиби асосии BOZORCHA иҷозати илова кардани админ медиҳад. Иваз кардани интерфейс ё сохтани APK ин қоидаро бекор карда наметавонад.", color = Muted, fontSize = 11.sp)
                     if (message.isNotBlank()) Text(message, color = Gold, fontSize = 12.sp)
+                }
+            }
+        }
+        if (isOwner) {
+            item { SectionTitle("Маъмурони иҷозатдодашуда", "РӮЙХАТИ ДАСТРАСӢ") }
+            items(admins, key = { it.userId }) { admin ->
+                Surface(color = CardWhite, shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, Border)) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (admin.userId == "c7825b44-4bc8-40ba-a05f-ab5fd76e447d") "Соҳиби асосӣ" else "Маъмури иҷозатдодашуда", color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(admin.userId, color = Muted, fontSize = 9.sp)
+                        }
+                        if (admin.userId != "c7825b44-4bc8-40ba-a05f-ab5fd76e447d") {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    busy = true
+                                    runCatching { SupabaseRepository.revokeAdmin(admin.userId) }
+                                        .onSuccess { admins = SupabaseRepository.admins(); message = "Дастрасӣ бекор карда шуд." }
+                                        .onFailure { message = it.message ?: "Бекор кардан нашуд." }
+                                    busy = false
+                                }
+                            }) { Text("Бекор", color = Color(0xFFB13E35)) }
+                        }
+                    }
                 }
             }
         }
