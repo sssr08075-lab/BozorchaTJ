@@ -12,6 +12,8 @@ data class Product(
     @SerialName("photo_url") val photoUrl: String? = null,
     val category: String? = null,
     val description: String? = null,
+    val lat: Double? = null,
+    val lng: Double? = null,
     @SerialName("created_at") val createdAt: String? = null
 )
 
@@ -24,8 +26,13 @@ data class Store(
     val whatsapp: String? = null,
     val telegram: String? = null,
     val instagram: String? = null,
+    val tiktok: String? = null,
+    val facebook: String? = null,
     val address: String? = null,
-    val status: String? = null
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val status: String? = null,
+    @SerialName("created_at") val createdAt: String? = null
 )
 
 @Serializable
