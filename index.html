@@ -62,6 +62,7 @@
         <div class="catalog-label"><span class="live-dot"></span> Навгониҳо</div>
       </div>
       <div class="catalog-toolbar"><span>Ҳамаи маҳсулот</span><span class="toolbar-line"></span><small>Барои дидани тафсилот маҳсулотро интихоб кунед</small></div>
+      <div class="catalog-filters"><label for="categoryFilter">Категория</label><select id="categoryFilter"><option value="all">Ҳамаи категорияҳо</option></select></div>
       <div id="grid" class="grid" aria-live="polite"></div>
     </section>
 
@@ -94,11 +95,14 @@
         <div class="seller-dashboard-head"><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ФУРӮШАНДА</span><h2 id="storeName"></h2></div><span class="seller-status">Мағозаи шумо</span></div>
         <form id="productForm" class="form">
           <h3>Маҳсулоти нав</h3>
-          <label>Номи маҳсулот<input name="name" required></label>
+          <input id="editingProductId" type="hidden" value="">
+          <label>Номи маҳсулот<input name="name" maxlength="120" required></label>
+          <label>Категория<select name="category" required><option>Либос</option><option>Электроника</option><option>Мебел</option><option>Хона ва боғ</option><option>Мошин ва нақлиёт</option><option>Сохтмон</option><option>Маҳсулоти хӯрока</option><option>Зебоӣ ва саломатӣ</option><option>Варзиш</option><option>Кӯдакон</option><option>Хизматрасонӣ</option><option>Дигар</option></select></label>
           <label>Нарх (сомонӣ)<input name="price" type="number" min="0" step="0.01" required></label>
-          <label>Расм<input name="photo" type="file" accept="image/*"></label>
+          <label>Тавсифи маҳсулот<textarea name="description" rows="4" maxlength="3000" placeholder="Андоза, ҳолат, хусусиятҳо ва маълумоти иловагӣ…"></textarea></label>
+          <label>Расм<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
           <div class="geo"><button type="button" id="geoBtn" class="btn ghost">Ҷойгиршавиро гирифтан</button><span id="geoStatus" class="muted"></span></div>
-          <button type="submit" class="btn">Нашр кардан</button>
+          <div class="acts"><button type="submit" class="btn">Нашр кардан</button><button id="cancelProductEdit" type="button" class="btn ghost" hidden>Бекор кардан</button></div>
         </form>
         <h3>Маҳсулотҳои шумо</h3><ul id="myProducts" class="list"></ul>
       </div>
