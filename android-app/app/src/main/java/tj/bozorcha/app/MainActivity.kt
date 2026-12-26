@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,7 +90,8 @@ private fun BozorchaApp() {
     LaunchedEffect(Unit) { refresh() }
 
     val visibleProducts = products.filter { p ->
-        val textMatch = listOf(p.name, p.description.orEmpty(), p.category.orEmpty()).any {
+        val storeName = stores.firstOrNull { it.id == p.storeId }?.name.orEmpty()
+        val textMatch = listOf(p.name, p.description.orEmpty(), p.category.orEmpty(), storeName).any {
             it.contains(search, ignoreCase = true)
         }
         textMatch && (category == "Ҳама" || p.category == category)
@@ -177,6 +179,7 @@ private fun BozorchaApp() {
                 },
                 onContact = { url ->
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        .onFailure { Toast.makeText(context, "Барнома барои ин пайванд ёфт нашуд.", Toast.LENGTH_SHORT).show() }
                 }
             )
         }
@@ -260,15 +263,15 @@ private fun MarketScreen(
         } else {
             item { SectionTitle("Каталоги маҳсулот", "ҲАМАИ ЭЪЛОНҲО") }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
-                    categories.take(6).forEach { (name, _) ->
-                        FilterChip(
-                            selected = category == name, onClick = { onCategory(name) },
-                            label = { Text(name, fontSize = 10.sp) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Ink, selectedLabelColor = Gold)
-                        )
-                    }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+                items(categories) { (name, _) ->
+                    FilterChip(
+                        selected = category == name, onClick = { onCategory(name) },
+                        label = { Text(name, fontSize = 10.sp) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Ink, selectedLabelColor = Gold)
+                    )
                 }
+            }
             }
         }
         if (loading) item { LoadingPanel() }
@@ -369,15 +372,28 @@ private fun SellerScreen(modifier: Modifier, userId: String?, onRefresh: () -> U
     var description by remember { mutableStateOf("") }
     var photoUrl by remember { mutableStateOf("") }
     var storeId by remember { mutableStateOf<String?>(null) }
+    var storeStatus by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("Барои нашри маҳсулот аввал ба ҳисоб ворид шавед.") }
 
-    LaunchedEffect(userId) {
-        if (userId != null) {
-            runCatching {
-                storeId = SupabaseRepository.stores().firstOrNull { it.ownerId == userId && it.status == "approved" }?.id
-                message = if (storeId == null) "Мағозаи тасдиқшуда ёфт нашуд. Мағозаи худро сабт кунед." else "Мағозаи шумо фаъол аст. Маҳсулоти нав илова кунед."
-            }.onFailure { message = it.message ?: "Маълумот боргирӣ нашуд." }
+    suspend fun loadOwnStore() {
+        if (userId == null) {
+            storeId = null
+            storeStatus = null
+            return
         }
+        val ownStore = SupabaseRepository.stores().firstOrNull { it.ownerId == userId }
+        storeId = ownStore?.id
+        storeStatus = ownStore?.status
+        message = when (ownStore?.status) {
+            "approved" -> "Мағозаи шумо фаъол аст. Маҳсулоти нав илова кунед."
+            null -> "Мағозаи шумо ҳоло сабт нашудааст."
+            else -> "Дархости мағоза қабул шуд. Пас аз тасдиқи маъмур метавонед маҳсулот нашр кунед."
+        }
+    }
+
+    LaunchedEffect(userId) {
+        runCatching { loadOwnStore() }
+            .onFailure { message = it.message ?: "Маълумоти мағоза боргирӣ нашуд." }
     }
 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -395,12 +411,25 @@ private fun SellerScreen(modifier: Modifier, userId: String?, onRefresh: () -> U
                     GoldButton("САБТ КАРДАНИ МАҒОЗА", busy) {
                         scope.launch {
                             setBusy(true)
-                            runCatching { SupabaseRepository.createStore(userId, storeName.trim(), phone.trim(), whatsapp.trim(), address.trim()) }
-                                .onSuccess { Toast.makeText(context, "Дархости мағоза фиристода шуд.", Toast.LENGTH_LONG).show(); onRefresh() }
-                                .onFailure { message = it.message ?: "Сабт нашуд." }
+                            runCatching {
+                                require(storeName.isNotBlank()) { "Номи мағозаро ворид кунед." }
+                                require(phone.isNotBlank()) { "Рақами телефонро ворид кунед." }
+                                SupabaseRepository.createStore(userId, storeName.trim(), phone.trim(), whatsapp.trim(), address.trim())
+                                loadOwnStore()
+                            }.onSuccess {
+                                Toast.makeText(context, "Дархости мағоза фиристода шуд.", Toast.LENGTH_LONG).show()
+                                onRefresh()
+                            }.onFailure { message = it.message ?: "Сабт нашуд." }
                             setBusy(false)
                         }
                     }
+                }
+            }
+        } else if (storeStatus != "approved") {
+            item {
+                EmptyPanel("Интизори тасдиқи маъмур", "Дархости мағозаи шумо сабт шудааст. То тасдиқ шудан имкони нашри маҳсулот фаъол намешавад.")
+                OutlinedButton(onClick = { scope.launch { runCatching { loadOwnStore() }.onFailure { message = it.message ?: "Хато" } } }) {
+                    Text("Ҳолатро нав кардан")
                 }
             }
         } else {
@@ -444,6 +473,16 @@ private fun AccountScreen(modifier: Modifier, userId: String?, busy: Boolean, se
                 FormCard("Шумо ворид ҳастед") {
                     Text("Ҳисоб фаъол аст.", color = Muted, fontSize = 13.sp)
                     Text("ID: ${userId.take(8)}…", color = Muted, fontSize = 10.sp)
+                    GoldButton("БАРОМАДАН АЗ ҲИСОБ", busy) {
+                        scope.launch {
+                            setBusy(true)
+                            runCatching { SupabaseRepository.signOut() }
+                                .onSuccess { message = "Аз ҳисоб баромадед."; onAuth() }
+                                .onFailure { message = it.message ?: "Баромадан иҷро нашуд." }
+                            setBusy(false)
+                        }
+                    }
+                    if (message.isNotBlank()) Text(message, color = Muted, fontSize = 12.sp)
                 }
             }
         } else {
@@ -469,7 +508,7 @@ private fun AccountScreen(modifier: Modifier, userId: String?, busy: Boolean, se
                             setBusy(false)
                         }
                     }
-                    TextButton(onClick = { signup = !signup }) {
+                    TextButton(onClick = { signup = !signup; message = "" }) {
                         Text(if (signup) "Аллакай ҳисоб доред? Ворид шавед" else "Ҳисоб надоред? Сабти нав")
                     }
                     if (message.isNotBlank()) Text(message, color = Muted, fontSize = 12.sp)
