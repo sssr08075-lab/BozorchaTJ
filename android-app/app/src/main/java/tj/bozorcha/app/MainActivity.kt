@@ -75,9 +75,9 @@ private fun BozorchaApp() {
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var isAdmin by remember { mutableStateOf(false) }
-    val isOwnerAdmin = userId == "c7825b44-4bc8-40ba-a05f-ab5fd76e447d"
     val authUserIdFlow = remember { SupabaseRepository.authUserIdFlow() }
     val userId by authUserIdFlow.collectAsState(initial = SupabaseRepository.userId())
+    val isOwnerAdmin = userId == "c7825b44-4bc8-40ba-a05f-ab5fd76e447d"
 
     suspend fun refresh() {
         loading = true
@@ -147,6 +147,10 @@ private fun BozorchaApp() {
             )
             MainTab.ORDERS -> OrdersScreen(
                 modifier = Modifier.padding(padding), orders = orders, userId = userId,
+                onRefresh = { scope.launch { refresh() } }
+            )
+            MainTab.ADMIN -> if (isAdmin) AdminScreen(
+                modifier = Modifier.padding(padding), stores = stores, isOwner = isOwnerAdmin,
                 onRefresh = { scope.launch { refresh() } }
             )
             MainTab.ACCOUNT -> AccountScreen(
