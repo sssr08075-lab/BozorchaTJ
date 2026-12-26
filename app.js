@@ -202,13 +202,37 @@
   }
 
   function initTabs() {
-    $$(".tab").forEach(btn=>btn.addEventListener("click",()=>{
-      $$(".tab").forEach(b=>{b.classList.toggle("active",b===btn);b.setAttribute("aria-selected",b===btn?"true":"false");});
-      const seller=btn.dataset.tab==="seller";
-      if($("#buyer"))$("#buyer").hidden=seller;
-      if($("#seller"))$("#seller").hidden=!seller;
-      if(seller)renderSeller();
-    }));
+    const views = {
+      home: [".hero", ".benefit-strip", ".bottom-promo"],
+      catalog: ["#buyer"],
+      seller: ["#seller"],
+      orders: ["#ordersSection"],
+      account: ["#seller", "#ordersSection"]
+    };
+    const nav = $$(".multi-link");
+    function showView(name, push=true) {
+      const active = views[name] ? name : "home";
+      const visible = new Set(views[active]);
+      [".hero",".benefit-strip","#buyer","#seller","#ordersSection",".bottom-promo"].forEach(sel=>{
+        const node=$(sel); if(node) node.hidden=!visible.has(sel);
+      });
+      nav.forEach(b=>{
+        const on=b.dataset.view===active;
+        b.classList.toggle("active",on);
+        b.setAttribute("aria-current",on?"page":"false");
+      });
+      if(active==="seller"||active==="account") renderSeller();
+      if(active==="orders") renderOrders();
+      if(push) history.pushState({bozorView:active},"","#"+active);
+      window.scrollTo({top:0,behavior:"instant"});
+    }
+    nav.forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+    window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
+    const cta=$(".hero-primary");
+    cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
+    search?.addEventListener("focus",()=>{if($("#buyer")?.hidden)showView("catalog");});
+    const initial=location.hash.slice(1);
+    showView(views[initial]?initial:"home",false);
   }
 
   async function renderOrders() {
