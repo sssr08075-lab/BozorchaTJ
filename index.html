@@ -93,6 +93,9 @@
         <label>Телефон<input name="phone" type="tel" inputmode="tel" required></label>
         <label>WhatsApp (рақам)<input name="whatsapp" type="tel" inputmode="tel"></label>
         <label>Telegram (@ном)<input name="telegram"></label>
+        <label>Суроғаи мағоза<input name="address" placeholder="Шаҳр, кӯча, бозор, рақами дӯкон"></label>
+        <input type="hidden" name="lat"><input type="hidden" name="lng">
+        <div class="geo"><button type="button" id="storeGeoBtn" class="btn ghost">Ҷойгиршавии мағозаро гирифтан</button><span class="muted" data-store-geo-status></span></div>
         <button type="submit" class="btn">Сабт кардан</button>
       </form>
 
@@ -105,7 +108,10 @@
           <label>Instagram (@username ё пайванд)<input name="instagram"></label>
           <label>TikTok (@username ё пайванд)<input name="tiktok"></label>
           <label>Facebook (пайванд ё username)<input name="facebook"></label>
-          <button type="submit" class="btn">Сабт кардани тамосҳо</button>
+          <label>Суроғаи мағоза<input name="address" placeholder="Шаҳр, кӯча, бозор, рақами дӯкон"></label>
+          <input type="hidden" name="lat"><input type="hidden" name="lng">
+          <div class="geo"><button type="button" id="storeContactsGeoBtn" class="btn ghost">Нав кардани ҷойгиршавӣ</button><span class="muted" data-store-geo-status></span></div>
+          <button type="submit" class="btn">Сабт кардани маълумоти мағоза</button>
           <p id="storeContactsStatus" class="muted" aria-live="polite"></p>
         </form>
         <div class="seller-dashboard-head"><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ФУРӮШАНДА</span><h2 id="storeName"></h2></div><span class="seller-status">Мағозаи шумо</span></div>
