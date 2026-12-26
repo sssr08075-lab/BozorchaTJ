@@ -336,6 +336,8 @@
       notice.hidden=false;if(store.status==="rejected")form.hidden=false;return;
     }
     box.hidden=false;$("#storeName").textContent=store.name;
+    const contactForm=$("#storeContactsForm");
+    if(contactForm){contactForm.dataset.storeId=store.id;["phone","whatsapp","telegram","instagram","tiktok","facebook"].forEach(k=>{if(contactForm.elements[k])contactForm.elements[k].value=store[k]||"";});}
     await renderMyProducts(store.id);
   }
   async function renderMyProducts(storeId) {
