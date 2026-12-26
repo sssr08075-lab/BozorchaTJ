@@ -229,7 +229,7 @@
 
   function initTabs() {
     const views = {
-      home: [".hero", ".benefit-strip", "#buyer", ".bottom-promo"],
+      home: [".home-intro", ".home-categories", ".benefit-strip", "#buyer", ".bottom-promo"],
       catalog: ["#buyer"],
       seller: ["#seller"],
       orders: ["#ordersSection"],
@@ -239,7 +239,7 @@
     function showView(name, push=true) {
       const active = views[name] ? name : "home";
       const visible = new Set(views[active]);
-      [".hero",".benefit-strip","#buyer","#seller","#ordersSection",".bottom-promo"].forEach(sel=>{
+      [".home-intro",".home-categories",".hero",".benefit-strip","#buyer","#seller","#ordersSection",".bottom-promo"].forEach(sel=>{
         const node=$(sel); if(node) node.hidden=!visible.has(sel);
       });
       nav.forEach(b=>{
