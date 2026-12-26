@@ -149,7 +149,7 @@
     async function loadCatalog() {
       grid.innerHTML='<p class="empty">Каталог боргирӣ шуда истодааст…</p>';
       const {data,error}=await sb.from("products")
-        .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,phone,whatsapp,telegram)")
+        .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,phone,whatsapp,telegram,instagram,tiktok,facebook)")
         .order("created_at",{ascending:false}).limit(500);
       if(error) { console.error(error); grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return; }
       catalog=data||[]; renderCategories(); render();
@@ -176,6 +176,14 @@
       const p=catalog.find(x=>x.id===id), store=p&&(Array.isArray(p.stores)?p.stores[0]:p.stores);
       if(!p||!store) return;
       const wa=digits(store.whatsapp), tg=tgHandle(store.telegram), phone=digits(store.phone);
+      const profile=(platform,value)=>{
+        const raw=String(value||"").trim(); if(!raw)return "";
+        const domains={instagram:"instagram.com",tiktok:"tiktok.com",facebook:"facebook.com"};
+        if(/^https:\/\//i.test(raw)){try{const u=new URL(raw);return [domains[platform],"www."+domains[platform]].includes(u.hostname.toLowerCase())?u.href:"";}catch{return "";}}
+        const handle=raw.replace(/^@/,"").replace(/^\/+|\/+$/g,"");
+        return handle?"https://"+domains[platform]+"/"+encodeURIComponent(handle):"";
+      };
+      const ig=profile("instagram",store.instagram), tt=profile("tiktok",store.tiktok), fb=profile("facebook",store.facebook);
       const hasMap=p.lat!=null&&p.lng!=null;
       detail.innerHTML=
         (p.photo_url?'<img class="big" src="'+esc(p.photo_url)+'" alt="'+esc(p.name)+'">':"")+
@@ -187,7 +195,10 @@
         '<div class="contacts">'+
         (wa?'<a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':"")+
         (tg?'<a class="btn ghost" href="https://t.me/'+encodeURIComponent(tg)+'" target="_blank" rel="noopener">Telegram</a>':"")+
-        (phone?'<a class="btn ghost" href="tel:'+phone+'">'+esc(store.phone)+'</a>':"")+
+        (phone?'<a class="btn ghost" href="tel:'+phone+'">Телефон: '+esc(store.phone)+'</a>':"")+
+        (ig?'<a class="btn ghost" href="'+esc(ig)+'" target="_blank" rel="noopener">Instagram ↗</a>':"")+
+        (tt?'<a class="btn ghost" href="'+esc(tt)+'" target="_blank" rel="noopener">TikTok ↗</a>':"")+
+        (fb?'<a class="btn ghost" href="'+esc(fb)+'" target="_blank" rel="noopener">Facebook ↗</a>':"")+
         (hasMap?'<a class="btn ghost" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Харита</a>':"")+
         '</div>';
       modal.hidden=false;
@@ -226,7 +237,14 @@
       if(push) history.pushState({bozorView:active},"","#"+active);
       window.scrollTo({top:0,behavior:"instant"});
     }
-    nav.forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
+    $("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
+    $("#menuToggle")?.addEventListener("click",()=>{
+      const menu=$("#topMenu"),open=menu.hidden;menu.hidden=!open;$("#menuToggle").setAttribute("aria-expanded",String(open));
+    });
+    document.addEventListener("click",e=>{
+      if(!e.target.closest("#topMenu")&&!e.target.closest("#menuToggle")){$("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}
+    });
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
     cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
@@ -343,7 +361,7 @@
     e.preventDefault();const form=e.currentTarget,user=await getUser();if(!user)return;
     const f=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
-      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim()});
+      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim(),instagram:String(f.get("instagram")||"").trim(),tiktok:String(f.get("tiktok")||"").trim(),facebook:String(f.get("facebook")||"").trim()});
       if(error)throw error;form.reset();await renderSeller();
     }catch(err){console.error(err);alert("Мағоза сабт нашуд: "+messageFromError(err));}
     finally{button.disabled=false;}
@@ -372,6 +390,18 @@
   function initSeller() {
     const storeForm=$("#storeForm"),productForm=$("#productForm");
     storeForm?.addEventListener("submit",onStoreSubmit);
+    $("#storeContactsForm")?.addEventListener("submit",async e=>{
+      e.preventDefault();const form=e.currentTarget,user=await getUser();if(!user)return;
+      const storeId=form.dataset.storeId;if(!storeId)return;
+      const data=new FormData(form),button=form.querySelector('button[type="submit"]'),status=$("#storeContactsStatus");
+      const values={};["phone","whatsapp","telegram","instagram","tiktok","facebook"].forEach(k=>values[k]=String(data.get(k)||"").trim());
+      button.disabled=true;if(status)status.textContent="Сабт шуда истодааст…";
+      const {error}=await sb.from("stores").update(values).eq("id",storeId).eq("owner_id",user.id);
+      button.disabled=false;
+      if(error){console.error(error);if(status)status.textContent="Хато: "+messageFromError(error);return;}
+      if(status)status.textContent="Маълумоти тамос бомуваффақият сабт шуд ✓";
+      await loadCatalog();
+    });
     productForm?.addEventListener("submit",onProductSubmit);
     $("#cancelProductEdit")?.addEventListener("click",()=>resetProductForm());
     $("#geoBtn")?.addEventListener("click",()=>{
