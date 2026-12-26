@@ -24,17 +24,18 @@
         <input id="search" type="search" placeholder="Маҳсулот, бренд ё мағозаро ҷустуҷӯ кунед…" aria-label="Ҷустуҷӯи маҳсулот">
         <span class="search-hint">Ҷустуҷӯ</span>
       </label>
-      <div class="header-actions"><span class="header-tag">БОЗОРИ ОНЛАЙН</span></div>
+      <div class="header-actions"><span class="header-tag">БОЗОРИ ОНЛАЙН</span><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="Кушодани меню">☰</button></div>
     </div>
   </header>
 
-  <nav class="multi-nav" aria-label="Равзанаҳои Bozorcha">
-    <button class="multi-link active" data-view="home" type="button"><span>⌂</span>Асосӣ</button>
-    <button class="multi-link" data-view="catalog" type="button"><span>▦</span>Каталог</button>
-    <button class="multi-link" data-view="seller" type="button"><span>＋</span>Фурӯш</button>
-    <button class="multi-link" data-view="orders" type="button"><span>▤</span>Фармоишҳо</button>
-    <button class="multi-link" data-view="account" type="button"><span>◉</span>Ҳисоб</button>
-  </nav>
+  <div id="topMenu" class="top-menu" hidden>
+    <button type="button" data-menu-view="home">Асосӣ</button>
+    <button type="button" data-menu-view="catalog">Каталог ва категорияҳо</button>
+    <button type="button" data-menu-view="seller">Кабинети фурӯшанда</button>
+    <button type="button" data-menu-view="orders">Фармоишҳо ва чат</button>
+    <button type="button" data-menu-view="account">Ҳисоб ва воридшавӣ</button>
+    <a href="admin.html">Панели идоракунӣ ↗</a>
+  </div>
   <main class="page-shell">
     <section class="hero">
       <div class="hero-copy">
@@ -96,6 +97,17 @@
       </form>
 
       <div id="productBox" class="seller-dashboard" hidden>
+        <form id="storeContactsForm" class="form store-contacts-form">
+          <h3>Маълумоти тамоси мағоза</h3>
+          <label>Телефон<input name="phone" type="tel" inputmode="tel" required></label>
+          <label>WhatsApp (рақам бо рамзи кишвар)<input name="whatsapp" type="tel" inputmode="tel"></label>
+          <label>Telegram (@username ё пайванд)<input name="telegram"></label>
+          <label>Instagram (@username ё пайванд)<input name="instagram"></label>
+          <label>TikTok (@username ё пайванд)<input name="tiktok"></label>
+          <label>Facebook (пайванд ё username)<input name="facebook"></label>
+          <button type="submit" class="btn">Сабт кардани тамосҳо</button>
+          <p id="storeContactsStatus" class="muted" aria-live="polite"></p>
+        </form>
         <div class="seller-dashboard-head"><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ФУРӮШАНДА</span><h2 id="storeName"></h2></div><span class="seller-status">Мағозаи шумо</span></div>
         <form id="productForm" class="form">
           <h3>Маҳсулоти нав</h3>
@@ -122,6 +134,13 @@
 
   <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Тафсилоти маҳсулот"><button id="closeModal" class="close" aria-label="Пӯшидан">×</button><div id="detail"></div></div></div>
 
+  <nav class="multi-nav" aria-label="Равзанаҳои асосӣ">
+    <button class="multi-link active" data-view="home" type="button"><span>⌂</span><small>Асосӣ</small></button>
+    <button class="multi-link" data-view="catalog" type="button"><span>▦</span><small>Каталог</small></button>
+    <button class="multi-link" data-view="seller" type="button"><span>＋</span><small>Фурӯш</small></button>
+    <button class="multi-link" data-view="orders" type="button"><span>▤</span><small>Фармоишҳо</small></button>
+    <button class="multi-link" data-view="account" type="button"><span>◉</span><small>Ҳисоб</small></button>
+  </nav>
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
