@@ -38,6 +38,10 @@ object SupabaseRepository {
         }
     }
 
+    suspend fun signOut() {
+        client.auth.signOut()
+    }
+
     fun userId(): String? = client.auth.currentUserOrNull()?.id
 
     suspend fun orders(): List<OrderRow> =
