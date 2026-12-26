@@ -308,7 +308,7 @@
   }
   function resetProductForm() {
     const form=$("#productForm"); if(!form)return;
-    form.reset();editingProductId=null;
+    form.reset();editingProductId=null;delete form.dataset.oldPhoto;delete form.dataset.oldLat;delete form.dataset.oldLng;
     const hidden=$("#editingProductId");if(hidden)hidden.value="";
     const title=form.querySelector("h3");if(title)title.textContent="Маҳсулоти нав";
     const submit=form.querySelector('button[type="submit"]');if(submit)submit.textContent="Нашр кардан";
@@ -326,7 +326,7 @@
   }
   async function onProductSubmit(e) {
     e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),user=await getUser();if(!user)return;
-    const f=new FormData(form),name=String(f.get("name")||"").trim(),price=Number(f.get("price")),category=String(f.get("category")||"Дигар"),description=String(f.get("description")||"").trim();
+    const wasEditing=!!editingProductId;const f=new FormData(form),name=String(f.get("name")||"").trim(),price=Number(f.get("price")),category=String(f.get("category")||"Дигар"),description=String(f.get("description")||"").trim();
     if(!name||!Number.isFinite(price)||price<0){alert("Номи маҳсулот ва нархи дурустро ворид кунед.");return;}
     button.disabled=true;
     try{
@@ -335,13 +335,13 @@
       let photo_url=null;const oldUrl=form.dataset.oldPhoto||"";
       if(f.get("photo")?.size)photo_url=await uploadPhoto(f.get("photo"),user.id);
       else if(editingProductId)photo_url=oldUrl||null;
-      const values={name,price,category,description,photo_url,lat:geo?.lat??null,lng:geo?.lng??null};
+      const savedLat=form.dataset.oldLat!==""&&form.dataset.oldLat!=null?Number(form.dataset.oldLat):null;const savedLng=form.dataset.oldLng!==""&&form.dataset.oldLng!=null?Number(form.dataset.oldLng):null;const values={name,price,category,description,photo_url,lat:geo?.lat??savedLat,lng:geo?.lng??savedLng};
       let result;
       if(editingProductId)result=await sb.from("products").update(values).eq("id",editingProductId).eq("store_id",store.id);
       else result=await sb.from("products").insert({...values,store_id:store.id});
       if(result.error)throw result.error;
-      resetProductForm();delete form.dataset.oldPhoto;await renderMyProducts(store.id);
-      alert(editingProductId?"Маҳсулот нав шуд.":"Маҳсулот нашр шуд.");
+      resetProductForm();delete form.dataset.oldPhoto;delete form.dataset.oldLat;delete form.dataset.oldLng;await renderMyProducts(store.id);
+      alert(wasEditing?"Маҳсулот нав шуд.":"Маҳсулот нашр шуд.");
     }catch(err){console.error(err);alert("Маҳсулот сабт нашуд: "+messageFromError(err));}
     finally{button.disabled=false;}
   }
@@ -364,7 +364,7 @@
         f.elements.name.value=data.name;f.elements.price.value=data.price;
         if(f.elements.category)f.elements.category.value=data.category||"Дигар";
         if(f.elements.description)f.elements.description.value=data.description||"";
-        f.dataset.oldPhoto=data.photo_url||"";
+        f.dataset.oldPhoto=data.photo_url||"";f.dataset.oldLat=data.lat==null?"":String(data.lat);f.dataset.oldLng=data.lng==null?"":String(data.lng);
         if($("#editingProductId"))$("#editingProductId").value=data.id;
         const title=f.querySelector("h3");if(title)title.textContent="Таҳрири маҳсулот";
         const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent="Сабт кардани тағйирот";
