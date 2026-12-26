@@ -29,6 +29,7 @@
   let authMode = "login";
   let authListeners = [];
   let geo = null;
+  let storeGeo = null;
   let editingProductId = null;
   let chatChannel = null;
 
@@ -149,7 +150,7 @@
     async function loadCatalog() {
       grid.innerHTML='<p class="empty">Каталог боргирӣ шуда истодааст…</p>';
       const {data,error}=await sb.from("products")
-        .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,phone,whatsapp,telegram,instagram,tiktok,facebook)")
+        .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,address,lat,lng,phone,whatsapp,telegram,instagram,tiktok,facebook)")
         .order("created_at",{ascending:false}).limit(500);
       if(error) { console.error(error); grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return; }
       catalog=data||[]; renderCategories(); render();
@@ -184,23 +185,28 @@
         return handle?"https://"+domains[platform]+"/"+encodeURIComponent(handle):"";
       };
       const ig=profile("instagram",store.instagram), tt=profile("tiktok",store.tiktok), fb=profile("facebook",store.facebook);
-      const hasMap=p.lat!=null&&p.lng!=null;
+      const mapLat=store.lat??p.lat, mapLng=store.lng??p.lng;
+      const hasMap=mapLat!=null&&mapLng!=null;
+      const mapUrl=hasMap?'https://www.google.com/maps?q='+encodeURIComponent(mapLat+','+mapLng):'';
       detail.innerHTML=
-        (p.photo_url?'<img class="big" src="'+esc(p.photo_url)+'" alt="'+esc(p.name)+'">':"")+
-        '<p class="muted">'+esc(p.category||"Дигар")+'</p><h2>'+esc(p.name)+'</h2>'+
+        (p.photo_url?'<img class="big" src="'+esc(p.photo_url)+'" alt="'+esc(p.name)+'">':'<div class="noimg detail-noimg">Акс нест</div>')+
+        '<section class="detail-block"><p class="muted">МАЪЛУМОТИ МОЛ</p><p class="muted">'+esc(p.category||"Дигар")+'</p><h2>'+esc(p.name)+'</h2>'+
         '<p class="price">'+money(p.price)+' <small>сомонӣ</small></p>'+
-        (p.description?'<p class="product-description">'+esc(p.description).replace(/\n/g,"<br>")+'</p>':"")+
-        '<p class="muted">Дукон: '+esc(store.name)+'</p>'+
-        '<button class="btn" id="makeOrderBtn" type="button">Фармоиш додан</button>'+
-        '<div class="contacts">'+
+        (p.description?'<p class="product-description">'+esc(p.description).replace(/\n/g,"<br>")+'</p>':'<p class="muted">Тавсифи иловагӣ пешниҳод нашудааст.</p>')+'</section>'+
+        '<section class="detail-block store-detail"><p class="muted">МАЪЛУМОТИ ФУРӮШАНДА / МАҒОЗА</p>'+
+        '<h3>'+esc(store.name||"Мағоза")+'</h3>'+
+        (store.address?'<p><strong>Суроға:</strong> '+esc(store.address)+'</p>':'<p class="muted">Суроғаи мағоза ҳанӯз илова нашудааст.</p>')+
+        (hasMap?'<a class="map-link" href="'+mapUrl+'" target="_blank" rel="noopener">⌖ Дидани ҷойгиршавии мағоза дар харита</a>':'<p class="muted">Ҷойгиршавӣ дар харита ҳанӯз сабт нашудааст.</p>')+
+        (store.phone?'<p><strong>Телефон:</strong> '+esc(store.phone)+'</p>':'')+'</section>'+
+        '<button class="btn order-detail-btn" id="makeOrderBtn" type="button">Фармоиш додан</button>'+
+        '<section class="detail-block"><p class="muted">АЛОҚА БО ФУРӮШАНДА</p><div class="contacts">'+
+        (phone?'<a class="btn" href="tel:'+phone+'">☎ Занг задан</a>':"")+
         (wa?'<a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':"")+
         (tg?'<a class="btn ghost" href="https://t.me/'+encodeURIComponent(tg)+'" target="_blank" rel="noopener">Telegram</a>':"")+
-        (phone?'<a class="btn ghost" href="tel:'+phone+'">Телефон: '+esc(store.phone)+'</a>':"")+
         (ig?'<a class="btn ghost" href="'+esc(ig)+'" target="_blank" rel="noopener">Instagram ↗</a>':"")+
         (tt?'<a class="btn ghost" href="'+esc(tt)+'" target="_blank" rel="noopener">TikTok ↗</a>':"")+
         (fb?'<a class="btn ghost" href="'+esc(fb)+'" target="_blank" rel="noopener">Facebook ↗</a>':"")+
-        (hasMap?'<a class="btn ghost" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Харита</a>':"")+
-        '</div>';
+        '</div></section>';
       modal.hidden=false;
       $("#makeOrderBtn").addEventListener("click",()=>createOrder(p,store));
     }
@@ -337,7 +343,10 @@
     }
     box.hidden=false;$("#storeName").textContent=store.name;
     const contactForm=$("#storeContactsForm");
-    if(contactForm){contactForm.dataset.storeId=store.id;["phone","whatsapp","telegram","instagram","tiktok","facebook"].forEach(k=>{if(contactForm.elements[k])contactForm.elements[k].value=store[k]||"";});}
+    if(contactForm){contactForm.dataset.storeId=store.id;["phone","whatsapp","telegram","instagram","tiktok","facebook","address"].forEach(k=>{if(contactForm.elements[k])contactForm.elements[k].value=store[k]||"";});
+      if(contactForm.elements.lat)contactForm.elements.lat.value=store.lat??"";
+      if(contactForm.elements.lng)contactForm.elements.lng.value=store.lng??"";
+      storeGeo=store.lat!=null&&store.lng!=null?{lat:store.lat,lng:store.lng}:null;}
     await renderMyProducts(store.id);
   }
   async function renderMyProducts(storeId) {
@@ -363,7 +372,7 @@
     e.preventDefault();const form=e.currentTarget,user=await getUser();if(!user)return;
     const f=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
-      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim(),instagram:String(f.get("instagram")||"").trim(),tiktok:String(f.get("tiktok")||"").trim(),facebook:String(f.get("facebook")||"").trim()});
+      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim(),instagram:String(f.get("instagram")||"").trim(),tiktok:String(f.get("tiktok")||"").trim(),facebook:String(f.get("facebook")||"").trim(),address:String(f.get("address")||"").trim(),lat:f.get("lat")?Number(f.get("lat")):null,lng:f.get("lng")?Number(f.get("lng")):null});
       if(error)throw error;form.reset();await renderSeller();
     }catch(err){console.error(err);alert("Мағоза сабт нашуд: "+messageFromError(err));}
     finally{button.disabled=false;}
@@ -396,7 +405,8 @@
       e.preventDefault();const form=e.currentTarget,user=await getUser();if(!user)return;
       const storeId=form.dataset.storeId;if(!storeId)return;
       const data=new FormData(form),button=form.querySelector('button[type="submit"]'),status=$("#storeContactsStatus");
-      const values={};["phone","whatsapp","telegram","instagram","tiktok","facebook"].forEach(k=>values[k]=String(data.get(k)||"").trim());
+      const values={};["phone","whatsapp","telegram","instagram","tiktok","facebook","address"].forEach(k=>values[k]=String(data.get(k)||"").trim());
+      values.lat=data.get("lat")?Number(data.get("lat")):null;values.lng=data.get("lng")?Number(data.get("lng")):null;
       button.disabled=true;if(status)status.textContent="Сабт шуда истодааст…";
       const {error}=await sb.from("stores").update(values).eq("id",storeId).eq("owner_id",user.id);
       button.disabled=false;
@@ -406,6 +416,17 @@
     });
     productForm?.addEventListener("submit",onProductSubmit);
     $("#cancelProductEdit")?.addEventListener("click",()=>resetProductForm());
+    ["storeGeoBtn","storeContactsGeoBtn"].forEach(id=>$("#"+id)?.addEventListener("click",()=>{
+      const form=$("#"+id).closest("form"),status=form.querySelector("[data-store-geo-status]");
+      if(!navigator.geolocation){if(status)status.textContent="Геолокатсия дастрас нест.";return;}
+      if(status)status.textContent="Ҷойгиршавӣ муайян мешавад…";
+      navigator.geolocation.getCurrentPosition(pos=>{
+        storeGeo={lat:pos.coords.latitude,lng:pos.coords.longitude};
+        if(form.elements.lat)form.elements.lat.value=storeGeo.lat;
+        if(form.elements.lng)form.elements.lng.value=storeGeo.lng;
+        if(status)status.textContent="Ҷойгиршавии мағоза сабт шуд ✓";
+      },()=>{if(status)status.textContent="Иҷозати ҷойгиршавӣ дода нашуд.";},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    }));
     $("#geoBtn")?.addEventListener("click",()=>{
       const status=$("#geoStatus");if(!navigator.geolocation){status.textContent="Геолокатсия дастрас нест.";return;}
       status.textContent="Ҷойгиршавӣ муайян мешавад…";
