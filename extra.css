@@ -26,3 +26,5 @@
 .order-card .acts .btn{margin:0}
 #cancelProductEdit[hidden]{display:none}
 @media(max-width:650px){.catalog-filters{align-items:stretch;flex-direction:column}.catalog-filters select{max-width:none}.card-price{padding:0 11px 12px;font-size:11px}}
+
+[hidden]{display:none!important}
