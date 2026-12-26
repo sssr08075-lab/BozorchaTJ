@@ -101,4 +101,12 @@ object SupabaseRepository {
             )
         )
     }
+
+    suspend fun messages(orderId: String): List<ChatMessage> =
+        client.from("order_messages").select { filter { eq("order_id", orderId) } }.decodeList<ChatMessage>().sortedBy { it.createdAt ?: "" }
+
+    suspend fun sendMessage(orderId: String, text: String) {
+        val uid = userId() ?: error("Аввал ворид шавед")
+        client.from("order_messages").insert(ChatInsert(orderId, uid, text.trim().take(2000)))
+    }
 }
