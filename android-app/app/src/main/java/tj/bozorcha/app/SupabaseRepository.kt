@@ -27,6 +27,12 @@ object SupabaseRepository {
         }.decodeList<AdminRow>().isNotEmpty()
     }
 
+    suspend fun admins(): List<AdminRow> = client.from("admins").select().decodeList<AdminRow>()
+
+    suspend fun revokeAdmin(userId: String) {
+        client.from("admins").delete { filter { eq("user_id", userId) } }
+    }
+
     suspend fun grantAdmin(userId: String) {
         client.from("admins").insert(AdminInsert(userId))
     }
