@@ -90,3 +90,16 @@ data class AdminRow(
 data class AdminInsert(
     @SerialName("user_id") val userId: String
 )
+
+@Serializable
+data class ChatMessage(
+    @SerialName("sender_id") val senderId: String,
+    val message: String,
+    @SerialName("created_at") val createdAt: String? = null
+)
+@Serializable
+data class ChatInsert(
+    @SerialName("order_id") val orderId: String,
+    @SerialName("sender_id") val senderId: String,
+    val message: String
+)
