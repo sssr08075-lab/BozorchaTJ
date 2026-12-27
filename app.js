@@ -154,21 +154,30 @@
         (p.photo_url ? '<img src="'+esc(p.photo_url)+'" alt="" loading="lazy">' : '<div class="noimg"></div>')+
         '<span>'+esc(p.name)+'</span><small class="card-price">'+money(p.price)+' сомонӣ</small></button>';
     }
+    const categoryNames=["Мошин ва нақлиёт","Электроника","Либос","Мебел","Хона ва боғ","Сохтмон","Зебоӣ ва саломатӣ","Кӯдакон","Варзиш","Хизматрасонӣ","Маҳсулоти хӯрока","Китоб ва канселярия","Ҳайвонот ва кишоварзӣ","Дигар"];
     function renderCategories() {
       const select=$("#categoryFilter"); if (!select) return;
-      const cats=[...new Set(catalog.map(p=>p.category || "Дигар"))].sort((a,b)=>a.localeCompare(b,"tg"));
+      const cats=[...new Set([...categoryNames,...catalog.map(p=>p.category||"Дигар")])].sort((a,b)=>a.localeCompare(b,"tg"));
       const keep=activeCategory;
       select.innerHTML='<option value="all">Ҳамаи категорияҳо</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
       select.value=cats.includes(keep)?keep:"all"; activeCategory=select.value;
+      const chips=$("#catalogCategoryChips");
+      if(chips) chips.innerHTML='<button type="button" class="category-chip '+(activeCategory==="all"?"active":"")+'" data-chip-category="all">Ҳама</button>'+cats.map(c=>'<button type="button" class="category-chip '+(activeCategory===c?"active":"")+'" data-chip-category="'+esc(c)+'">'+esc(c)+'</button>').join("");
     }
     function render() {
       const q=search.value.trim().toLocaleLowerCase();
-      const items=catalog.filter(p=>{
+      const sort=$("#sortFilter")?.value||"newest";
+      let items=catalog.filter(p=>{
         const store=Array.isArray(p.stores)?p.stores[0]:p.stores;
         const hay=[p.name,p.description,p.category,store?.name].join(" ").toLocaleLowerCase();
         return hay.includes(q) && (activeCategory==="all" || (p.category||"Дигар")===activeCategory);
       });
-      grid.innerHTML=items.length?items.map(card).join(""):'<p class="empty">Маҳсулот ёфт нашуд.</p>';
+      if(sort==="priceAsc") items.sort((a,b)=>Number(a.price)-Number(b.price));
+      else if(sort==="priceDesc") items.sort((a,b)=>Number(b.price)-Number(a.price));
+      else if(sort==="nameAsc") items.sort((a,b)=>String(a.name).localeCompare(String(b.name),"tg"));
+      else items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      const count=$("#catalogCount"); if(count) count.textContent=items.length+" маҳсулот";
+      grid.innerHTML=items.length?items.map(card).join(""):'<div class="catalog-empty"><strong>Маҳсулот ёфт нашуд</strong><p>Категория ё калимаи ҷустуҷӯро дигар кунед.</p><button type="button" class="btn ghost" data-reset-catalog>Тоза кардани филтрҳо</button></div>';
     }
     async function loadCatalog() {
       grid.innerHTML='<p class="empty">Каталог боргирӣ шуда истодааст…</p>';
@@ -235,7 +244,10 @@
       $("#makeOrderBtn").addEventListener("click",()=>createOrder(p,store));
     }
     search.addEventListener("input",render);
-    $("#categoryFilter")?.addEventListener("change",e=>{activeCategory=e.target.value;render();});
+    $("#categoryFilter")?.addEventListener("change",e=>{activeCategory=e.target.value;renderCategories();render();});
+    $("#sortFilter")?.addEventListener("change",render);
+    $("#catalogCategoryChips")?.addEventListener("click",e=>{const b=e.target.closest("[data-chip-category]");if(!b)return;activeCategory=b.dataset.chipCategory;$("#categoryFilter").value=activeCategory;renderCategories();render();});
+    grid.addEventListener("click",e=>{if(e.target.closest("[data-reset-catalog]")){activeCategory="all";search.value="";$("#categoryFilter").value="all";renderCategories();render();}});
     $(".home-category-grid [data-home-category],.home-all-cats").forEach(btn=>btn.addEventListener("click",()=>{
       const wanted=btn.dataset.homeCategory||"all";
       const select=$("#categoryFilter");
@@ -255,7 +267,7 @@
     const views = {
       home: [".home-intro",".home-categories"],
       catalog: ["#buyer"],
-      seller: ["#seller"],
+      seller: ["#seller","#ordersSection"],
       orders: ["#ordersSection"],
       account: ["#settingsView"],
       cart: ["#cartView"]
