@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BottomNav } from "@/components/bottom-nav";
 import { ProductCard, type ProductCardData } from "@/components/product-card";
+import { getLatestProducts } from "@/lib/marketplace/products";
 
 const categories = [
   { label: "Телефон", icon: "📱", href: "/catalog?category=phones" },
@@ -21,7 +22,7 @@ const products: ProductCardData[] = [
   { id: "sample-appliance", title: "Аэрогрил", price: "699", badge: "−30%", art: "♨️", tone: "blue" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <main className="market-shell">
       <header className="site-header">
