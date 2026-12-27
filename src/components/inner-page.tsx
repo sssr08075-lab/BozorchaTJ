@@ -1,11 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 
 type InnerPageProps = {
   title: string;
   description: string;
   active?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 };
 
 export function InnerPage({ title, description, active = "/catalog", children }: InnerPageProps) {
