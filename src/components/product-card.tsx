@@ -7,6 +7,8 @@ export type ProductCardData = {
   badge: string;
   art: string;
   tone: "violet" | "blue" | "slate";
+  imageUrl?: string | null;
+  storeName?: string;
 };
 
 export function ProductCard({ product }: { product: ProductCardData }) {
@@ -14,10 +16,16 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     <article className="product-card">
       <Link className="product-card__main" href={`/product/${product.id}`}>
         <span className="product-card__badge">{product.badge}</span>
-        <span className={`product-card__art product-card__art--${product.tone}`} aria-hidden="true">
-          {product.art}
+        <span className={`product-card__visual product-card__visual--${product.tone}`}>
+          {product.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.imageUrl} alt={product.title} loading="lazy" />
+          ) : (
+            <span aria-hidden="true">{product.art}</span>
+          )}
         </span>
         <span className="product-card__title">{product.title}</span>
+        {product.storeName ? <span className="product-card__store">{product.storeName}</span> : null}
         <strong className="product-card__price">{product.price} <small>сомонӣ</small></strong>
       </Link>
       <Link className="product-card__action" href={`/cart?add=${product.id}`}>
