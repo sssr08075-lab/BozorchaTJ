@@ -8,7 +8,7 @@ function formatSomoni(value: number) {
     .replaceAll(",", " ");
 }
 
-export async function getLatestProducts(): Promise<ProductCardData[]> {
+export async function getLatestProducts(filters: { q?: string; category?: string } = {}): Promise<ProductCardData[]> {
   if (!hasSupabasePublicEnv()) return [];
 
   try {
