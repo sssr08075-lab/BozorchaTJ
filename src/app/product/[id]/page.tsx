@@ -1,11 +1,33 @@
 import Link from "next/link";
 import { InnerPage } from "@/components/inner-page";
+import { getProductById } from "@/lib/marketplace/products";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const product = await getProductById(id);
+
   return (
     <InnerPage title="Маълумоти маҳсулот" description="Саҳифаи алоҳидаи маҳсулот бо пайванди мустақим." active="/catalog">
-      <article className="detail-card"><div className="detail-art">🛍️</div><div><span className="filter-note">Рамзи маҳсулот: {id}</span><h2>Маҳсулоти интихобшуда</h2><p>Маълумоти нарх, аксҳо, тавсиф, мағоза ва дастрасӣ аз Supabase бор карда мешавад.</p><div className="detail-actions"><Link className="button button--green" href={`/cart?add=${encodeURIComponent(id)}`}>Ба сабад гузоштан</Link><Link className="button button--gold" href="/chat">Ба фурӯшанда навиштан</Link></div></div></article>
+      <article className="detail-card">
+        <div className="detail-art">
+          {product?.photo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.photo_url} alt={product.name} />
+          ) : "🛍️"}
+        </div>
+        <div>
+          <span className="filter-note">{product?.category ?? "Категория"} · Рамз: {id}</span>
+          <h2>{product?.name ?? "Маҳсулоти интихобшуда"}</h2>
+          {product ? <strong className="detail-price">{product.formattedPrice} сомонӣ</strong> : null}
+          <p>{product?.description ?? "Маълумоти маҳсулот аз Supabase бор карда мешавад, агар танзимоти пайвастшавӣ фаъол бошад."}</p>
+          {product?.storeName ? <p>Мағоза: <strong>{product.storeName}</strong></p> : null}
+          <div className="detail-actions">
+            <Link className="button button--green" href={`/cart?add=${encodeURIComponent(id)}`}>Ба сабад гузоштан</Link>
+            <Link className="button button--gold" href="/chat">Ба фурӯшанда навиштан</Link>
+            {product?.storeSlug ? <Link className="button button--gold" href={`/stores/${product.storeSlug}`}>Дидани мағоза</Link> : null}
+          </div>
+        </div>
+      </article>
     </InnerPage>
   );
 }
