@@ -475,3 +475,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .aside-card--chat, .aside-card--delivery { min-height: 165px; padding-right: 85px; }
   .aside-card__icon--person, .aside-card__icon--delivery { width: 60px; height: 60px; font-size: 37px; }
 }
+
+.product-card__top { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 28px; }
+.product-card__top form { margin: 0; }
+.product-card__favorite { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid #e6e9e7; border-radius: 50%; background: #fff; color: #26352b; font-size: 21px; line-height: 1; cursor: pointer; box-shadow: 0 2px 5px #172b2312; }
+.product-card__favorite:hover { color: #d52e32; border-color: #f0c4c2; }
+.favorites-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.favorite-product { min-width: 0; }
+.favorite-remove { width: 100%; min-height: 34px; margin-top: 7px; border: 1px solid #f0d1ce; border-radius: 10px; background: #fff5f4; color: #b42318; font-size: 9px; font-weight: 800; cursor: pointer; }
+@media (max-width: 560px) {
+  .favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .product-card__favorite { width: 26px; height: 26px; font-size: 19px; }
+}
