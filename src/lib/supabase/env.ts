@@ -10,3 +10,10 @@ export function getSupabasePublicEnv() {
 
   return { url, publishableKey };
 }
+
+export function hasSupabasePublicEnv() {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  );
+}
