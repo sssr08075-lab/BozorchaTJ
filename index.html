@@ -10,11 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=5">
+  <link rel="stylesheet" href="extra.css?v=6">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
+      <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="Категорияҳо">☰</button>
       <a class="brand" href="index.html" aria-label="BozorchaTJ — саҳифаи асосӣ">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         <span class="brand-copy"><strong>bozorcha<span>.tj</span></strong><small>БОЗОРИ ОНЛАЙНИ ТОҶИКИСТОН</small></span>
@@ -24,18 +25,11 @@
         <input id="search" type="search" placeholder="Маҳсулот, бренд ё мағозаро ҷустуҷӯ кунед…" aria-label="Ҷустуҷӯи маҳсулот">
         <span class="search-hint">Ҷустуҷӯ</span>
       </label>
-      <div class="header-actions"><span class="header-tag">БОЗОРИ ОНЛАЙН</span><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="Кушодани меню">☰</button></div>
+      <div class="header-actions"><span class="header-tag">БОЗОРИ ОНЛАЙН</span><button id="settingsBtn" class="menu-toggle" type="button" aria-label="Танзимот">⚙</button></div>
     </div>
   </header>
 
-  <div id="topMenu" class="top-menu" hidden>
-    <button type="button" data-menu-view="home">Асосӣ</button>
-    <button type="button" data-menu-view="catalog">Каталог ва категорияҳо</button>
-    <button type="button" data-menu-view="seller">Кабинети фурӯшанда</button>
-    <button type="button" data-menu-view="orders">Фармоишҳо ва чат</button>
-    <button type="button" data-menu-view="account">Ҳисоб ва воридшавӣ</button>
-    <a href="admin.html">Панели идоракунӣ ↗</a>
-  </div>
+  <div id="topMenu" class="top-menu" hidden><h3>Категорияҳо</h3><button type="button" data-drawer-cat="all">Ҳамаи маҳсулот</button></div>
   <main class="page-shell">
     <section class="home-categories" aria-label="Категорияҳои маҳсулот">
       <div class="home-section-title"><div><span class="eyebrow dark-eyebrow">КАТЕГОРИЯҲО</span><h2>Аз рӯи бахш интихоб кунед</h2></div><button type="button" class="home-all-cats" data-home-category="all">Ҳамаи молҳо ↗</button></div>
@@ -134,16 +128,19 @@
 
   <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Тафсилоти маҳсулот"><button id="closeModal" class="close" aria-label="Пӯшидан">×</button><div id="detail"></div></div></div>
 
-  <nav class="multi-nav" aria-label="Равзанаҳои асосӣ">
-    <button class="multi-link active" data-view="home" type="button"><span>⌂</span><small>Асосӣ</small></button>
-    <button class="multi-link" data-view="catalog" type="button"><span>▦</span><small>Каталог</small></button>
-    <button class="multi-link" data-view="seller" type="button"><span>＋</span><small>Фурӯш</small></button>
-    <button class="multi-link" data-view="orders" type="button"><span>▤</span><small>Фармоишҳо</small></button>
-    <button class="multi-link" data-view="account" type="button"><span>◉</span><small>Ҳисоб</small></button>
+  <section id="assistantView" class="form" hidden><h2>✦ Ёрдамчии маҳаллӣ</h2><p>Бе интернети иловагӣ: аз рӯи номи мол ва категория ҷустуҷӯ мекунад.</p><div id="assistantLog" aria-live="polite"></div><form id="assistantForm"><label>Чӣ меҷӯед?<input name="q" required placeholder="Масалан: телефон"></label><button class="btn">Ҷустуҷӯ</button></form></section>
+  <section id="cartView" class="form" hidden><h2>Сабади харид</h2><div id="cartItems"></div></section>
+  <section id="settingsView" class="form" hidden><h2>Танзимот</h2><label>Намуди интерфейс<select id="themeSetting"><option value="light">Равшан</option><option value="dark">Торик</option></select></label><label>Забон<select disabled><option>Тоҷикӣ</option></select></label><button id="clearCart" class="btn ghost" type="button">Тоза кардани сабад</button><a class="btn ghost" href="admin.html">Панели администратор</a></section>
+  <nav class="multi-nav" aria-label="Меню">
+    <button class="multi-link active" data-view="home"><span>⌂</span><small>Асосӣ</small></button>
+    <button class="multi-link" data-view="catalog"><span>⌕</span><small>Ҷустуҷӯ</small></button>
+    <button class="multi-link" data-view="assistant"><span>✦</span><small>Ёрдамчӣ</small></button>
+    <button class="multi-link" data-view="cart"><span>🛒</span><small>Сабад</small></button>
+    <button class="multi-link" data-view="account"><span>◉</span><small>Ҳисоб</small></button>
   </nav>
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
