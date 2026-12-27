@@ -12,8 +12,8 @@ const categories = [
   { label: "Тӯҳфа", icon: "🎁", href: "/catalog?category=gifts" },
   { label: "Мебел", icon: "🛋️", href: "/catalog?category=furniture" },
   { label: "Асбобҳо", icon: "🛠️", href: "/catalog?category=tools" },
-  { label: "Китоб", icon: "📚", href: "/catalog?category=books" },
-  { label: "Ҳайвонот", icon: "🐄", href: "/catalog?category=animals" },
+  { label: "Китоб ва канселярия", icon: "📚", href: "/catalog?category=books" },
+  { label: "Ҳайвонот ва кишоварзӣ", icon: "🐄", href: "/catalog?category=animals" },
 ];
 
 const demoProducts: ProductCardData[] = [
