@@ -253,12 +253,11 @@
 
   function initTabs() {
     const views = {
-      home: [".home-intro",".home-categories","#buyer"],
-      catalog: [".home-categories","#buyer"],
-      assistant:["#assistantView"], cart:["#cartView"], settings:["#settingsView"],
+      home: [".home-intro",".home-categories"],
+      catalog: ["#buyer"],
       seller: ["#seller"],
       orders: ["#ordersSection"],
-      account: ["#seller", "#ordersSection"]
+      account: ["#settingsView"]
     };
     const nav = $$(".multi-link");
     function showView(name, push=true) {
@@ -272,9 +271,8 @@
         b.classList.toggle("active",on);
         b.setAttribute("aria-current",on?"page":"false");
       });
-      if(active==="cart") window.bozorCart?.render();
-      if(active==="seller"||active==="account") renderSeller();
-      if(active==="orders"||active==="account") renderOrders();
+      if(active==="seller") renderSeller();
+      if(active==="orders") renderOrders();
       if(push) history.pushState({bozorView:active},"","#"+active);
       window.scrollTo({top:0,behavior:"instant"});
     }
