@@ -126,6 +126,29 @@
     const grid=$("#grid"), search=$("#search"), modal=$("#modal"), detail=$("#detail");
     if (!grid || !search || !modal || !detail) return;
     let catalog=[], activeCategory="all";
+    let cart={};try{cart=JSON.parse(localStorage.getItem("bozor-cart")||"{}")}catch{}
+    const saveCart=()=>{try{localStorage.setItem("bozor-cart",JSON.stringify(cart))}catch{}};
+    function drawCart(){
+      const box=$("#cartItems");if(!box)return;
+      const items=Object.entries(cart).map(([id,q])=>[catalog.find(p=>String(p.id)===id),q]).filter(([p])=>p);
+      box.innerHTML=items.length?items.map(([p,q])=>'<div class="cart-row"><b>'+esc(p.name)+'</b><p>'+money(p.price*q)+' сомонӣ</p><button data-minus="'+esc(p.id)+'">−</button> '+q+' <button data-plus="'+esc(p.id)+'">＋</button> <button data-buy="'+esc(p.id)+'">Фармоиш</button></div>').join(""):'<p>Сабад холӣ аст.</p>';
+    }
+    window.bozorCart={render:drawCart};
+    $("#cartItems")?.addEventListener("click",async e=>{
+      const b=e.target.closest("button");if(!b)return;
+      const id=b.dataset.minus||b.dataset.plus||b.dataset.buy;if(!id)return;
+      if(b.dataset.minus){cart[id]--;if(cart[id]<=0)delete cart[id];}
+      if(b.dataset.plus)cart[id]=Math.min(10000,(cart[id]||0)+1);
+      if(b.dataset.buy){const p=catalog.find(x=>String(x.id)===id),store=Array.isArray(p?.stores)?p.stores[0]:p?.stores;if(!p||!store)return;b.disabled=true;try{if(await createOrder(p,store,cart[id]))delete cart[id];}finally{b.disabled=false;}}
+      saveCart();drawCart();
+    });
+    $("#clearCart")?.addEventListener("click",()=>{if(confirm("Сабад тоза шавад?")){cart={};saveCart();drawCart();}});
+    $("#assistantForm")?.addEventListener("submit",e=>{
+      e.preventDefault();const q=e.currentTarget.elements.q.value.trim();if(!q)return;
+      const matches=catalog.filter(p=>[p.name,p.category,p.description].join(" ").toLowerCase().includes(q.toLowerCase()));
+      const log=$("#assistantLog");log.innerHTML='<p>'+ (matches.length?'Ёфт шуд: '+matches.length:'Мол ёфт нашуд. Калимаи дигарро санҷед.')+'</p>'+matches.slice(0,10).map(p=>'<button type="button" data-assist-id="'+esc(p.id)+'">'+esc(p.name)+' · '+money(p.price)+' сомонӣ</button>').join("");
+    });
+    $("#assistantLog")?.addEventListener("click",e=>{const b=e.target.closest("[data-assist-id]");if(b)openDetail(b.dataset.assistId);});
     function card(p) {
       return '<button class="card" type="button" data-id="'+esc(p.id)+'">'+
         (p.photo_url ? '<img src="'+esc(p.photo_url)+'" alt="" loading="lazy">' : '<div class="noimg"></div>')+
@@ -153,13 +176,13 @@
         .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,address,lat,lng,phone,whatsapp,telegram,instagram,tiktok,facebook)")
         .order("created_at",{ascending:false}).limit(500);
       if(error) { console.error(error); grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return; }
-      catalog=data||[]; renderCategories(); render();
+      catalog=data||[]; renderCategories(); render(); drawCart();
     }
-    async function createOrder(p,store) {
+    async function createOrder(p,store,qty) {
       const user=await getUser();
       if(!user) { alert("Барои фармоиш аввал ворид шавед."); return; }
       if(user.id===store.owner_id) { alert("Аз мағозаи худ фармоиш дода намешавад."); return; }
-      const raw=prompt("Миқдори маҳсулотро нависед:","1");
+      const raw=qty ?? prompt("Миқдори маҳсулотро нависед:","1");
       if(raw===null) return;
       const quantity=Number(raw);
       if(!Number.isInteger(quantity)||quantity<1||quantity>10000) { alert("Миқдор бояд аз 1 то 10000 бошад."); return; }
@@ -171,7 +194,7 @@
       if(btn) btn.disabled=false;
       if(error) { console.error(error); alert("Фармоиш сабт нашуд: "+messageFromError(error)); return; }
       alert("Фармоиш қабул шуд!");
-      modal.hidden=true; renderOrders();
+      modal.hidden=true; renderOrders(); return true;
     }
     function openDetail(id) {
       const p=catalog.find(x=>x.id===id), store=p&&(Array.isArray(p.stores)?p.stores[0]:p.stores);
@@ -198,7 +221,7 @@
         (store.address?'<p><strong>Суроға:</strong> '+esc(store.address)+'</p>':'<p class="muted">Суроғаи мағоза ҳанӯз илова нашудааст.</p>')+
         (hasMap?'<a class="map-link" href="'+mapUrl+'" target="_blank" rel="noopener">⌖ Дидани ҷойгиршавии мағоза дар харита</a>':'<p class="muted">Ҷойгиршавӣ дар харита ҳанӯз сабт нашудааст.</p>')+
         (store.phone?'<p><strong>Телефон:</strong> '+esc(store.phone)+'</p>':'')+'</section>'+
-        '<button class="btn order-detail-btn" id="makeOrderBtn" type="button">Фармоиш додан</button>'+
+        '<button class="btn" id="addCartBtn" type="button">＋ Ба сабад</button><button class="btn order-detail-btn" id="makeOrderBtn" type="button">Фармоиш додан</button>'+
         '<section class="detail-block"><p class="muted">АЛОҚА БО ФУРӮШАНДА</p><div class="contacts">'+
         (phone?'<a class="btn" href="tel:'+phone+'">☎ Занг задан</a>':"")+
         (wa?'<a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':"")+
@@ -208,6 +231,7 @@
         (fb?'<a class="btn ghost" href="'+esc(fb)+'" target="_blank" rel="noopener">Facebook ↗</a>':"")+
         '</div></section>';
       modal.hidden=false;
+      $("#addCartBtn").addEventListener("click",()=>{cart[id]=(cart[id]||0)+1;saveCart();alert("Ба сабад илова шуд");});
       $("#makeOrderBtn").addEventListener("click",()=>createOrder(p,store));
     }
     search.addEventListener("input",render);
@@ -229,8 +253,9 @@
 
   function initTabs() {
     const views = {
-      home: [".home-intro", ".home-categories", ".benefit-strip", "#buyer", ".bottom-promo"],
-      catalog: ["#buyer"],
+      home: ["#buyer"],
+      catalog: [".home-categories","#buyer"],
+      assistant:["#assistantView"], cart:["#cartView"], settings:["#settingsView"],
       seller: ["#seller"],
       orders: ["#ordersSection"],
       account: ["#seller", "#ordersSection"]
@@ -239,7 +264,7 @@
     function showView(name, push=true) {
       const active = views[name] ? name : "home";
       const visible = new Set(views[active]);
-      [".home-intro",".home-categories",".hero",".benefit-strip","#buyer","#seller","#ordersSection",".bottom-promo"].forEach(sel=>{
+      [".home-intro",".home-categories",".hero",".benefit-strip","#buyer","#seller","#ordersSection",".bottom-promo","#assistantView","#cartView","#settingsView"].forEach(sel=>{
         const node=$(sel); if(node) node.hidden=!visible.has(sel);
       });
       nav.forEach(b=>{
@@ -247,8 +272,9 @@
         b.classList.toggle("active",on);
         b.setAttribute("aria-current",on?"page":"false");
       });
+      if(active==="cart") window.bozorCart?.render();
       if(active==="seller"||active==="account") renderSeller();
-      if(active==="orders") renderOrders();
+      if(active==="orders"||active==="account") renderOrders();
       if(push) history.pushState({bozorView:active},"","#"+active);
       window.scrollTo({top:0,behavior:"instant"});
     }
@@ -264,6 +290,19 @@
     const cta=$(".hero-primary");
     cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
     $("#search")?.addEventListener("focus",()=>{if($("#buyer")?.hidden)showView("catalog");});
+    $("#settingsBtn")?.addEventListener("click",()=>showView("settings"));
+    const drawer=$("#topMenu");
+    $(".home-category-grid [data-home-category]").forEach(b=>{
+      const item=document.createElement("button");item.type="button";item.textContent=b.textContent.trim();item.dataset.drawerCat=b.dataset.homeCategory;drawer?.append(item);
+    });
+    drawer?.addEventListener("click",e=>{
+      const b=e.target.closest("[data-drawer-cat]");if(!b)return;
+      showView("catalog");drawer.hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");
+      const select=$("#categoryFilter");if(select){select.value=b.dataset.drawerCat;select.dispatchEvent(new Event("change"));}
+    });
+    const theme=$("#themeSetting");
+    const applyTheme=v=>{document.documentElement.classList.toggle("dark-ui",v==="dark");try{localStorage.setItem("bozor-theme",v)}catch{}};
+    if(theme){try{theme.value=localStorage.getItem("bozor-theme")||"light"}catch{}applyTheme(theme.value);theme.addEventListener("change",()=>applyTheme(theme.value));}
     const initial=location.hash.slice(1);
     showView(views[initial]?initial:"home",false);
   }
