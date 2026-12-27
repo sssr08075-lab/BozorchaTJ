@@ -324,3 +324,10 @@ body{min-height:0!important;display:flex!important;flex-direction:column!importa
 .seller-brand{display:flex;align-items:center;gap:13px}
 .seller-brand img{width:58px;height:58px}
 @media(max-width:520px){.store-logo-row{align-items:flex-start;flex-direction:column}.seller-brand img{width:48px;height:48px}}
+
+.email-otp-panel{margin:14px 0;padding:16px;border:1px solid #dce8dc;border-radius:16px;background:linear-gradient(145deg,#f7fcf7,#fff)}
+.email-otp-panel h3{margin:0 0 8px;color:#173522}
+.email-otp-panel label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#47534a}
+.email-otp-panel input{width:100%;min-height:52px;border:1px solid #cbdacb;border-radius:12px;padding:12px;text-align:center;letter-spacing:8px;font-size:23px;font-weight:800}
+.email-otp-panel .btn{width:100%;margin-top:12px}
+.email-otp-panel .link{margin:10px 10px 0 0}
