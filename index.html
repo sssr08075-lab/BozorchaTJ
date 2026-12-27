@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=15">
+  <link rel="stylesheet" href="extra.css?v=16">
 </head>
 <body>
   <div id="appLoader" class="app-loader" role="status" aria-live="polite"><div class="loader-brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span><strong>bozorcha<span>.tj</span></strong></div><div class="loader-spinner"></div><p>Маҳсулотҳо боргирӣ шуда истодаанд…</p><small>БОЗОРИ ОНЛАЙНИ ТОҶИКИСТОН</small></div>
@@ -26,13 +26,13 @@
         <input id="search" type="search" placeholder="Маҳсулот, бренд ё мағозаро ҷустуҷӯ кунед…" aria-label="Ҷустуҷӯи маҳсулот">
         <span class="search-hint">Ҷустуҷӯ</span>
       </label>
-      <div class="header-actions"><button id="aiToggle" class="ai-top-button" type="button" aria-haspopup="dialog" aria-controls="localAiPanel"><span class="ai-top-orb">✦</span><span>ИИ</span></button></div>
+      <div class="header-actions"><button id="notificationBtn" class="notification-button" type="button" aria-label="Огоҳиномаҳо">♧</button><button id="aiToggle" class="ai-top-button" type="button" aria-haspopup="dialog" aria-controls="localAiPanel"><span class="ai-top-orb">✦</span><span>ИИ</span></button></div>
     </div>
   </header>
 
   
   <main class="page-shell">
-    <section class="home-intro tj-banner"><div><small>BOZORCHA TJ · ТОҶИКИСТОН</small><h1>Бозори Тоҷикистон</h1><p>Хариду фурӯши осон дар як ҷо</p><button type="button" class="hero-primary">Дидани эълонҳо →</button></div><span class="tj-flag" aria-label="Парчами Тоҷикистон"><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path fill="#cc0000" d="M0 0h120v24H0z"/><path fill="#fff" d="M0 24h120v32H0z"/><path fill="#006600" d="M0 56h120v24H0z"/><path fill="#f8bd00" d="M48 44l-3-9 9 5 6-10 6 10 9-5-3 9zM48 47h24v3H48z"/><g fill="#f8bd00" font-size="7" text-anchor="middle"><text x="60" y="28">★</text><text x="51" y="30">★</text><text x="69" y="30">★</text><text x="44" y="34">★</text><text x="76" y="34">★</text><text x="39" y="40">★</text><text x="81" y="40">★</text></g></svg></span></section>
+<div class="home-layout"><div class="home-main-column">    <section class="home-intro tj-banner"><div class="banner-copy"><div><small>BOZORCHA TJ · ТОҶИКИСТОН</small><h1>Бозори Тоҷикистон</h1><p>Хариду фурӯши осон дар як ҷо</p><button type="button" class="hero-primary">Дидани эълонҳо →</button></div><span class="tj-flag" aria-label="Парчами Тоҷикистон"><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path fill="#cc0000" d="M0 0h120v24H0z"/><path fill="#fff" d="M0 24h120v32H0z"/><path fill="#006600" d="M0 56h120v24H0z"/><path fill="#f8bd00" d="M48 44l-3-9 9 5 6-10 6 10 9-5-3 9zM48 47h24v3H48z"/><g fill="#f8bd00" font-size="7" text-anchor="middle"><text x="60" y="28">★</text><text x="51" y="30">★</text><text x="69" y="30">★</text><text x="44" y="34">★</text><text x="76" y="34">★</text><text x="39" y="40">★</text><text x="81" y="40">★</text></g></svg></span><div class="banner-dots"><i></i><i></i><i></i></div></section>
     <section class="home-categories" aria-label="Категорияҳои маҳсулот">
       <div class="home-section-title"><div><span class="eyebrow dark-eyebrow">КАТЕГОРИЯҲО</span><h2>Аз рӯи бахш интихоб кунед</h2></div><button type="button" class="home-all-cats" data-home-category="all">Ҳамаи молҳо ↗</button></div>
       <div class="home-category-grid">
@@ -62,6 +62,12 @@
       <div class="catalog-controls"><label class="catalog-filter-field">Категория<select id="categoryFilter"><option value="all">Ҳамаи категорияҳо</option></select></label><label class="catalog-filter-field">Мураттабсозӣ<select id="sortFilter"><option value="newest">Аввал навтарин</option><option value="priceAsc">Нарх: арзон → гарон</option><option value="priceDesc">Нарх: гарон → арзон</option><option value="nameAsc">Ном: А → Я</option></select></label><span id="catalogCount" class="catalog-count">0 маҳсулот</span></div><div id="catalogCategoryChips" class="catalog-category-chips" aria-label="Филтри зуд аз рӯи категория"></div>
       <div id="grid" class="grid" aria-live="polite"></div>
     </section>
+
+</div><aside class="home-promo-column" aria-label="Пешниҳодҳои BOZORCHA">
+  <article class="promo-card promo-chat"><span class="promo-kicker">BOZORCHA TJ</span><h2>Фармоиш бо чат</h2><p>Савол диҳед ва фармоишро мустақим анҷом диҳед.</p><button type="button" class="promo-action" data-view="seller">Даромадан →</button><span class="promo-illustration">💬</span></article>
+  <article class="promo-card promo-delivery"><span class="promo-kicker">ДОСТАВКА</span><h2>Доставка дар тамоми Тоҷикистон</h2><p>Молро аз мағозаҳои гуногун интихоб кунед.</p><span class="promo-illustration">🚚</span></article>
+  <article class="promo-card promo-brand"><span class="ornament-corner">❖</span><h2>Бо BOZORCHA TJ</h2><p>Хариди осонтар!</p><span class="promo-heart">♥</span></article>
+</aside></div>
 
     <section id="seller" class="seller-section" hidden>
       <div class="seller-intro"><span class="eyebrow dark-eyebrow">BOZORCHA PARTNER</span><h2>Мағозаи худро<br><em>онлайн кунед.</em></h2><p>Маҳсулотро нашр кунед, бо харидорон тамос гиред ва фармоишҳоро идора намоед.</p></div>
@@ -175,7 +181,7 @@
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
   <script src="ai-local.js?v=1"></script>
 </body>
 </html>
