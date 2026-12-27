@@ -252,13 +252,13 @@
       if(push) history.pushState({bozorView:active},"","#"+active);
       window.scrollTo({top:0,behavior:"instant"});
     }
-    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
-    document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);$("#topMenu").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");}));
+    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}));
+    document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}));
     $("#menuToggle")?.addEventListener("click",()=>{
       const menu=$("#topMenu"),open=menu.hidden;menu.hidden=!open;$("#menuToggle").setAttribute("aria-expanded",String(open));
     });
     document.addEventListener("click",e=>{
-      if(!e.target.closest("#topMenu")&&!e.target.closest("#menuToggle")){$("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}
+      if(!e.target.closest("#topMenu")&&!e.target.closest("#menuToggle")){if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}
     });
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
@@ -492,7 +492,7 @@
   }
 
   document.addEventListener("DOMContentLoaded",()=>{
-    wireAuth();initIndex();initTabs();initSeller();
+    for (const init of [initTabs, wireAuth, initIndex, initSeller]) { try { init(); } catch (e) { console.error('BOZORCHA:', init.name, e); } }
     if($("#orderList")){
       $("#orderList").addEventListener("click",e=>{
         const chat=e.target.closest("[data-open-order]"),status=e.target.closest("[data-order-status]");
