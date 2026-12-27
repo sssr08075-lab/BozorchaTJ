@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { InnerPage } from "@/components/inner-page";
 import { getProductById } from "@/lib/marketplace/products";
+import { addToCart } from "@/app/cart/actions";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <p>{product?.description ?? "Маълумоти маҳсулот аз Supabase бор карда мешавад, агар танзимоти пайвастшавӣ фаъол бошад."}</p>
           {product?.storeName ? <p>Мағоза: <strong>{product.storeName}</strong></p> : null}
           <div className="detail-actions">
-            <Link className="button button--green" href={`/cart?add=${encodeURIComponent(id)}`}>Ба сабад гузоштан</Link>
+            <form action={addToCart} className="detail-cart-form"><input name="productId" type="hidden" value={id} /><button className="button button--green" type="submit">Ба сабад гузоштан</button></form>
             {product ? <Link className="button button--gold" href={`/chat/start?storeId=${encodeURIComponent(product.store_id)}&productId=${encodeURIComponent(product.id)}`}>Ба фурӯшанда навиштан</Link> : null}
             {product?.storeSlug ? <Link className="button button--gold" href={`/stores/${product.storeSlug}`}>Дидани мағоза</Link> : null}
           </div>
