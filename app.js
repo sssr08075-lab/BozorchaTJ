@@ -191,8 +191,15 @@
       const {data,error}=await sb.from("products")
         .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,address,lat,lng,phone,whatsapp,telegram,instagram,tiktok,facebook)")
         .order("created_at",{ascending:false}).limit(500);
-      if(error) { console.error(error); grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return; }
-      catalog=data||[]; renderCategories(); render(); drawCart(); window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated"));
+      if(error) {
+        console.error(error);
+        try { catalog=JSON.parse(localStorage.getItem("bozor-products-cache")||"[]"); } catch { catalog=[]; }
+        if(catalog.length){renderCategories();render();drawCart();grid.insertAdjacentHTML("afterbegin",'<p class="offline-note">Маълумоти охирини захирашуда нишон дода мешавад · офлайн</p>');window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated"));return;}
+        grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return;
+      }
+      catalog=data||[];
+      try { localStorage.setItem("bozor-products-cache",JSON.stringify(catalog)); } catch(e) { console.warn("Catalog cache:",e); }
+      renderCategories(); render(); drawCart(); window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated"));
     }
     async function createOrder(p,store,qty) {
       const user=await getUser();
@@ -295,10 +302,10 @@
       if(active==="orders") renderOrders();
       if(active==="cart") window.bozorCart?.render();
       if(push) history.pushState({bozorView:active},"","#"+active);
-      window.scrollTo({top:0,behavior:"instant"});
+      const scrollPane=$(".page-shell");if(scrollPane)scrollPane.scrollTo({top:0,behavior:"instant"});
     }
     nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);if($("#topMenu")) $("#topMenu").hidden=true;}));
-    document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}));
+    document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);if($("#topMenu")) $("#topMenu").hidden=true;}));
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
     cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
