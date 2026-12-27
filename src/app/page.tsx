@@ -17,8 +17,8 @@ const categories = [
 ];
 
 const products: ProductCardData[] = [
-  { id: "sample-phone", title: "Телефони ҳушманд", price: "12 999", badge: "ТОП", art: "📱", tone: "violet" },
-  { id: "sample-shoes", title: "Пойафзоли варзишӣ", price: "899", badge: "АКСИЯ", art: "👟", tone: "slate" },
+  { id: "sample-phone", title: "iPhone 16", price: "12 999", badge: "ТОП", art: "📱", tone: "violet" },
+  { id: "sample-shoes", title: "Nike Air Max", price: "899", badge: "АКСИЯ", art: "👟", tone: "slate" },
   { id: "sample-appliance", title: "Аэрогрил", price: "699", badge: "−30%", art: "♨️", tone: "blue" },
 ];
 
@@ -88,13 +88,13 @@ export default async function HomePage() {
 
         <aside className="home-aside">
           <section className="aside-card aside-card--chat">
-            <span className="aside-card__icon" aria-hidden="true">💬</span>
+            <span className="aside-card__icon aside-card__icon--person" aria-hidden="true">🧑🏻‍💼</span>
             <h2>Фармоиш бо чат</h2>
             <p>Бо фурӯшанда мустақиман суҳбат кунед.</p>
             <Link className="button button--green" href="/chat">Ба чат даромадан →</Link>
           </section>
           <section className="aside-card aside-card--delivery">
-            <span className="aside-card__icon" aria-hidden="true">🚚</span>
+            <span className="aside-card__icon aside-card__icon--delivery" aria-hidden="true">🚚</span>
             <h2>Доставка дар тамоми Тоҷикистон</h2>
             <p>Шартҳои расониданро бо фурӯшанда мувофиқа кунед.</p>
             <Link className="text-link" href="/delivery">Маълумоти бештар →</Link>
