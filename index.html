@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=10">
+  <link rel="stylesheet" href="extra.css?v=11">
 </head>
 <body>
   <header class="site-header">
@@ -25,11 +25,11 @@
         <input id="search" type="search" placeholder="Маҳсулот, бренд ё мағозаро ҷустуҷӯ кунед…" aria-label="Ҷустуҷӯи маҳсулот">
         <span class="search-hint">Ҷустуҷӯ</span>
       </label>
-      <div class="header-actions"><span class="header-tag">БОЗОРИ ОНЛАЙН</span><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="Категорияҳо">☰</button></div>
+      <div class="header-actions"><button id="aiToggle" class="ai-top-button" type="button" aria-haspopup="dialog" aria-controls="localAiPanel"><span class="ai-top-orb">✦</span><span>ИИ</span></button></div>
     </div>
   </header>
 
-  <div id="topMenu" class="top-menu" hidden><h3>Категорияҳо</h3><button type="button" data-drawer-cat="all">Ҳамаи маҳсулот</button></div>
+  
   <main class="page-shell">
     <section class="home-intro tj-banner"><div><small>BOZORCHA TJ · ТОҶИКИСТОН</small><h1>Бозори Тоҷикистон</h1><p>Хариду фурӯши осон дар як ҷо</p><button type="button" class="hero-primary">Дидани эълонҳо →</button></div><span class="tj-flag" aria-label="Парчами Тоҷикистон"><svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path fill="#cc0000" d="M0 0h120v24H0z"/><path fill="#fff" d="M0 24h120v32H0z"/><path fill="#006600" d="M0 56h120v24H0z"/><path fill="#f8bd00" d="M48 44l-3-9 9 5 6-10 6 10 9-5-3 9zM48 47h24v3H48z"/><g fill="#f8bd00" font-size="7" text-anchor="middle"><text x="60" y="28">★</text><text x="51" y="30">★</text><text x="69" y="30">★</text><text x="44" y="34">★</text><text x="76" y="34">★</text><text x="39" y="40">★</text><text x="81" y="40">★</text></g></svg></span></section>
     <section class="home-categories" aria-label="Категорияҳои маҳсулот">
@@ -129,6 +129,14 @@
 
   </main>
 
+  <section id="localAiPanel" class="local-ai-panel" role="dialog" aria-modal="false" aria-labelledby="localAiTitle" hidden>
+  <div class="local-ai-head"><div class="local-ai-brand"><span class="ai-top-orb">✦</span><div><strong id="localAiTitle">BOZORCHA AI</strong><small>Ёрдамчии маҳаллӣ · бе API</small></div></div><button type="button" id="aiClose" class="ai-close" aria-label="Пӯшидан">×</button></div>
+  <div id="localAiStatus" class="local-ai-status">Омода · маълумоти каталогро мехонад</div>
+  <div id="localAiMessages" class="local-ai-messages" aria-live="polite"><div class="ai-bubble ai-bot">Салом! Ман ёрдамчии BOZORCHA ҳастам. Дар бораи маҳсулот, нарх, категория ва тарзи харид пурсед.</div></div>
+  <div class="local-ai-suggestions"><button type="button" data-ai-prompt="Маҳсулоти арзонтаринро нишон деҳ">Арзонтарин мол</button><button type="button" data-ai-prompt="Кадом категорияҳо ҳастанд?">Категорияҳо</button><button type="button" data-ai-prompt="Чӣ тавр фармоиш диҳам?">Тарзи фармоиш</button></div>
+  <form id="localAiForm" class="local-ai-form"><input name="prompt" autocomplete="off" maxlength="500" placeholder="Саволи худро нависед…" required><button type="submit" aria-label="Фиристодан">➤</button></form>
+  <div class="local-ai-foot">Ҷавобҳо аз маълумоти дастрас дар ҳамин барнома сохта мешаванд.</div>
+</section>
   <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Тафсилоти маҳсулот"><button id="closeModal" class="close" aria-label="Пӯшидан">×</button><div id="detail"></div></div></div>
 
   <section id="assistantView" class="form" hidden><h2>✦ Ёрдамчии маҳаллӣ</h2><p>Бе интернети иловагӣ: аз рӯи номи мол ва категория ҷустуҷӯ мекунад.</p><div id="assistantLog" aria-live="polite"></div><form id="assistantForm"><label>Чӣ меҷӯед?<input name="q" required placeholder="Масалан: телефон"></label><button class="btn">Ҷустуҷӯ</button></form></section>
@@ -144,6 +152,7 @@
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
+  <script src="ai-local.js?v=1"></script>
 </body>
 </html>
