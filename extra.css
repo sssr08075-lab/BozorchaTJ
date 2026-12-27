@@ -102,3 +102,9 @@ body{background:var(--paper)}
 #assistantForm{display:grid;gap:10px}#settingsView{gap:14px}
 .dark-ui body,.dark-ui .page-shell{background:#202124;color:#eee}.dark-ui .form,.dark-ui .card,.dark-ui .site-header,.dark-ui #topMenu,.dark-ui .multi-nav{background:#303238!important;color:#eee!important}
 @media(max-width:650px){.header-inner{flex-wrap:wrap!important}.header-inner .search-wrap{order:3;flex-basis:100%!important}.header-actions{order:2}.brand-copy strong{font-size:21px}.multi-nav small{font-size:10px}}
+
+/* Tajik marketplace identity */
+.tj-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(115deg,#fff 40%,#f5f8f4)!important;border:1px solid #e5e7e5;border-top:5px solid #c91928;border-bottom:5px solid #08753d;border-radius:20px;padding:22px;margin:8px 0 22px;color:#18251e;box-shadow:0 4px 18px #18251e0c}
+.tj-banner small{color:#a51b26;font-weight:800;letter-spacing:.08em;font-size:10px}.tj-banner h1{font-size:clamp(22px,5vw,36px);line-height:1.1;margin:8px 0}.tj-banner p{margin:5px 0 12px;color:#49554e}.tj-banner .hero-primary{background:#08753d;color:white;border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}.tj-flag{width:clamp(72px,25vw,170px);flex-shrink:0;transform:rotate(4deg);border-radius:7px;overflow:hidden;box-shadow:0 5px 14px #0002}.tj-flag svg{display:block;width:100%}
+.multi-nav .multi-link.active{color:#08753d!important}.multi-nav{border-top:2px solid #08753d!important}.home-category-grid button{background:#f5f7f5!important}.btn:not(.ghost){background:#08753d!important;color:white!important;border-color:#08753d!important}
+@media(max-width:650px){.tj-banner{padding:15px!important}.tj-banner p{font-size:12px}.tj-banner .hero-primary{font-size:12px}}
