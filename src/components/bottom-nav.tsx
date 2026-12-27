@@ -1,11 +1,11 @@
 import Link from "next/link";
 
 const items = [
-  { href: "/", label: "Асосӣ", icon: "⌂" },
+  { href: "/", label: "Асосӣ", icon: "🏠" },
   { href: "/catalog", label: "Каталог", icon: "▦" },
-  { href: "/sales", label: "Фурӯш+Чат", icon: "▤" },
-  { href: "/orders", label: "Фармоишҳо", icon: "▣" },
-  { href: "/profile", label: "Профил аккаунт", icon: "●" },
+  { href: "/sales", label: "Фурӯш+Чат", icon: "🏪" },
+  { href: "/orders", label: "Фармоишҳо", icon: "🧾" },
+  { href: "/profile", label: "Профил аккаунт", icon: "👤" },
 ];
 
 export function BottomNav({ active = "/" }: { active?: string }) {
