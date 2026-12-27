@@ -112,7 +112,7 @@
         delete window.__bozorchaPendingSignup;$("#authForm").reset();$("#emailOtpForm").reset();
         $("#emailOtpPanel").hidden=true;$("#authForm").hidden=false;$("#googleSignIn").hidden=false;$(".auth-divider").forEach(x=>x.hidden=false);$("#authToggle").hidden=false;
         notifyAuth();window.dispatchEvent(new CustomEvent("bozorcha:auth-success"));
-      }catch(error){if(error){error.textContent=messageFromError(error,"Рамз нодуруст ё муҳлати он гузаштааст.");error.hidden=false;}}
+      }catch(errObj){const errorBox=$("#otpError");if(errorBox){errorBox.textContent=messageFromError(errObj,"Рамз нодуруст ё муҳлати он гузаштааст.");errorBox.hidden=false;}}
       finally{button.disabled=false;}
     });
     $("#resendEmailOtp")?.addEventListener("click",async()=>{
