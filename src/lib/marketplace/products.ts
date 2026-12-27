@@ -77,3 +77,25 @@ export async function getProductById(id: string) {
     return null;
   }
 }
+
+export async function getProductsByIds(ids: string[]) {
+  if (!hasSupabasePublicEnv() || ids.length === 0) return [];
+
+  const validIds = ids.filter((id) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id),
+  );
+  if (validIds.length === 0) return [];
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("id,name,price,photo_url,category")
+      .in("id", validIds);
+
+    if (error) return [];
+    return data ?? [];
+  } catch {
+    return [];
+  }
+}
