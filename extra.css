@@ -220,3 +220,42 @@ body{background:linear-gradient(180deg,#f8f8f5 0%,#f3f5f1 100%);color:var(--tj-i
  background-size:contain;background-repeat:no-repeat
 }
 @media(max-width:650px){.account-actions{grid-template-columns:1fr}.account-hub{padding:16px!important}}
+
+
+/* Catalogue workspace v10: proper filter panel, quick chips and mobile-safe grid */
+.catalog-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px;margin:16px 0 12px;padding:14px;background:#fff;border:1px solid #e5e9e2;border-radius:16px;box-shadow:0 5px 18px #172b1b08}
+.catalog-filter-field{display:grid;gap:6px;color:#667067;font-size:11px;font-weight:800}
+.catalog-filter-field select{width:100%;min-height:43px;padding:9px 12px;border:1px solid #e1e7df;border-radius:11px;background:#f8faf7;color:#1c2b20;font:inherit;font-size:12px}
+.catalog-count{padding:12px 0;color:#087b45;font-size:12px;font-weight:900;white-space:nowrap}
+.catalog-category-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:thin}
+.category-chip{flex:none;border:1px solid #e0e7df;border-radius:999px;padding:8px 13px;background:#fff;color:#465248;font-size:11px;font-weight:800}
+.category-chip.active{background:#087b45;border-color:#087b45;color:#fff;box-shadow:0 4px 10px #087b4528}
+.catalog-empty{grid-column:1/-1;padding:28px 15px;text-align:center;background:#fff;border:1px dashed #d8e0d7;border-radius:16px;color:#344238}
+.catalog-empty p{color:#778078;font-size:12px}
+.catalog-empty .btn{margin-top:8px}
+#buyer .section-heading{display:flex;align-items:center;justify-content:space-between}
+#buyer .catalog-filters{display:none}
+#seller #ordersSection{margin-top:22px}
+#seller .orders-section{display:block}
+.orders-section .orders-heading h2{margin:5px 0}
+.orders-section .order-card{background:#f8faf7;border:1px solid #e5eae3;border-radius:14px;padding:14px;margin:10px 0}
+.orders-section .order-card .btn{margin-top:7px}
+.settings-left{order:-3!important;flex:0 0 42px}
+.header-inner #menuToggle{order:4!important}
+.header-inner .brand{order:-2!important}
+.header-inner .search-wrap{order:2!important}
+.header-actions{order:3!important}
+@media(max-width:650px){
+ .catalog-controls{grid-template-columns:1fr 1fr;gap:9px;padding:11px}
+ .catalog-count{grid-column:1/-1;padding:0 2px}
+ .catalog-filter-field select{font-size:11px}
+ .catalog-category-chips{margin-right:-4px}
+ .header-inner{flex-wrap:nowrap!important}
+ .header-inner .search-wrap{order:5!important;flex-basis:100%!important}
+ .header-inner .brand{min-width:0}
+ .brand-copy strong{font-size:19px!important}
+ .header-actions{margin-left:auto}
+ #menuToggle{min-width:38px!important;min-height:38px!important}
+ .settings-left{min-width:38px!important;min-height:38px!important}
+ .multi-nav .multi-link small{font-size:8px!important}
+}
