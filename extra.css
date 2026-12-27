@@ -331,3 +331,20 @@ body{min-height:0!important;display:flex!important;flex-direction:column!importa
 .email-otp-panel input{width:100%;min-height:52px;border:1px solid #cbdacb;border-radius:12px;padding:12px;text-align:center;letter-spacing:8px;font-size:23px;font-weight:800}
 .email-otp-panel .btn{width:100%;margin-top:12px}
 .email-otp-panel .link{margin:10px 10px 0 0}
+
+/* BOZORCHA startup loader and buyer-to-seller chat */
+.app-loader{position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#f8fbf7,#eaf3eb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .28s ease,visibility .28s ease}
+.app-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-brand{display:flex;align-items:center;gap:12px;font-size:29px;font-weight:900;color:#17231d;letter-spacing:-1px}
+.loader-brand strong span{color:#087b45}.loader-brand .brand-mark{width:45px;height:45px}
+.loader-spinner{width:42px;height:42px;border:4px solid #dce9dd;border-top-color:#087b45;border-right-color:#c92735;border-radius:50%;animation:bozorSpin .8s linear infinite}
+.app-loader p{margin:0;color:#35483a;font-size:14px;font-weight:700}.app-loader small{color:#7a897d;font-size:9px;letter-spacing:1.5px}
+@keyframes bozorSpin{to{transform:rotate(360deg)}}
+.buyer-chat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0 14px}
+.buyer-chat-head h2{margin:4px 0;font-size:22px}.buyer-chat-head p{margin:0;color:#687269;font-size:13px}
+.chat-count{white-space:nowrap;border-radius:20px;background:#edf6ed;color:#087b45;padding:8px 11px;font-size:12px;font-weight:900}
+.buyer-direct-messages{min-height:230px;max-height:48vh;overflow:auto;background:#f4f7f3;border:1px solid #e5ebe3;border-radius:15px;padding:12px;margin:8px 0 12px}
+.message small{display:block;margin-top:5px;font-size:9px;opacity:.65}
+.chat-limit{padding:16px;border:1px solid #f0d8a5;background:#fff8e9;border-radius:14px;margin:12px 0;color:#4b3b1d}
+.chat-limit p{margin:6px 0 12px;font-size:13px}.whatsapp-continue{display:inline-flex;text-decoration:none}
+@media(max-width:650px){.buyer-direct-messages{max-height:42vh}.buyer-chat-head h2{font-size:18px}}
