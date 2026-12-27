@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { addToCart } from "@/app/cart/actions";
+import { addToFavorites } from "@/app/profile/favorites/actions";
 
 export type ProductCardData = {
   id: string;
@@ -16,7 +17,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <article className="product-card">
       <Link className="product-card__main" href={`/product/${product.id}`}>
-        <span className="product-card__badge">{product.badge}</span>
+        <span className="product-card__top"><span className="product-card__badge">{product.badge}</span><form action={addToFavorites}><input name="productId" type="hidden" value={product.id} /><button className="product-card__favorite" aria-label="Илова ба дӯстдоштаҳо" type="submit">♡</button></form></span>
         <span className={`product-card__visual product-card__visual--${product.tone}`}>
           {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
