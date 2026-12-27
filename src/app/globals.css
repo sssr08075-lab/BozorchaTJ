@@ -338,3 +338,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .cart-line__visual { width: 62px; height: 62px; }
   .cart-total { align-items: flex-start; flex-direction: column; }
 }
+
+.orders-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.order-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 5px 14px #173c240a; }
+.order-card__top, .order-card__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.order-card__top strong { color: var(--green-950); font-size: 13px; }
+.order-card__meta { margin: 12px 0 8px; color: var(--muted); font-size: 11px; }
+.order-card__meta strong { color: var(--green-800); font-size: 14px; }
+.order-card > small { color: #8a968e; font-size: 9px; }
+.order-status { padding: 5px 9px; border-radius: 999px; background: #edf2ef; color: #526259; font-size: 9px; font-weight: 900; white-space: nowrap; }
+.order-status--completed, .order-status--accepted { background: #e7f6ea; color: #087038; }
+.order-status--cancelled { background: #fff0ee; color: #b42318; }
+.order-status--shipped, .order-status--prepared { background: #fff6dc; color: #8c5c08; }
