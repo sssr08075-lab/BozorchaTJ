@@ -33,6 +33,7 @@
   let editingProductId = null;
   let chatChannel = null;
   let buyerChatChannel = null;
+  let sellerChatChannel = null;
 
   function messageFromError(error, fallback) {
     const raw = String(error?.message || "");
@@ -432,10 +433,47 @@
     showView(views[initial]?initial:"home",false);
   }
 
+  async function renderSellerChats(userArg) {
+    const box=$("#sellerDirectChats"); if(!box)return;
+    const user=userArg||await getUser();
+    if(!user){box.innerHTML="";return;}
+    const {data:chats,error}=await sb.from("buyer_store_chats").select("id,product_id,buyer_id,updated_at")
+      .eq("seller_id",user.id).order("updated_at",{ascending:false}).limit(100);
+    if(error){console.warn("Seller chats:",error);box.innerHTML='<p class="muted">Чатҳои нав боргирӣ нашуданд.</p>';return;}
+    if(!chats?.length){box.innerHTML='<p class="muted">Ҳоло паёми мустақим нест.</p>';return;}
+    const ids=[...new Set(chats.map(c=>c.product_id))];
+    const {data:products}=await sb.from("products").select("id,name").in("id",ids);
+    const names=new Map((products||[]).map(p=>[p.id,p.name]));
+    box.innerHTML=chats.map(c=>'<article class="order-card direct-chat-card"><strong>'+esc(names.get(c.product_id)||"Маҳсулот")+'</strong><p class="muted">Харидор · '+esc(c.buyer_id.slice(0,8))+'…</p><button class="btn small" data-open-seller-chat="'+esc(c.id)+'">Кушодани паёмҳо</button></article>').join("");
+  }
+  async function openSellerDirectChat(chatId) {
+    const user=await getUser(); if(!user)return;
+    const {data:chat,error}=await sb.from("buyer_store_chats").select("id,seller_id,product_id,buyer_id").eq("id",chatId).single();
+    if(error||!chat||chat.seller_id!==user.id){alert("Чат дастрас нест.");return;}
+    const modal=$("#modal"),detail=$("#detail");
+    async function draw(){
+      const {data:rows,error:msgError}=await sb.from("buyer_store_messages").select("id,sender_id,message,created_at")
+        .eq("chat_id",chatId).order("created_at",{ascending:true}).limit(150);
+      if(msgError){$("#sellerDirectMessages").innerHTML='<p class="muted">Паёмҳо боргирӣ нашуданд.</p>';return;}
+      $("#sellerDirectMessages").innerHTML=rows?.length?rows.map(m=>'<div class="message '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.message)+'<small>'+new Date(m.created_at).toLocaleString("tg-TJ")+'</small></div>').join(""):'<p class="muted">Паём нест.</p>';
+      $("#sellerDirectMessages").scrollTop=$("#sellerDirectMessages").scrollHeight;
+    }
+    detail.innerHTML='<h2>Чати харидор</h2><p class="muted">Ҷавобро ба харидор фиристед.</p><div id="sellerDirectMessages" class="message-list buyer-direct-messages"><p>Боргирӣ…</p></div><form id="sellerDirectReply" class="message-form"><input name="message" maxlength="2000" placeholder="Ҷавоб нависед…" required><button class="btn" type="submit">Фиристодан</button></form>';
+    modal.hidden=false; await draw();
+    if(sellerChatChannel)await sb.removeChannel(sellerChatChannel);
+    sellerChatChannel=sb.channel("seller-direct-chat-"+chatId)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"buyer_store_messages",filter:"chat_id=eq."+chatId},draw).subscribe();
+    $("#sellerDirectReply").addEventListener("submit",async e=>{
+      e.preventDefault();const form=e.currentTarget,input=form.elements.message,button=form.querySelector("button"),message=input.value.trim();if(!message)return;
+      button.disabled=true;const {error}=await sb.rpc("reply_bozorcha_message",{p_chat_id:chatId,p_message:message});button.disabled=false;
+      if(error){alert(messageFromError(error));return;}input.value="";await draw();
+    });
+  }
   async function renderOrders() {
     const box=$("#orderList"); if(!box)return;
     const user=await getUser();
-    if(!user){box.innerHTML='<p>Барои дидани фармоишҳо ворид шавед.</p>';return;}
+    if(!user){box.innerHTML='<p>Барои дидани фармоишҳо ворид шавед.</p>';await renderSellerChats(null);return;}
+    await renderSellerChats(user);
     const {data,error}=await sb.from("orders").select("*")
       .or("buyer_id.eq."+user.id+",seller_id.eq."+user.id)
       .order("created_at",{ascending:false}).limit(100);
@@ -664,6 +702,7 @@
   document.addEventListener("DOMContentLoaded",()=>{
     for (const init of [initTabs, wireAuth, initIndex, initSeller]) { try { init(); } catch (e) { console.error('BOZORCHA:', init.name, e); } }
     if($("#orderList")){
+      $("#sellerDirectChats")?.addEventListener("click",e=>{const b=e.target.closest("[data-open-seller-chat]");if(b)openSellerDirectChat(b.dataset.openSellerChat);});
       $("#orderList").addEventListener("click",e=>{
         const chat=e.target.closest("[data-open-order]"),status=e.target.closest("[data-order-status]");
         if(chat)openOrderChat(chat.dataset.openOrder);
