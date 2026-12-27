@@ -44,11 +44,17 @@
     return data?.user || null;
   }
   function showAuthUI(user) {
-    const auth = $("#authBox"), logout = $("#logoutBar"), email = $("#userEmail");
-    if (auth) auth.hidden = !!user;
-    if (logout) logout.hidden = !user;
-    if (email && user) email.textContent = user.email || "";
+    const auth=$("#authBox"),logout=$("#logoutBar"),email=$("#userEmail"),profile=$("#profilePanel"),sellerPrompt=$("#sellerAuthPrompt");
+    if(auth)auth.hidden=!!user;if(logout)logout.hidden=!user;if(profile)profile.hidden=!user;if(sellerPrompt)sellerPrompt.hidden=!!user;
+    if(email)email.textContent=user?.email||"";
+    if(user){const meta=user.user_metadata||{},name=String(meta.full_name||meta.name||"").trim();
+      if($("#profileDisplayName"))$("#profileDisplayName").textContent=name||"Истифодабаранда";
+      if($("#profileDisplayEmail"))$("#profileDisplayEmail").textContent=user.email||"";
+      if($("#profileEmail"))$("#profileEmail").value=user.email||"";
+      const form=$("#profileForm");if(form){form.elements.full_name.value=name;form.elements.phone.value=meta.phone||"";}
+    }
   }
+  async function refreshAccountUI(){const user=await getUser();showAuthUI(user);}
   function notifyAuth() { authListeners.forEach(fn => { try { fn(); } catch(e) { console.error(e); } }); }
   sb.auth.onAuthStateChange(() => setTimeout(notifyAuth, 0));
 
@@ -61,6 +67,8 @@
     if ($("#authError")) $("#authError").hidden = true;
     const pass = $('#authForm [name="password"]');
     if (pass) pass.autocomplete = login ? "current-password" : "new-password";
+    $(".signup-only").forEach(node=>node.hidden=login);
+    const name=$("#authForm [name=full_name]");if(name)name.required=!login;
   }
   function wireAuth() {
     const form = $("#authForm");
@@ -71,21 +79,38 @@
       const btn = $("#authSubmit"), err = $("#authError");
       btn.disabled = true; if (err) err.hidden = true;
       try {
+        const full_name=String(f.get("full_name")||"").trim(),phone=String(f.get("phone")||"").trim();
         const res = authMode === "login"
           ? await sb.auth.signInWithPassword({email,password})
-          : await sb.auth.signUp({email,password});
+          : await sb.auth.signUp({email,password,options:{data:{full_name,phone}}});
         if (res.error) throw res.error;
         if (authMode === "signup" && !res.data.session) {
-          if (err) { err.textContent = "Ҳисоб сохта шуд. Барои ворид шудан почтаи худро тасдиқ кунед."; err.hidden = false; }
+          if (err) { err.textContent = "Ҳисоб сохта шуд. Почтаи худро тасдиқ кунед, баъд ворид шавед."; err.hidden = false; }
         } else {
-          form.reset();
-          notifyAuth();
+          form.reset();notifyAuth();window.dispatchEvent(new CustomEvent("bozorcha:auth-success"));
         }
       } catch(error) {
         if (err) { err.textContent = messageFromError(error); err.hidden = false; }
       } finally { btn.disabled = false; }
     });
     $("#authToggle")?.addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
+    $("#profileForm")?.addEventListener("submit",async e=>{
+      e.preventDefault();const form=e.currentTarget,button=$("#profileSave"),status=$("#profileStatus"),user=await getUser();
+      if(!user){if(status)status.textContent="Аввал ворид шавед.";return;}
+      const full_name=String(form.elements.full_name.value||"").trim(),phone=String(form.elements.phone.value||"").trim();
+      if(!full_name){if(status)status.textContent="Ному насабро ворид кунед.";return;}
+      button.disabled=true;if(status)status.textContent="Сабт шуда истодааст…";
+      const {data,error}=await sb.auth.updateUser({data:{full_name,phone}});button.disabled=false;
+      if(error){if(status)status.textContent="Хато: "+messageFromError(error);return;}
+      showAuthUI(data.user||user);if(status)status.textContent="Маълумоти профил нав шуд ✓";
+    });
+    $("#clearProfileData")?.addEventListener("click",async()=>{
+      if(!confirm("Ному насаб ва рақами телефони профил пок карда шаванд? Аккаунт ва почтаи воридшавӣ нигоҳ дошта мешаванд."))return;
+      const user=await getUser();if(!user)return;
+      const {data,error}=await sb.auth.updateUser({data:{full_name:null,phone:null,name:null}});
+      if(error){alert("Маълумот пок карда нашуд: "+messageFromError(error));return;}
+      showAuthUI(data.user||user);const status=$("#profileStatus");if(status)status.textContent="Маълумоти шахсӣ пок карда шуд.";
+    });
     $("#logoutBtn")?.addEventListener("click", async () => {
       const {error} = await sb.auth.signOut();
       if (error) alert(messageFromError(error,"Баромадан нашуд."));
@@ -305,6 +330,7 @@
       const scrollPane=$(".page-shell");if(scrollPane)scrollPane.scrollTo({top:0,behavior:"instant"});
     }
     nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);}));
+    window.addEventListener("bozorcha:auth-success",()=>showView("home"));
     document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);}));
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
@@ -388,10 +414,9 @@
 
   async function renderSeller() {
     const user=await getUser(); showAuthUI(user);
-    const form=$("#storeForm"), notice=$("#storeNotice"), box=$("#productBox");
-    if(!form||!notice||!box)return;
-    form.hidden=true;notice.hidden=true;box.hidden=true;
-    if(!user)return;
+    const form=$("#storeForm"), notice=$("#storeNotice"), box=$("#productBox"),prompt=$("#sellerAuthPrompt");
+    if(!form||!notice||!box)return;form.hidden=true;notice.hidden=true;box.hidden=true;
+    if(prompt)prompt.hidden=!!user;if(!user)return;
     const {data,error}=await sb.from("stores").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1);
     if(error){console.error(error);notice.textContent="Маълумоти мағоза боргирӣ нашуд.";notice.hidden=false;return;}
     const store=data?.[0];
@@ -553,6 +578,7 @@
       renderOrders();
     }
     if($("#seller"))authListeners.push(()=>renderSeller());
+    authListeners.push(refreshAccountUI);refreshAccountUI();
     if($("#adminList"))initAdmin();
   });
 })();
