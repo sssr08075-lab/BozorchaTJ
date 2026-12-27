@@ -23,20 +23,19 @@
   </header>
   <main class="page-shell admin-main">
     <div class="section-heading">
-      <div><span class="eyebrow dark-eyebrow">ADMINISTRATION</span><h2>Идоракунии мағозаҳо<span>.</span></h2><p>Дархостҳои фурӯшандагонро санҷед ва ҳолати мағозаҳоро идора кунед.</p></div>
+      <div><span class="eyebrow dark-eyebrow">OWNER CONTROL</span><h2>Панели Owner<span>.</span></h2><p>Танҳо соҳиби асосии BOZORCHA метавонад ҳуқуқи фурӯшро диҳад ё бекор кунад.</p></div>
     </div>
     <div id="authBox" class="form auth-panel" hidden>
-      <h2 id="authTitle">Ворид</h2>
+      <h2 id="authTitle">Воридшавии Owner</h2>
       <form id="authForm">
         <label>Почта (email)<input name="email" type="email" autocomplete="email" required></label>
         <label>Парол<input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
         <button id="authSubmit" type="submit" class="btn">Ворид</button>
       </form>
       <p id="authError" class="error" hidden></p>
-      <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button>
     </div>
     <div id="logoutBar" class="logout" hidden><span id="userEmail" class="muted"></span><button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button></div>
-    <p id="adminDenied" class="notice" hidden>Ин ҳисоб ҳуқуқи администратор надорад.</p>
+    <p id="adminDenied" class="notice" hidden>Ин аккаунт ҳуқуқи Owner надорад. Дастрасӣ рад карда шуд.</p>
     <ul id="adminList" class="list" hidden></ul>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
