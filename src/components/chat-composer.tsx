@@ -53,7 +53,9 @@ export function ChatComposer({ chatId, storeId, productId, isSeller }: ChatCompo
       }
 
       setMessage("");
-      router.refresh();
+      const nextChatId = typeof payload.chat_id === "string" ? payload.chat_id : chatId;
+      if (nextChatId) router.push(`/chat/${nextChatId}`);
+      else router.refresh();
     } catch {
       setError("Ҳоло паём фиристода намешавад. Баъдтар кӯшиш кунед.");
     } finally {
