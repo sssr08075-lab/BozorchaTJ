@@ -6,6 +6,13 @@
 - The five bottom navigation destinations are: Асосӣ, Каталог, Фурӯш+Чат, Фармоишҳо, Профил аккаунт.
 - The user approved making the experience more polished, but not replacing the recognizable design language or rearranging core elements without approval.
 
+## Approved screen composition
+- Green BOZORCHA TJ header with the Tajik flag, notification/settings controls, and a prominent search bar.
+- Desktop/tablet: two-column home layout; the left column contains the promotional hero, ten category tiles (five per row), and three-column product cards; the right column contains chat, delivery, and national-ornament promotional panels.
+- Mobile: stack the same sections vertically while preserving the five-item bottom navigation.
+- Product cards show real Supabase photos when available, a favorite action, price, and a working add-to-cart action.
+- Preserve the approved green/white/red/gold palette, glossy rounded tiles, Tajik ornament, and 3D-style category imagery.
+
 ## Architecture
 - Use Next.js App Router and TypeScript.
 - Use separate, directly addressable routes for major screens. Prefer Next.js `Link` for internal navigation.
