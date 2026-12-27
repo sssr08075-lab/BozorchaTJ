@@ -310,7 +310,7 @@
       detail.innerHTML='<div class="buyer-chat-head"><div><span class="eyebrow">ЧАТ БО ФУРӮШАНДА</span><h2>'+esc(store.name||"Мағоза")+'</h2><p>'+esc(product.name)+'</p></div><span class="chat-count" id="buyerChatCount">0 / 15</span></div>'+
         '<div id="buyerChatMessages" class="message-list buyer-direct-messages"><p class="muted">Боргирӣ…</p></div>'+
         '<div id="buyerChatLimit" class="chat-limit" hidden><strong>Лимити 15 паём ба анҷом расид.</strong><p>Барои идомаи суҳбат ба WhatsApp пайваст шавед.</p>'+(whatsappUrl?'<a class="btn whatsapp-continue" href="'+whatsappUrl+'" target="_blank" rel="noopener">Ба WhatsApp гузаштан ↗</a>':'<p class="muted">Фурӯшанда рақами WhatsApp-ро илова накардааст.</p>')+'</div>'+
-        '<form id="buyerChatForm" class="message-form"><input name="message" maxlength="2000" placeholder="Паём нависед…" required><button class="btn" type="submit">Фиристодан</button></form>';
+        '<form id="buyerChatForm" class="message-form"><input name="message" maxlength="500" placeholder="Паём нависед (то 500 символ)…" required><button class="btn" type="submit">Фиристодан</button></form>';
       modal.hidden=false;
       await draw();
       const countEl=$("#buyerChatCount"), limitBox=$("#buyerChatLimit"), form=$("#buyerChatForm");
@@ -458,7 +458,7 @@
       $("#sellerDirectMessages").innerHTML=rows?.length?rows.map(m=>'<div class="message '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.message)+'<small>'+new Date(m.created_at).toLocaleString("tg-TJ")+'</small></div>').join(""):'<p class="muted">Паём нест.</p>';
       $("#sellerDirectMessages").scrollTop=$("#sellerDirectMessages").scrollHeight;
     }
-    detail.innerHTML='<h2>Чати харидор</h2><p class="muted">Ҷавобро ба харидор фиристед.</p><div id="sellerDirectMessages" class="message-list buyer-direct-messages"><p>Боргирӣ…</p></div><form id="sellerDirectReply" class="message-form"><input name="message" maxlength="2000" placeholder="Ҷавоб нависед…" required><button class="btn" type="submit">Фиристодан</button></form>';
+    detail.innerHTML='<h2>Чати харидор</h2><p class="muted">Ҷавобро ба харидор фиристед.</p><div id="sellerDirectMessages" class="message-list buyer-direct-messages"><p>Боргирӣ…</p></div><form id="sellerDirectReply" class="message-form"><input name="message" maxlength="500" placeholder="Ҷавоб нависед (то 500 символ)…" required><button class="btn" type="submit">Фиристодан</button></form>';
     modal.hidden=false; await draw();
     if(sellerChatChannel)await sb.removeChannel(sellerChatChannel);
     sellerChatChannel=sb.channel("seller-direct-chat-"+chatId)
@@ -517,7 +517,7 @@
     }
     detail.innerHTML='<h2>Чати фармоиш</h2><p><strong>'+esc(order.product_name)+'</strong></p>'+
       '<div id="messageList" class="message-list"><p>Боргирӣ…</p></div>'+
-      '<form id="orderMessageForm" class="message-form"><input name="message" maxlength="2000" placeholder="Паём нависед…" required>'+
+      '<form id="orderMessageForm" class="message-form"><input name="message" maxlength="500" placeholder="Паём нависед…" required>'+
       '<button class="btn" type="submit">Фиристодан</button></form>';
     modal.hidden=false;
     try{await drawMessages();}catch(e){console.error(e);$("#messageList").innerHTML="<p>Паёмҳо боргирӣ нашуданд.</p>";}
