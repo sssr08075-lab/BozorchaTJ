@@ -298,3 +298,18 @@ body{min-height:0!important;display:flex!important;flex-direction:column!importa
  .ai-top-orb{width:29px;height:29px}
  .multi-nav{width:calc(100% - 16px)!important}
 }
+
+/* Account profile and authentication polish */
+.profile-summary{display:flex;align-items:center;gap:13px;padding:15px;margin:14px 0;background:linear-gradient(120deg,#f0faf2,#fff);border:1px solid #dcebdd;border-radius:16px}
+.profile-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#3ecb83,#087b45);color:#fff;font-size:27px;box-shadow:0 5px 14px #087b4530}
+.profile-summary strong,.profile-summary span{display:block}.profile-summary strong{color:#173522;font-size:15px}.profile-summary span{font-size:11px;margin-top:3px}
+.profile-form{margin:12px 0;padding:15px;border:1px solid #e5ebe4;border-radius:15px;background:#fff}
+.profile-form h3{margin:0 0 8px}.profile-form input[readonly]{background:#f2f4f1;color:#778078}
+.danger-outline{width:100%;margin:8px 0 14px;border:1px solid #e8baba!important;background:#fff!important;color:#a62d2d!important}
+#sellerAuthPrompt{margin:18px auto;max-width:520px}
+#authBox{margin:12px 0;padding:15px;border:1px solid #e2e9e1;border-radius:15px;background:#fff}
+#authBox h3{margin:0 0 12px}#authForm{display:grid;gap:12px}
+#authForm label,#profileForm label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#47534a}
+#authForm input,#profileForm input{width:100%;min-height:43px;border:1px solid #dce4dc;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px}
+#authForm .btn{width:100%}
+@media(max-width:650px){.profile-summary{padding:12px}.profile-form{padding:12px}}
