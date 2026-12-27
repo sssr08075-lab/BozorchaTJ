@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabasePublicEnv } from "@/lib/supabase/env";
+import { isOwnerAdmin } from "@/lib/marketplace/admin";
 
 const links = [
   { href: "/profile/favorites", icon: "♡", title: "Дӯстдоштаҳо" },
@@ -21,6 +22,7 @@ async function signOut() {
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
   const { store } = await searchParams;
   let email: string | null = null;
+  const ownerAdmin = await isOwnerAdmin();
 
   if (hasSupabasePublicEnv()) {
     const supabase = await createClient();
@@ -41,7 +43,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </div>
         {email ? <form action={signOut}><button className="profile-signout" type="submit">Баромадан</button></form> : <Link href="/auth">Даромадан</Link>}
       </div>
-      <div className="link-list">{links.map((item) => <Link href={item.href} key={item.href}><span>{item.icon}</span><strong>{item.title}</strong><b>→</b></Link>)}</div>
+      <div className="link-list">{[...links, ...(ownerAdmin ? [{ href: "/admin", icon: "♛", title: "Панели идоракунӣ" }] : [])].map((item) => <Link href={item.href} key={item.href}><span>{item.icon}</span><strong>{item.title}</strong><b>→</b></Link>)}</div>
     </InnerPage>
   );
 }
