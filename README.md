@@ -50,3 +50,19 @@ Do not claim a check passed unless it has actually been run.
 4. To send a numeric email code, set the relevant Supabase Auth email template to include `{{ .Token }}`. The application calls `signInWithOtp` and verifies the submitted code with `verifyOtp`.
 
 The app does not contain a service-role key. Keep all privileged keys out of GitHub and browser environment variables.
+
+## Main routes
+
+- `/` — marketplace home
+- `/catalog` — searchable category and product catalogue
+- `/product/[id]` — product detail
+- `/stores` and `/stores/[slug]` — approved seller stores and public store profiles
+- `/stores/new` — authenticated seller registration with store logo upload
+- `/stores/manage` — seller dashboard and product management
+- `/chat`, `/chat/[id]` — participant-only conversations
+- `/cart` — guest cart stored in an HttpOnly cookie
+- `/orders` — authenticated order history
+- `/profile`, `/profile/favorites`, `/settings`
+- `/admin` — owner-admin-only store approval
+
+The guest cart and favorites are device/browser-local cookie features. Payment checkout is not enabled yet.
