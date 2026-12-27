@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=13">
+  <link rel="stylesheet" href="extra.css?v=14">
 </head>
 <body>
   <header class="site-header">
@@ -139,6 +139,17 @@
 <label>Почта (email)<input name="email" type="email" autocomplete="email" required></label>
 <label>Парол (на кам аз 6 аломат)<input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
 <button id="authSubmit" type="submit" class="btn">Ворид</button></form>
+<div id="emailOtpPanel" class="email-otp-panel" hidden>
+  <h3>Тасдиқи почтаи электронӣ</h3>
+  <p id="otpSentTo" class="muted">Рамзи 6-рақама ба почтаи шумо фиристода шуд.</p>
+  <form id="emailOtpForm">
+    <label>Рамзи тасдиқ<input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="123456" required></label>
+    <button id="verifyEmailOtp" type="submit" class="btn">Тасдиқ ва ворид шудан</button>
+  </form>
+  <button id="resendEmailOtp" type="button" class="link">Аз нав фиристодани рамз</button>
+  <button id="backToAuth" type="button" class="link">Бозгашт</button>
+  <p id="otpError" class="error" hidden></p>
+</div>
 <button id="googleSignIn" type="button" class="google-signin"><span class="google-g">G</span> Бо Google идома додан</button><p class="auth-divider">ё бо почта</p><p id="authError" class="error" hidden></p><button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button></div>
 <div id="profilePanel" hidden>
 <div class="profile-summary"><div class="profile-avatar">♙</div><div><strong id="profileDisplayName">Истифодабаранда</strong><span id="profileDisplayEmail" class="muted"></span></div></div>
@@ -163,7 +174,7 @@
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
   <script src="ai-local.js?v=1"></script>
 </body>
 </html>
