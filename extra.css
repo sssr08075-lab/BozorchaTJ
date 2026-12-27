@@ -352,3 +352,103 @@ body{min-height:0!important;display:flex!important;flex-direction:column!importa
 .seller-inbox{margin-top:24px;padding-top:18px;border-top:1px solid #e7ebe5}
 .seller-inbox h3{font-size:17px;margin:0 0 12px;color:#17231d}
 .direct-chat-card{margin:8px 0}
+
+/* BOZORCHA TJ — implement the approved two-column Tajik marketplace home design */
+:root{--boz-green:#087b3f;--boz-deep:#064b2b;--boz-red:#c92735;--boz-gold:#e7b84c}
+body{background:#f2f5f2}
+.site-header{background:linear-gradient(110deg,#064b2b,#087b3f)!important;color:#fff!important;border:0!important;box-shadow:0 5px 20px #062d1c2b!important}
+.header-inner{max-width:1440px!important}
+.settings-left{background:linear-gradient(145deg,#fff,#e6f2e9)!important;color:#07542f!important;border:1px solid #ffffffaa!important;box-shadow:0 3px 10px #001e123d!important}
+.brand-copy strong,.brand-copy strong span{color:#fff!important}
+.brand-copy small{color:#d9f1df!important;letter-spacing:.8px!important}
+.brand-mark{background:linear-gradient(145deg,#fff,#d9efe0)!important;box-shadow:inset 1px 1px 3px #fff,3px 5px 12px #001b103d!important}
+.brand-mark span{background:linear-gradient(145deg,#d92736,#a90e22)!important}
+.search-wrap{background:#fff!important;border:2px solid #e8e5d5!important;box-shadow:0 4px 13px #001d1022!important}
+.search-wrap input{color:#1c2c22!important}
+.search-icon{color:#075d34!important}
+.notification-button{width:39px;height:39px;border:1px solid #ffffff77;border-radius:12px;background:#ffffff1b;color:#fff;font-size:21px}
+.ai-top-button{background:#ffffff!important;color:#07542f!important;border:1px solid #ffffff!important}
+.page-shell{max-width:1440px!important;padding:18px 18px 115px!important}
+.home-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.9fr);gap:16px;align-items:start}
+.home-main-column{min-width:0}
+.tj-banner{min-height:225px!important;display:flex!important;align-items:center!important;position:relative!important;overflow:hidden!important;
+ background:linear-gradient(115deg,#fff0ce 0%,#fff9ec 53%,#f1d49a 100%)!important;border:1px solid #e8d5a8!important;border-radius:24px!important;
+ border-top:0!important;border-bottom:4px solid var(--boz-green)!important;box-shadow:0 10px 28px #6d4b151a!important;padding:28px!important}
+.tj-banner:after{content:"";position:absolute;right:-55px;top:-100px;width:280px;height:280px;border:18px double #d3a64a22;border-radius:50%;box-shadow:0 0 0 18px #d3a64a12,0 0 0 42px #087b3f0b}
+.tj-banner:before{content:"❖";position:absolute;right:18px;bottom:8px;color:#c49a3a3b;font-size:105px;transform:rotate(22deg)}
+.tj-banner .banner-copy{position:relative;z-index:2;max-width:62%}
+.tj-banner h1{font-size:clamp(28px,3vw,46px)!important;color:#14251a!important;line-height:1.06!important}
+.tj-banner p{color:#596458!important;font-weight:700}
+.tj-banner small{color:#087b3f!important;font-weight:900}
+.tj-banner .hero-primary{background:linear-gradient(145deg,#d52632,#a90e22)!important;border-radius:13px!important;box-shadow:0 5px 12px #a90e2238!important}
+.tj-flag{position:absolute;right:5%;top:16%;width:32%!important;max-width:220px;transform:rotate(4deg);filter:drop-shadow(0 10px 10px #4c3b1d35);border:5px solid #fff!important;border-radius:8px!important}
+.banner-dots{position:absolute;bottom:13px;left:50%;display:flex;gap:8px}
+.banner-dots i{width:9px;height:9px;background:#fff;border:1px solid #d7c59b;border-radius:50%}
+.banner-dots i:first-child{background:#087b3f}
+.home-categories{margin:18px 0 22px!important;padding:0!important}
+.home-section-title{margin-bottom:11px}
+.home-category-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:9px!important}
+.home-category-grid button{min-height:112px!important;border:1px solid #dce5dc!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#f4f7f3)!important;box-shadow:0 5px 13px #102c1b12,inset 1px 1px 0 #fff!important}
+.home-cat-icon{width:56px!important;height:56px!important;border-radius:16px!important;font-size:33px!important;background:linear-gradient(145deg,#fff,#e7eee7)!important;box-shadow:3px 5px 10px #193a241c,inset 1px 1px 2px #fff!important}
+.home-category-grid b{font-size:11px!important;line-height:1.2!important}
+.catalog-section{margin-top:15px}
+.catalog-section .section-heading h2{font-size:24px!important}
+.catalog-section .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important}
+.card{border-radius:18px!important;overflow:hidden!important;box-shadow:0 5px 16px #102c1b13!important}
+.home-promo-column{display:grid;gap:14px;position:sticky;top:90px}
+.promo-card{position:relative;overflow:hidden;min-height:185px;padding:22px;border-radius:22px;border:1px solid #e2e7dd;box-shadow:0 8px 20px #152b1a13}
+.promo-card h2{position:relative;z-index:2;max-width:72%;margin:7px 0;font-size:clamp(19px,2vw,27px);line-height:1.08;font-weight:900;color:#12251a}
+.promo-card p{position:relative;z-index:2;max-width:72%;font-size:13px;color:#536057;font-weight:650}
+.promo-kicker{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#087b3f}
+.promo-action{position:relative;z-index:3;border:0;border-radius:12px;padding:10px 15px;background:#087b3f;color:#fff;font-weight:900;box-shadow:0 5px 10px #064b2b2b}
+.promo-illustration{position:absolute;right:12px;bottom:18px;font-size:78px;filter:drop-shadow(0 8px 7px #18351c2b)}
+.promo-chat{background:linear-gradient(120deg,#e6f6e9,#fff 70%);border-color:#c7e1cd}
+.promo-delivery{background:linear-gradient(120deg,#fff0d6,#fff 70%);border-color:#ecd7b4;min-height:210px}
+.promo-delivery .promo-illustration{font-size:88px}
+.promo-brand{min-height:185px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(145deg,#075b34,#0c914b);border:7px double #d9b85c;color:#fff}
+.promo-brand h2,.promo-brand p{max-width:100%;color:#fff}
+.promo-brand h2{font-size:25px}
+.promo-brand .ornament-corner{position:absolute;top:3px;left:10px;color:#e8c66a;font-size:48px}
+.promo-heart{font-size:35px;color:#ffb5ae;text-shadow:0 3px 6px #002b18}
+.multi-nav{background:#fff!important;border:1px solid #dfe8df!important;box-shadow:0 10px 35px #092c1c2c!important}
+.multi-nav .multi-link.active{background:#eaf6ed!important;color:#087b3f!important}
+.multi-nav .multi-link small{font-size:10px!important}
+@media(max-width:850px){
+ .home-layout{grid-template-columns:minmax(0,1fr) minmax(190px,.7fr);gap:10px}
+ .home-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .home-category-grid button{min-height:95px!important}
+ .catalog-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .promo-card{padding:14px;min-height:165px}
+ .promo-card h2{font-size:19px}
+ .promo-card p{font-size:11px}
+ .promo-illustration{font-size:55px}
+}
+@media(max-width:620px){
+ .page-shell{padding:12px 10px 105px!important}
+ .home-layout{display:flex;flex-direction:column;gap:12px}
+ .home-main-column{width:100%}
+ .home-promo-column{position:static;width:100%;grid-template-columns:1fr 1fr;gap:9px}
+ .promo-card{min-height:160px;padding:13px;border-radius:17px}
+ .promo-card h2{max-width:100%;font-size:17px}
+ .promo-card p{max-width:100%;font-size:10px}
+ .promo-illustration{right:8px;bottom:5px;font-size:42px;opacity:.65}
+ .promo-action{font-size:11px;padding:8px 10px}
+ .promo-brand{grid-column:1/-1;min-height:120px}
+ .promo-brand h2{font-size:22px}
+ .tj-banner{min-height:190px!important;padding:18px!important}
+ .tj-banner .banner-copy{max-width:67%}
+ .tj-banner h1{font-size:27px!important}
+ .tj-banner p{font-size:12px}
+ .tj-flag{right:3%;width:31%!important}
+ .home-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .home-category-grid button{min-height:90px!important;padding:8px 3px!important}
+ .home-cat-icon{width:46px!important;height:46px!important;font-size:27px!important}
+ .home-category-grid b{font-size:9px!important}
+ .catalog-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .header-inner{gap:6px!important}
+ .brand-copy small{display:none!important}
+ .brand-copy strong{font-size:17px!important}
+ .header-actions{gap:4px}
+ .notification-button{width:34px;height:34px}
+ .settings-left{min-width:36px!important;min-height:36px!important}
+}
