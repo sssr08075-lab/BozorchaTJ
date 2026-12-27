@@ -304,7 +304,7 @@
       if(push) history.pushState({bozorView:active},"","#"+active);
       const scrollPane=$(".page-shell");if(scrollPane)scrollPane.scrollTo({top:0,behavior:"instant"});
     }
-    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);if($("#topMenu")) $("#topMenu").hidden=true;}));
+    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);}));
     document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);if($("#topMenu")) $("#topMenu").hidden=true;}));
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
