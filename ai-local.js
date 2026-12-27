@@ -4,7 +4,7 @@
   const panel=$("#localAiPanel"), openBtn=$("#aiToggle"), closeBtn=$("#aiClose");
   const log=$("#localAiMessages"), form=$("#localAiForm"), status=$("#localAiStatus");
   if(!panel||!openBtn||!form||!log)return;
-  const norm=s=>String(s||"").toLocaleLowerCase("tg").replace(/[ё]/g,"е").replace(/[^\\p{L}\\p{N}\\s.-]/gu," ").replace(/\\s+/g," ").trim();
+  const norm=s=>String(s||"").toLocaleLowerCase("tg").replace(/[ё]/g,"е").replace(/[^\p{L}\p{N}\s.-]/gu," ").replace(/\s+/g," ").trim();
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money=n=>Number(n||0).toLocaleString("tg-TJ")+" сомонӣ";
   const data=()=>window.BozorchaLocalData||null;
@@ -28,16 +28,16 @@
     if(has(s,["арзонтарин","арзон","камнарх","нархи паст"])) {
       const cheapest=[...list].filter(p=>Number.isFinite(Number(p.price))).sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,5);
       if(!cheapest.length)return "Ҳоло маълумоти маҳсулот дастрас нест. Интернетро пайваст карда, каталогро нав кунед.";
-      return "Маҳсулоти арзонтарин:\\n"+cheapest.map((p,i)=>(i+1)+". "+p.name+" — "+money(p.price)+" ("+(p.category||"Дигар")+")").join("\\n");
+      return "Маҳсулоти арзонтарин:\n"+cheapest.map((p,i)=>(i+1)+". "+p.name+" — "+money(p.price)+" ("+(p.category||"Дигар")+")").join("\n");
     }
     if(has(s,["гаронтарин","қиматтарин"])) {
       const costly=[...list].filter(p=>Number.isFinite(Number(p.price))).sort((a,b)=>Number(b.price)-Number(a.price)).slice(0,5);
-      return costly.length?"Маҳсулоти гаронтар:\\n"+costly.map((p,i)=>(i+1)+". "+p.name+" — "+money(p.price)).join("\\n"):"Маълумоти маҳсулот ҳоло дастрас нест.";
+      return costly.length?"Маҳсулоти гаронтар:\n"+costly.map((p,i)=>(i+1)+". "+p.name+" — "+money(p.price)).join("\n"):"Маълумоти маҳсулот ҳоло дастрас нест.";
     }
     const matches=list.filter(p=>norm([p.name,p.category,p.description,p.stores?.name].join(" ")).includes(s)||s.split(" ").filter(w=>w.length>2).some(w=>norm([p.name,p.category,p.description,p.stores?.name].join(" ")).includes(w)));
     if(matches.length){
       const found=matches.slice(0,5);
-      return "Ин маҳсулотҳоро ёфтам:\\n"+found.map((p,i)=>(i+1)+". "+p.name+" — "+money(p.price)+" · "+(p.category||"Дигар")).join("\\n")+"\\nМаҳсулотро кушоед, то маълумоти фурӯшанда ва тавсифро бинед.";
+      return "Ин маҳсулотҳоро ёфтам:\n"+found.map((p,i)=>(i+1)+". "+p.name+" — "+money(p.price)+" · "+(p.category||"Дигар")).join("\n")+"\nМаҳсулотро кушоед, то маълумоти фурӯшанда ва тавсифро бинед.";
     }
     if(has(s,["маълумот","ёрӣ","кӯмак","чи кор","чӣ кор"]))return "Ман метавонам маҳсулот ва нархҳоро ҷустуҷӯ кунам, категорияҳоро фаҳмонам ва тарзи фармоиш ё фурӯшро нишон диҳам. Саволро мушаххастар нависед.";
     return "Дар маълумоти ҳозираи барнома ҷавоби дақиқ наёфтам. Номи маҳсулот, категория ё саволи худро дигар хел нависед. Маълумоти онлайн танҳо баъди боргирии каталог дастрас мешавад.";
