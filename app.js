@@ -267,7 +267,7 @@
       }
       catalog=data||[];
       try { localStorage.setItem("bozor-products-cache",JSON.stringify(catalog)); } catch(e) { console.warn("Catalog cache:",e); }
-      renderCategories(); render(); drawCart(); window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated"));
+      renderCategories(); render(); drawCart(); window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated")); document.getElementById("appLoader")?.classList.add("is-hidden");
     }
     async function createOrder(p,store,qty) {
       const user=await getUser();
