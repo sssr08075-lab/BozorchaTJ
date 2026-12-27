@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=4">
+  <link rel="stylesheet" href="extra.css?v=5">
 </head>
 <body>
   <header class="site-header">
@@ -37,15 +37,6 @@
     <a href="admin.html">Панели идоракунӣ ↗</a>
   </div>
   <main class="page-shell">
-    <section class="home-intro">
-      <div class="home-intro-copy">
-        <span class="eyebrow dark-eyebrow">БОЗОРИ ОНЛАЙНИ ТОҶИКИСТОН</span>
-        <h1>Ҳама чизро <em>пайдо кунед.</em></h1>
-        <p>Молҳо ва пешниҳодҳои мағозаҳои маҳаллиро дар як ҷо бинед.</p>
-        <div class="home-search-note"><span>⌕</span> Дар боло номи мол ё мағозаро нависед ва ҷустуҷӯ кунед.</div>
-      </div>
-      <a class="home-sell-cta" href="#seller" data-menu-view="seller"><span>＋</span><b>Эълон гузоштан</b><small>Моли худро фурӯшед</small></a>
-    </section>
     <section class="home-categories" aria-label="Категорияҳои маҳсулот">
       <div class="home-section-title"><div><span class="eyebrow dark-eyebrow">КАТЕГОРИЯҲО</span><h2>Аз рӯи бахш интихоб кунед</h2></div><button type="button" class="home-all-cats" data-home-category="all">Ҳамаи молҳо ↗</button></div>
       <div class="home-category-grid">
@@ -64,15 +55,9 @@
       </div>
     </section>
 
-    <section class="benefit-strip" aria-label="Бартариҳои Bozorcha">
-      <div><span class="benefit-icon">⌕</span><span><b>Ҷустуҷӯи осон</b><small>Маҳсулотро зуд ёбед</small></span></div>
-      <div><span class="benefit-icon">♧</span><span><b>Мағозаҳои маҳаллӣ</b><small>Бо фурӯшанда мустақим</small></span></div>
-      <div><span class="benefit-icon">↗</span><span><b>Фармоиши мустақим</b><small>Тамос ва фармоиш дар як ҷо</small></span></div>
-    </section>
-
     <section id="buyer" class="catalog-section">
       <div class="section-heading" id="catalog">
-        <div><span class="eyebrow dark-eyebrow">КАТАЛОГИ BOZORCHA</span><h2>Маҳсулотро кашф кунед<span>.</span></h2><p>Пешниҳодҳои мағозаҳои маҳаллӣ дар як саҳифа.</p></div>
+        <div><span class="eyebrow dark-eyebrow">КАТАЛОГИ BOZORCHA</span><h2>Эълонҳои нав</h2><p></p></div>
         <div class="catalog-label"><span class="live-dot"></span> Навгониҳо</div>
       </div>
       <div class="catalog-toolbar"><span>Ҳамаи маҳсулот</span><span class="toolbar-line"></span><small>Барои дидани тафсилот маҳсулотро интихоб кунед</small></div>
@@ -144,7 +129,7 @@
       <div id="orderList"><p class="muted">Барои дидани фармоишҳо ворид шавед.</p></div>
     </section>
 
-    <section class="bottom-promo"><div><span class="eyebrow">БО BOZORCHA ОҒОЗ КУНЕД</span><h2>Бозор наздиктар аз ҳарвақта.</h2></div><span class="promo-mark">B<span>.</span></span></section>
+
   </main>
 
   <div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Тафсилоти маҳсулот"><button id="closeModal" class="close" aria-label="Пӯшидан">×</button><div id="detail"></div></div></div>
@@ -159,6 +144,6 @@
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
