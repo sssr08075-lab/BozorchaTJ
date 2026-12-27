@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { addToCart } from "@/app/cart/actions";
 
 export type ProductCardData = {
   id: string;
@@ -28,9 +29,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         {product.storeName ? <span className="product-card__store">{product.storeName}</span> : null}
         <strong className="product-card__price">{product.price} <small>сомонӣ</small></strong>
       </Link>
-      <Link className="product-card__action" href={`/cart?add=${product.id}`}>
-        <span aria-hidden="true">🛒</span> Ба сабад
-      </Link>
+      <form action={addToCart} className="product-card__action">
+        <input name="productId" type="hidden" value={product.id} />
+        <button type="submit"><span aria-hidden="true">🛒</span> Ба сабад</button>
+      </form>
     </article>
   );
 }
