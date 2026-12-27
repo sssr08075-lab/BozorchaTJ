@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=12">
+  <link rel="stylesheet" href="extra.css?v=13">
 </head>
 <body>
   <header class="site-header">
@@ -70,7 +70,7 @@
       <form id="storeForm" class="form" hidden>
         <h2>Дукони худро сабт кунед</h2>
         <label>Номи дукон<input name="name" required></label>
-        <label>Телефон<input name="phone" type="tel" inputmode="tel" required></label>
+        <label>Акси мағоза<input name="store_logo" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Телефон<input name="phone" type="tel" inputmode="tel" required></label>
         <label>WhatsApp (рақам)<input name="whatsapp" type="tel" inputmode="tel"></label>
         <label>Telegram (@ном)<input name="telegram"></label>
         <label>Суроғаи мағоза<input name="address" placeholder="Шаҳр, кӯча, бозор, рақами дӯкон"></label>
@@ -81,7 +81,7 @@
 
       <div id="productBox" class="seller-dashboard" hidden>
         <form id="storeContactsForm" class="form store-contacts-form">
-          <h3>Маълумоти тамоси мағоза</h3>
+          <h3>Маълумоти тамоси мағоза</h3><div class="store-logo-row"><img id="storeLogoPreview" alt="Акси мағоза" hidden><label>Иваз кардани акси мағоза<input name="store_logo" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
           <label>Телефон<input name="phone" type="tel" inputmode="tel" required></label>
           <label>WhatsApp (рақам бо рамзи кишвар)<input name="whatsapp" type="tel" inputmode="tel"></label>
           <label>Telegram (@username ё пайванд)<input name="telegram"></label>
@@ -94,7 +94,7 @@
           <button type="submit" class="btn">Сабт кардани маълумоти мағоза</button>
           <p id="storeContactsStatus" class="muted" aria-live="polite"></p>
         </form>
-        <div class="seller-dashboard-head"><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ФУРӮШАНДА</span><h2 id="storeName"></h2></div><span class="seller-status">Мағозаи шумо</span></div>
+        <div class="seller-dashboard-head"><div class="seller-brand"><img id="sellerStoreLogo" alt="Акси мағоза" hidden><div><span class="eyebrow dark-eyebrow">КАБИНЕТИ ФУРӮШАНДА</span><h2 id="storeName"></h2></div></div><span class="seller-status">Мағозаи шумо</span></div>
         <form id="productForm" class="form">
           <h3>Маҳсулоти нав</h3>
           <input id="editingProductId" type="hidden" value="">
@@ -139,7 +139,7 @@
 <label>Почта (email)<input name="email" type="email" autocomplete="email" required></label>
 <label>Парол (на кам аз 6 аломат)<input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
 <button id="authSubmit" type="submit" class="btn">Ворид</button></form>
-<p id="authError" class="error" hidden></p><button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button></div>
+<button id="googleSignIn" type="button" class="google-signin"><span class="google-g">G</span> Бо Google идома додан</button><p class="auth-divider">ё бо почта</p><p id="authError" class="error" hidden></p><button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button></div>
 <div id="profilePanel" hidden>
 <div class="profile-summary"><div class="profile-avatar">♙</div><div><strong id="profileDisplayName">Истифодабаранда</strong><span id="profileDisplayEmail" class="muted"></span></div></div>
 <form id="profileForm" class="form profile-form"><h3>Таҳрири маълумоти шахсӣ</h3>
@@ -163,7 +163,7 @@
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
   <script src="ai-local.js?v=1"></script>
 </body>
 </html>
