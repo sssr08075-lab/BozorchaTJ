@@ -13,11 +13,15 @@ export async function getLatestProducts(filters: { q?: string; category?: string
 
   try {
     const supabase = await createClient();
-    const { data: rows, error } = await supabase
+    let query = supabase
       .from("products")
       .select("id,name,price,photo_url,category,store_id")
-      .order("created_at", { ascending: false })
-      .limit(6);
+      .order("created_at", { ascending: false });
+
+    if (filters.q) query = query.ilike("name", `%${filters.q}%`);
+    if (filters.category) query = query.eq("category", filters.category);
+
+    const { data: rows, error } = await query.limit(24);
 
     if (error || !rows?.length) return [];
 
