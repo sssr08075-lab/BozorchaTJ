@@ -134,6 +134,13 @@
       box.innerHTML=items.length?items.map(([p,q])=>'<div class="cart-row"><b>'+esc(p.name)+'</b><p>'+money(p.price*q)+' сомонӣ</p><button data-minus="'+esc(p.id)+'">−</button> '+q+' <button data-plus="'+esc(p.id)+'">＋</button> <button data-buy="'+esc(p.id)+'">Фармоиш</button></div>').join(""):'<p>Сабад холӣ аст.</p>';
     }
     window.bozorCart={render:drawCart};
+    window.BozorchaLocalData={
+      getProducts:()=>catalog.map(p=>({...p})),
+      getCategories:()=>[...new Set([...categoryNames,...catalog.map(p=>p.category||"Дигар")])],
+      openProduct:id=>openDetail(id),
+      openCatalog:()=>window.dispatchEvent(new CustomEvent("bozorcha:open-catalog")),
+      getCatalogCount:()=>catalog.length
+    };
     $("#cartItems")?.addEventListener("click",async e=>{
       const b=e.target.closest("button");if(!b)return;
       const id=b.dataset.minus||b.dataset.plus||b.dataset.buy;if(!id)return;
@@ -185,7 +192,7 @@
         .select("id,store_id,name,price,photo_url,lat,lng,category,description,created_at,stores(owner_id,name,address,lat,lng,phone,whatsapp,telegram,instagram,tiktok,facebook)")
         .order("created_at",{ascending:false}).limit(500);
       if(error) { console.error(error); grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return; }
-      catalog=data||[]; renderCategories(); render(); drawCart();
+      catalog=data||[]; renderCategories(); render(); drawCart(); window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated"));
     }
     async function createOrder(p,store,qty) {
       const user=await getUser();
@@ -290,28 +297,13 @@
       if(push) history.pushState({bozorView:active},"","#"+active);
       window.scrollTo({top:0,behavior:"instant"});
     }
-    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}));
+    nav.forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.view);if($("#topMenu")) $("#topMenu").hidden=true;}));
     document.querySelectorAll("[data-menu-view]").forEach(btn=>btn.addEventListener("click",()=>{showView(btn.dataset.menuView);if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}));
-    $("#menuToggle")?.addEventListener("click",()=>{
-      const menu=$("#topMenu"),open=menu.hidden;menu.hidden=!open;$("#menuToggle").setAttribute("aria-expanded",String(open));
-    });
-    document.addEventListener("click",e=>{
-      if(!e.target.closest("#topMenu")&&!e.target.closest("#menuToggle")){if($("#topMenu")) $("#topMenu").hidden=true;$("#menuToggle")?.setAttribute("aria-expanded","false");}
-    });
     window.addEventListener("popstate",e=>showView(e.state?.bozorView||location.hash.slice(1)||"home",false));
     const cta=$(".hero-primary");
     cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
     $("#search")?.addEventListener("focus",()=>{if($("#buyer")?.hidden)showView("catalog");});
     $("#settingsBtn")?.addEventListener("click",()=>showView("account"));
-    const drawer=$("#topMenu");
-    $(".home-category-grid [data-home-category]").forEach(b=>{
-      const item=document.createElement("button");item.type="button";item.textContent=b.textContent.trim();item.dataset.drawerCat=b.dataset.homeCategory;drawer?.append(item);
-    });
-    drawer?.addEventListener("click",e=>{
-      const b=e.target.closest("[data-drawer-cat]");if(!b)return;
-      showView("catalog");drawer.hidden=true;$("#menuToggle").setAttribute("aria-expanded","false");
-      const select=$("#categoryFilter");if(select){select.value=b.dataset.drawerCat;select.dispatchEvent(new Event("change"));}
-    });
     const theme=$("#themeSetting");
     const applyTheme=v=>{document.documentElement.classList.toggle("dark-ui",v==="dark");try{localStorage.setItem("bozor-theme",v)}catch{}};
     if(theme){try{theme.value=localStorage.getItem("bozor-theme")||"light"}catch{}applyTheme(theme.value);theme.addEventListener("change",()=>applyTheme(theme.value));}
