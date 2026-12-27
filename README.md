@@ -41,3 +41,12 @@ The approved BOZORCHA TJ reference screens are the source of truth for the visua
 - `npm run build`
 
 Do not claim a check passed unless it has actually been run.
+
+## Supabase authentication setup
+
+1. Copy `.env.example` to `.env.local` and fill in the existing `bozorchatj` project's URL and publishable key.
+2. In Supabase Authentication URL Configuration, set the local Site URL and add `http://localhost:3000/auth/callback` to the allowed redirect URLs. Add the production callback URL after choosing a host.
+3. To enable Google sign-in, enable Google under Authentication Providers and add the OAuth client credentials in the Supabase dashboard. The provider's callback URL is shown by Supabase.
+4. To send a numeric email code, set the relevant Supabase Auth email template to include `{{ .Token }}`. The application calls `signInWithOtp` and verifies the submitted code with `verifyOtp`.
+
+The app does not contain a service-role key. Keep all privileged keys out of GitHub and browser environment variables.
