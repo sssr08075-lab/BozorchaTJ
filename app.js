@@ -32,6 +32,7 @@
   let storeGeo = null;
   let editingProductId = null;
   let chatChannel = null;
+  let buyerChatChannel = null;
 
   function messageFromError(error, fallback) {
     const raw = String(error?.message || "");
@@ -260,8 +261,8 @@
       if(error) {
         console.error(error);
         try { catalog=JSON.parse(localStorage.getItem("bozor-products-cache")||"[]"); } catch { catalog=[]; }
-        if(catalog.length){renderCategories();render();drawCart();grid.insertAdjacentHTML("afterbegin",'<p class="offline-note">Маълумоти охирини захирашуда нишон дода мешавад · офлайн</p>');window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated"));return;}
-        grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; return;
+        if(catalog.length){renderCategories();render();drawCart();grid.insertAdjacentHTML("afterbegin",'<p class="offline-note">Маълумоти охирини захирашуда нишон дода мешавад · офлайн</p>');window.dispatchEvent(new CustomEvent("bozorcha:catalog-updated")); document.getElementById("appLoader")?.classList.add("is-hidden");return;}
+        grid.innerHTML='<p class="empty">Каталог боргирӣ нашуд. Пайвастшавӣ ва иҷозатҳои Supabase-ро санҷед.</p>'; document.getElementById("appLoader")?.classList.add("is-hidden"); return;
       }
       catalog=data||[];
       try { localStorage.setItem("bozor-products-cache",JSON.stringify(catalog)); } catch(e) { console.warn("Catalog cache:",e); }
@@ -284,6 +285,51 @@
       if(error) { console.error(error); alert("Фармоиш сабт нашуд: "+messageFromError(error)); return; }
       alert("Фармоиш қабул шуд!");
       modal.hidden=true; renderOrders(); return true;
+    }
+    async function openBuyerSellerChat(product, store) {
+      const user=await getUser();
+      if(!user){alert("Барои навиштан аввал ба аккаунти BOZORCHA ворид шавед.");document.querySelector('[data-view="account"]')?.click();return;}
+      if(user.id===store.owner_id){alert("Шумо ба мағозаи худ паём фиристода наметавонед.");return;}
+      const wa=digits(store.whatsapp), whatsappUrl=wa?"https://wa.me/"+wa:"";
+      const {data:existing,error:chatError}=await sb.from("buyer_store_chats").select("id")
+        .eq("buyer_id",user.id).eq("store_id",store.id).eq("product_id",product.id).maybeSingle();
+      if(chatError){alert("Чат кушода нашуд: "+messageFromError(chatError));return;}
+      let chatId=existing?.id||null, sent=0;
+      async function draw(){
+        const list=$("#buyerChatMessages"); if(!list)return;
+        if(!chatId){list.innerHTML='<p class="muted">Паёми аввалини худро нависед.</p>';return;}
+        const {data:rows,error}=await sb.from("buyer_store_messages").select("id,sender_id,message,created_at")
+          .eq("chat_id",chatId).order("created_at",{ascending:true}).limit(100);
+        if(error){list.innerHTML='<p class="muted">Паёмҳо боргирӣ нашуданд.</p>';return;}
+        const all=rows||[];
+        list.innerHTML=all.length?all.map(m=>'<div class="message '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.message)+'<small>'+new Date(m.created_at).toLocaleString("tg-TJ")+'</small></div>').join(""):'<p class="muted">Паёми аввалини худро нависед.</p>';
+        sent=all.filter(m=>m.sender_id===user.id).length;
+        list.scrollTop=list.scrollHeight;
+      }
+      detail.innerHTML='<div class="buyer-chat-head"><div><span class="eyebrow">ЧАТ БО ФУРӮШАНДА</span><h2>'+esc(store.name||"Мағоза")+'</h2><p>'+esc(product.name)+'</p></div><span class="chat-count" id="buyerChatCount">0 / 15</span></div>'+
+        '<div id="buyerChatMessages" class="message-list buyer-direct-messages"><p class="muted">Боргирӣ…</p></div>'+
+        '<div id="buyerChatLimit" class="chat-limit" hidden><strong>Лимити 15 паём ба анҷом расид.</strong><p>Барои идомаи суҳбат ба WhatsApp пайваст шавед.</p>'+(whatsappUrl?'<a class="btn whatsapp-continue" href="'+whatsappUrl+'" target="_blank" rel="noopener">Ба WhatsApp гузаштан ↗</a>':'<p class="muted">Фурӯшанда рақами WhatsApp-ро илова накардааст.</p>')+'</div>'+
+        '<form id="buyerChatForm" class="message-form"><input name="message" maxlength="2000" placeholder="Паём нависед…" required><button class="btn" type="submit">Фиристодан</button></form>';
+      modal.hidden=false;
+      await draw();
+      const countEl=$("#buyerChatCount"), limitBox=$("#buyerChatLimit"), form=$("#buyerChatForm");
+      const sync=()=>{countEl.textContent=Math.min(sent,15)+" / 15";limitBox.hidden=sent<15;form.hidden=sent>=15;};
+      sync();
+      if(buyerChatChannel)await sb.removeChannel(buyerChatChannel);
+      const subscribe=()=>{if(!chatId)return;buyerChatChannel=sb.channel("buyer-direct-chat-"+chatId)
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"buyer_store_messages",filter:"chat_id=eq."+chatId},async()=>{await draw();sync();}).subscribe();};
+      subscribe();
+      form.addEventListener("submit",async e=>{
+        e.preventDefault();const input=form.elements.message,button=form.querySelector("button"),message=input.value.trim();if(!message)return;
+        button.disabled=true;
+        const {data,error}=await sb.rpc("send_bozorcha_message",{p_store_id:store.id,p_product_id:product.id,p_message:message});
+        button.disabled=false;
+        if(error){alert(messageFromError(error));return;}
+        if(data?.blocked){sent=15;sync();return;}
+        chatId=data.chat_id;sent=data.buyer_message_count||sent+1;input.value="";
+        if(!buyerChatChannel)subscribe();
+        await draw();sync();
+      });
     }
     function openDetail(id) {
       const p=catalog.find(x=>x.id===id), store=p&&(Array.isArray(p.stores)?p.stores[0]:p.stores);
@@ -310,7 +356,7 @@
         (store.address?'<p><strong>Суроға:</strong> '+esc(store.address)+'</p>':'<p class="muted">Суроғаи мағоза ҳанӯз илова нашудааст.</p>')+
         (hasMap?'<a class="map-link" href="'+mapUrl+'" target="_blank" rel="noopener">⌖ Дидани ҷойгиршавии мағоза дар харита</a>':'<p class="muted">Ҷойгиршавӣ дар харита ҳанӯз сабт нашудааст.</p>')+
         (store.phone?'<p><strong>Телефон:</strong> '+esc(store.phone)+'</p>':'')+'</section>'+
-        '<button class="btn" id="addCartBtn" type="button">＋ Ба сабад</button><button class="btn order-detail-btn" id="makeOrderBtn" type="button">Фармоиш додан</button>'+
+        '<button class="btn" id="addCartBtn" type="button">＋ Ба сабад</button><button class="btn order-detail-btn" id="makeOrderBtn" type="button">Фармоиш додан</button><button class="btn ghost" id="messageSellerBtn" type="button">✉ Ба фурӯшанда навиштан</button>'+
         '<section class="detail-block"><p class="muted">АЛОҚА БО ФУРӮШАНДА</p><div class="contacts">'+
         (phone?'<a class="btn" href="tel:'+phone+'">☎ Занг задан</a>':"")+
         (wa?'<a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':"")+
@@ -322,6 +368,7 @@
       modal.hidden=false;
       $("#addCartBtn").addEventListener("click",()=>{cart[id]=(cart[id]||0)+1;saveCart();alert("Ба сабад илова шуд");});
       $("#makeOrderBtn").addEventListener("click",()=>createOrder(p,store));
+      $("#messageSellerBtn").addEventListener("click",()=>openBuyerSellerChat(p,store));
     }
     search.addEventListener("input",render);
     $("#categoryFilter")?.addEventListener("change",e=>{activeCategory=e.target.value;renderCategories();render();});
@@ -338,7 +385,7 @@
       document.querySelector('.multi-link[data-view="catalog"]')?.click();
     }));
     grid.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openDetail(b.dataset.id);});
-    $("#closeModal")?.addEventListener("click",()=>{modal.hidden=true;});
+    $("#closeModal")?.addEventListener("click",async()=>{modal.hidden=true;if(buyerChatChannel){await sb.removeChannel(buyerChatChannel);buyerChatChannel=null;}});
     modal.addEventListener("click",e=>{if(e.target===modal)modal.hidden=true;});
     loadCatalog();
   }
