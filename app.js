@@ -257,7 +257,8 @@
       catalog: ["#buyer"],
       seller: ["#seller"],
       orders: ["#ordersSection"],
-      account: ["#settingsView"]
+      account: ["#settingsView"],
+      cart: ["#cartView"]
     };
     const nav = $$(".multi-link");
     function showView(name, push=true) {
@@ -273,6 +274,7 @@
       });
       if(active==="seller") renderSeller();
       if(active==="orders") renderOrders();
+      if(active==="cart") window.bozorCart?.render();
       if(push) history.pushState({bozorView:active},"","#"+active);
       window.scrollTo({top:0,behavior:"instant"});
     }
