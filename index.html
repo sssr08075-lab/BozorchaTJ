@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=11">
+  <link rel="stylesheet" href="extra.css?v=12">
 </head>
 <body>
   <header class="site-header">
@@ -64,18 +64,7 @@
 
     <section id="seller" class="seller-section" hidden>
       <div class="seller-intro"><span class="eyebrow dark-eyebrow">BOZORCHA PARTNER</span><h2>Мағозаи худро<br><em>онлайн кунед.</em></h2><p>Маҳсулотро нашр кунед, бо харидорон тамос гиред ва фармоишҳоро идора намоед.</p></div>
-      <div id="authBox" class="form auth-panel" hidden>
-        <h2 id="authTitle">Ворид</h2>
-        <form id="authForm">
-          <label>Почта (email)<input name="email" type="email" autocomplete="email" required></label>
-          <label>Парол (на кам аз 6 аломат)<input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
-          <button id="authSubmit" type="submit" class="btn">Ворид</button>
-        </form>
-        <p id="authError" class="error" hidden></p>
-        <button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button>
-      </div>
-
-      <div id="logoutBar" class="logout" hidden><span id="userEmail" class="muted"></span><button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button></div>
+      <div id="sellerAuthPrompt" class="form auth-panel" hidden><h3>Барои фурӯш ворид шавед</h3><p class="muted">Аввал ба аккаунти BOZORCHA ворид шавед ё ҳисоби нав созед.</p><button type="button" class="btn" data-menu-view="account">Ворид шудан / Регистрация</button></div>
       <p id="storeNotice" class="notice" hidden></p>
 
       <form id="storeForm" class="form" hidden>
@@ -141,7 +130,29 @@
 
   <section id="assistantView" class="form" hidden><h2>✦ Ёрдамчии маҳаллӣ</h2><p>Бе интернети иловагӣ: аз рӯи номи мол ва категория ҷустуҷӯ мекунад.</p><div id="assistantLog" aria-live="polite"></div><form id="assistantForm"><label>Чӣ меҷӯед?<input name="q" required placeholder="Масалан: телефон"></label><button class="btn">Ҷустуҷӯ</button></form></section>
   <section id="cartView" class="form" hidden><h2>Сабади харид</h2><button type="button" class="btn ghost" data-menu-view="account">← Бозгашт ба ҳисоб</button><div id="cartItems"></div></section>
-  <section id="settingsView" class="form account-hub" hidden><span class="eyebrow dark-eyebrow">BOZORCHA TJ · ҲИСОБ</span><h2>Ҳисоб ва танзимот</h2><p class="muted">Идоракунии мағоза, фармоишҳо ва танзимоти шахсӣ.</p><div class="account-actions"><button type="button" class="btn" data-menu-view="seller">Кабинети фурӯшанда</button><button type="button" class="btn ghost" data-menu-view="orders">Фармоишҳои ман</button><button type="button" class="btn ghost" data-menu-view="cart">Сабади харид</button></div><label>Намуди интерфейс<select id="themeSetting"><option value="light">Равшан</option><option value="dark">Торик</option></select></label><label>Забон<select disabled><option>Тоҷикӣ</option></select></label><button id="clearCart" class="btn ghost" type="button">Тоза кардани сабад</button><a class="btn ghost" href="admin.html">Панели администратор</a></section>
+  <section id="settingsView" class="form account-hub" hidden>
+<span class="eyebrow dark-eyebrow">BOZORCHA TJ · АККАУНТ</span><h2>Профил аккаунт</h2><p class="muted">Маълумоти шахсӣ ва танзимоти ҳисоби шумо.</p>
+<div id="authBox" class="form auth-panel" hidden>
+<h3 id="authTitle">Ворид</h3><form id="authForm">
+<label class="signup-only" hidden>Ному насаб<input name="full_name" type="text" maxlength="100" autocomplete="name" placeholder="Ному насаб"></label>
+<label class="signup-only" hidden>Рақами телефон<input name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+992 …"></label>
+<label>Почта (email)<input name="email" type="email" autocomplete="email" required></label>
+<label>Парол (на кам аз 6 аломат)<input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
+<button id="authSubmit" type="submit" class="btn">Ворид</button></form>
+<p id="authError" class="error" hidden></p><button id="authToggle" type="button" class="link">Ҳисоб надорам — сабт шавам</button></div>
+<div id="profilePanel" hidden>
+<div class="profile-summary"><div class="profile-avatar">♙</div><div><strong id="profileDisplayName">Истифодабаранда</strong><span id="profileDisplayEmail" class="muted"></span></div></div>
+<form id="profileForm" class="form profile-form"><h3>Таҳрири маълумоти шахсӣ</h3>
+<label>Ному насаб<input name="full_name" type="text" maxlength="100" autocomplete="name" placeholder="Ному насаб"></label>
+<label>Рақами телефон<input name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+992 …"></label>
+<label>Почтаи электронӣ<input id="profileEmail" type="email" readonly></label>
+<button id="profileSave" type="submit" class="btn">Сабт кардани тағйирот</button><p id="profileStatus" class="muted" aria-live="polite"></p></form>
+<div class="account-actions"><button type="button" class="btn ghost" data-menu-view="seller">Кабинети фурӯшанда</button><button type="button" class="btn ghost" data-menu-view="orders">Фармоишҳо ва чат</button><button type="button" class="btn ghost" data-menu-view="cart">Сабади харид</button></div>
+<button id="clearProfileData" type="button" class="btn danger-outline">Пок кардани маълумоти шахсӣ</button>
+<div id="logoutBar" class="logout" hidden><span id="userEmail" class="muted"></span><button id="logoutBtn" type="button" class="btn ghost small">Баромадан</button></div>
+</div>
+<label>Намуди интерфейс<select id="themeSetting"><option value="light">Равшан</option><option value="dark">Торик</option></select></label>
+<label>Забон<select disabled><option>Тоҷикӣ</option></select></label><button id="clearCart" class="btn ghost" type="button">Тоза кардани сабад</button><a class="btn ghost" href="admin.html">Панели администратор</a></section>
   <nav class="multi-nav" aria-label="Менюи асосӣ">
     <button type="button" class="multi-link active" data-view="home"><span class="nav-3d nav-home">⌂</span><small>Асосӣ</small></button>
     <button type="button" class="multi-link" data-view="catalog"><span class="nav-3d nav-search">⌕</span><small>Каталог</small></button>
@@ -152,7 +163,7 @@
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
   <script src="ai-local.js?v=1"></script>
 </body>
 </html>
