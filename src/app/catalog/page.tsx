@@ -15,6 +15,10 @@ const categoryMap: Record<string, string> = {
   tools: "Асбобҳо",
   books: "Китоб ва канселярия",
   animals: "Ҳайвонот ва кишоварзӣ",
+  "Телефон ва техника": "Электроника",
+  "Либос ва пойафзол": "Либос",
+  "Хона ва мебел": "Хона ва боғ",
+  "Асбобҳо": "Сохтмон",
 };
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
