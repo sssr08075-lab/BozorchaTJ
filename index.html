@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="extra.css?v=6">
+  <link rel="stylesheet" href="extra.css?v=7">
 </head>
 <body>
   <header class="site-header">
@@ -132,15 +132,15 @@
   <section id="cartView" class="form" hidden><h2>Сабади харид</h2><div id="cartItems"></div></section>
   <section id="settingsView" class="form" hidden><h2>Танзимот</h2><label>Намуди интерфейс<select id="themeSetting"><option value="light">Равшан</option><option value="dark">Торик</option></select></label><label>Забон<select disabled><option>Тоҷикӣ</option></select></label><button id="clearCart" class="btn ghost" type="button">Тоза кардани сабад</button><a class="btn ghost" href="admin.html">Панели администратор</a></section>
   <nav class="multi-nav" aria-label="Меню">
-    <button class="multi-link active" data-view="home"><span>⌂</span><small>Асосӣ</small></button>
-    <button class="multi-link" data-view="catalog"><span>▦</span><small>Каталог</small></button>
-    <button class="multi-link" data-view="seller"><span>＋</span><small>Фурӯш</small></button>
-    <button class="multi-link" data-view="orders"><span>▤</span><small>Фармоишҳо</small></button>
-    <button class="multi-link" data-view="account"><span>◉</span><small>Ҳисоб</small></button>
+    <button type="button" class="multi-link active" data-view="home"><span>⌂</span><small>Асосӣ</small></button>
+    <button type="button" class="multi-link" data-view="catalog"><span>⌕</span><small>Ҷустуҷӯ</small></button>
+    <button type="button" class="multi-link" data-view="assistant"><span>✦</span><small>Ёрдамчӣ</small></button>
+    <button type="button" class="multi-link" data-view="cart"><span>🛒</span><small>Сабад</small></button>
+    <button type="button" class="multi-link" data-view="account"><span>◉</span><small>Ҳисоб</small></button>
   </nav>
   <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="index.html">bozorcha<span>.tj</span></a><span>Бозори онлайн барои Тоҷикистон</span><a href="admin.html">Панели идоракунӣ ↗</a><small>© 2026 BozorchaTJ</small></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
