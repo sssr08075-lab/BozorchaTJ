@@ -463,7 +463,7 @@
     const store=data?.[0];
     if(!store){form.hidden=false;return;}
     if(store.status==="pending"||store.status==="rejected"||store.status==="inactive"){
-      notice.textContent=store.status==="pending"?"Дархости шумо фиристода шуд. Пас аз тасдиқи администратор маҳсулот нашр карда метавонед.":store.status==="rejected"?"Дархости мағоза рад шуд. Бо дастгирӣ тамос гиред.":"Мағозаи шумо ғайрифаъол аст. Бо администратор тамос гиред.";
+      notice.textContent=store.status==="pending"?"Дархости ҳамкорӣ фиристода шуд. Пас аз тасдиқи Owner ҳуқуқи фурӯш фаъол мешавад.":store.status==="rejected"?"Дархости мағоза рад шуд. Бо дастгирӣ тамос гиред.":"Мағозаи шумо ғайрифаъол аст. Бо администратор тамос гиред.";
       notice.hidden=false;if(store.status==="rejected")form.hidden=false;return;
     }
     box.hidden=false;$("#storeName").textContent=store.name;
@@ -592,8 +592,8 @@
     async function refresh() {
       const user=await getUser();showAuthUI(user);list.hidden=true;denied.hidden=true;
       if(!user)return;
-      const {data,error}=await sb.rpc("is_admin");
-      if(error||!data){denied.hidden=false;return;}
+      const {data,error}=await sb.rpc("is_bozorcha_owner_admin");
+      if(error||data!==true){denied.textContent="Ин бахш танҳо барои OWNER-и ҳақиқии BOZORCHA дастрас аст.";denied.hidden=false;return;}
       const {data:stores,error:storeError}=await sb.from("stores").select("*,products(count)").order("created_at",{ascending:false});
       if(storeError){console.error(storeError);denied.textContent="Рӯйхати мағозаҳо боргирӣ нашуд.";denied.hidden=false;return;}
       list.hidden=false;
@@ -601,10 +601,12 @@
         const count=s.products?.[0]?.count??0;
         const actions=(ADMIN_ACTIONS[s.status]||[]).map(a=>'<button class="btn small '+(a[0]==="rejected"?"ghost":"")+'" data-id="'+esc(s.id)+'" data-status="'+a[0]+'">'+a[1]+'</button>').join("");
         return '<li class="row"><div class="grow"><strong>'+esc(s.name)+'</strong><span class="muted">'+esc(s.phone)+' · маҳсулот: '+count+'</span><span class="badge '+esc(s.status)+'">'+esc(STORE_STATUS[s.status]||s.status)+'</span></div><div class="acts">'+actions+'</div></li>';
-      }).join(""):'<p class="empty">Мағоза ҳанӯз нест.</p>';
+      }).join(""):'<p class="empty">Ҳоло дархости мағоза нест.</p>';
     }
     list.addEventListener("click",async e=>{
-      const b=e.target.closest("button[data-id]");if(!b)return;b.disabled=true;
+      const b=e.target.closest("button[data-id]");if(!b)return;
+      if(!confirm("Ҳолати мағозаро тағйир диҳем?"))return;
+      b.disabled=true;
       const {error}=await sb.from("stores").update({status:b.dataset.status}).eq("id",b.dataset.id);
       if(error)alert("Статус иваз нашуд: "+messageFromError(error));
       await refresh();
