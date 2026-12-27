@@ -253,7 +253,7 @@
 
   function initTabs() {
     const views = {
-      home: ["#buyer"],
+      home: [".home-intro",".home-categories","#buyer"],
       catalog: [".home-categories","#buyer"],
       assistant:["#assistantView"], cart:["#cartView"], settings:["#settingsView"],
       seller: ["#seller"],
