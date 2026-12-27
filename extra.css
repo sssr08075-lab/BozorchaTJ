@@ -313,3 +313,14 @@ body{min-height:0!important;display:flex!important;flex-direction:column!importa
 #authForm input,#profileForm input{width:100%;min-height:43px;border:1px solid #dce4dc;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px}
 #authForm .btn{width:100%}
 @media(max-width:650px){.profile-summary{padding:12px}.profile-form{padding:12px}}
+
+/* Google OAuth and seller store branding */
+.google-signin{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;min-height:46px;margin:14px 0 6px;border:1px solid #d9dfd9;border-radius:12px;background:#fff;color:#202820;font:inherit;font-weight:700;cursor:pointer}
+.google-signin:disabled{opacity:.6;cursor:wait}
+.google-g{font-size:21px;font-weight:900;color:#4285f4;font-family:Arial,sans-serif}
+.auth-divider{text-align:center;color:#8a948c;font-size:11px;margin:7px 0}
+.store-logo-row{display:flex;align-items:center;gap:14px;margin:10px 0 16px;padding:12px;border:1px solid #e1e8e1;border-radius:14px;background:#fbfdfb}
+.store-logo-row img,.seller-brand img{width:68px;height:68px;object-fit:cover;border-radius:16px;border:1px solid #e1e8e1;background:#f2f4f2}
+.seller-brand{display:flex;align-items:center;gap:13px}
+.seller-brand img{width:58px;height:58px}
+@media(max-width:520px){.store-logo-row{align-items:flex-start;flex-direction:column}.seller-brand img{width:48px;height:48px}}
