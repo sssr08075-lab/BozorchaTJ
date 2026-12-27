@@ -23,7 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           {product?.storeName ? <p>Мағоза: <strong>{product.storeName}</strong></p> : null}
           <div className="detail-actions">
             <Link className="button button--green" href={`/cart?add=${encodeURIComponent(id)}`}>Ба сабад гузоштан</Link>
-            <Link className="button button--gold" href="/chat">Ба фурӯшанда навиштан</Link>
+            {product ? <Link className="button button--gold" href={`/chat/start?storeId=${encodeURIComponent(product.store_id)}&productId=${encodeURIComponent(product.id)}`}>Ба фурӯшанда навиштан</Link> : null}
             {product?.storeSlug ? <Link className="button button--gold" href={`/stores/${product.storeSlug}`}>Дидани мағоза</Link> : null}
           </div>
         </div>
