@@ -284,7 +284,7 @@
         b.classList.toggle("active",on);
         b.setAttribute("aria-current",on?"page":"false");
       });
-      if(active==="seller") renderSeller();
+      if(active==="seller"){renderSeller();renderOrders();}
       if(active==="orders") renderOrders();
       if(active==="cart") window.bozorCart?.render();
       if(push) history.pushState({bozorView:active},"","#"+active);
@@ -302,7 +302,7 @@
     const cta=$(".hero-primary");
     cta?.addEventListener("click",e=>{e.preventDefault();showView("catalog");});
     $("#search")?.addEventListener("focus",()=>{if($("#buyer")?.hidden)showView("catalog");});
-    $("#settingsBtn")?.addEventListener("click",()=>showView("settings"));
+    $("#settingsBtn")?.addEventListener("click",()=>showView("account"));
     const drawer=$("#topMenu");
     $(".home-category-grid [data-home-category]").forEach(b=>{
       const item=document.createElement("button");item.type="button";item.textContent=b.textContent.trim();item.dataset.drawerCat=b.dataset.homeCategory;drawer?.append(item);
