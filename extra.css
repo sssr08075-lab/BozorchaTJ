@@ -348,3 +348,7 @@ body{min-height:0!important;display:flex!important;flex-direction:column!importa
 .chat-limit{padding:16px;border:1px solid #f0d8a5;background:#fff8e9;border-radius:14px;margin:12px 0;color:#4b3b1d}
 .chat-limit p{margin:6px 0 12px;font-size:13px}.whatsapp-continue{display:inline-flex;text-decoration:none}
 @media(max-width:650px){.buyer-direct-messages{max-height:42vh}.buyer-chat-head h2{font-size:18px}}
+
+.seller-inbox{margin-top:24px;padding-top:18px;border-top:1px solid #e7ebe5}
+.seller-inbox h3{font-size:17px;margin:0 0 12px;color:#17231d}
+.direct-chat-card{margin:8px 0}
