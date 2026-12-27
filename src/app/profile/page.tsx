@@ -18,7 +18,7 @@ async function signOut() {
   redirect("/");
 }
 
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {\n  const { store } = await searchParams;
   let email: string | null = null;
 
   if (hasSupabasePublicEnv()) {
@@ -31,7 +31,7 @@ export default async function ProfilePage() {
 
   return (
     <InnerPage title="Профил аккаунт" description="Маълумоти шахсӣ, фармоишҳо ва мағозаи худро идора кунед." active="/profile">
-      <div className="profile-card">
+      {store === "pending" ? <div className="notice notice--success">Дархости мағоза қабул шуд. Пас аз тасдиқи администратор саҳифаи он фаъол мешавад.</div> : null}\n      <div className="profile-card">
         <div className="profile-avatar">👤</div>
         <div>
           <strong>{email ?? "Меҳмон"}</strong>
