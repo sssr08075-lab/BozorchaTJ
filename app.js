@@ -94,6 +94,13 @@
       } finally { btn.disabled = false; }
     });
     $("#authToggle")?.addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
+    $("#googleSignIn")?.addEventListener("click",async()=>{
+      const button=$("#googleSignIn"),err=$("#authError");button.disabled=true;if(err)err.hidden=true;
+      try{
+        const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+        if(error)throw error;
+      }catch(error){if(err){err.textContent=messageFromError(error,"Воридшавӣ бо Google иҷро нашуд.");err.hidden=false;}button.disabled=false;}
+    });
     $("#profileForm")?.addEventListener("submit",async e=>{
       e.preventDefault();const form=e.currentTarget,button=$("#profileSave"),status=$("#profileStatus"),user=await getUser();
       if(!user){if(status)status.textContent="Аввал ворид шавед.";return;}
@@ -426,6 +433,9 @@
       notice.hidden=false;if(store.status==="rejected")form.hidden=false;return;
     }
     box.hidden=false;$("#storeName").textContent=store.name;
+    const logo=store.logo_url||"";
+    for(const id of ["sellerStoreLogo","storeLogoPreview"]){const image=$("#"+id);if(image){image.src=logo;image.hidden=!logo;}}
+    
     const contactForm=$("#storeContactsForm");
     if(contactForm){contactForm.dataset.storeId=store.id;["phone","whatsapp","telegram","instagram","tiktok","facebook","address"].forEach(k=>{if(contactForm.elements[k])contactForm.elements[k].value=store[k]||"";});
       if(contactForm.elements.lat)contactForm.elements.lat.value=store.lat??"";
@@ -456,7 +466,8 @@
     e.preventDefault();const form=e.currentTarget,user=await getUser();if(!user)return;
     const f=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
-      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim(),instagram:String(f.get("instagram")||"").trim(),tiktok:String(f.get("tiktok")||"").trim(),facebook:String(f.get("facebook")||"").trim(),address:String(f.get("address")||"").trim(),lat:f.get("lat")?Number(f.get("lat")):null,lng:f.get("lng")?Number(f.get("lng")):null});
+      const logoFile=f.get("store_logo");const logo_url=logoFile?.size?await uploadPhoto(logoFile,user.id):null;
+      const {error}=await sb.from("stores").insert({owner_id:user.id,name:String(f.get("name")||"").trim(),logo_url,phone:String(f.get("phone")||"").trim(),whatsapp:String(f.get("whatsapp")||"").trim(),telegram:String(f.get("telegram")||"").trim(),instagram:String(f.get("instagram")||"").trim(),tiktok:String(f.get("tiktok")||"").trim(),facebook:String(f.get("facebook")||"").trim(),address:String(f.get("address")||"").trim(),lat:f.get("lat")?Number(f.get("lat")):null,lng:f.get("lng")?Number(f.get("lng")):null});
       if(error)throw error;form.reset();await renderSeller();
     }catch(err){console.error(err);alert("Мағоза сабт нашуд: "+messageFromError(err));}
     finally{button.disabled=false;}
@@ -492,11 +503,12 @@
       const values={};["phone","whatsapp","telegram","instagram","tiktok","facebook","address"].forEach(k=>values[k]=String(data.get(k)||"").trim());
       values.lat=data.get("lat")?Number(data.get("lat")):null;values.lng=data.get("lng")?Number(data.get("lng")):null;
       button.disabled=true;if(status)status.textContent="Сабт шуда истодааст…";
+      try{const logoFile=data.get("store_logo");if(logoFile?.size)values.logo_url=await uploadPhoto(logoFile,user.id);}catch(uploadError){button.disabled=false;if(status)status.textContent="Акси мағоза бор нашуд: "+messageFromError(uploadError);return;}
       const {error}=await sb.from("stores").update(values).eq("id",storeId).eq("owner_id",user.id);
       button.disabled=false;
       if(error){console.error(error);if(status)status.textContent="Хато: "+messageFromError(error);return;}
-      if(status)status.textContent="Маълумоти тамос бомуваффақият сабт шуд ✓";
-      await loadCatalog();
+      if(status)status.textContent="Маълумоти тамос ва акси мағоза сабт шуд ✓";
+      await renderSeller();await loadCatalog();
     });
     productForm?.addEventListener("submit",onProductSubmit);
     $("#cancelProductEdit")?.addEventListener("click",()=>resetProductForm());
