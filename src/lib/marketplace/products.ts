@@ -37,7 +37,7 @@ export async function getLatestProducts(filters: { q?: string; category?: string
       id: row.id,
       title: row.name,
       price: formatSomoni(Number(row.price)),
-      badge: "Намуна",
+      badge: "НАВ",
       art: "🛍️",
       tone: (["violet", "blue", "slate"] as const)[index % 3],
       imageUrl: row.photo_url,
