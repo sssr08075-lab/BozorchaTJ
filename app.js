@@ -80,13 +80,20 @@
       btn.disabled = true; if (err) err.hidden = true;
       try {
         const full_name=String(f.get("full_name")||"").trim(),phone=String(f.get("phone")||"").trim();
-        const res = authMode === "login"
-          ? await sb.auth.signInWithPassword({email,password})
-          : await sb.auth.signUp({email,password,options:{data:{full_name,phone}}});
-        if (res.error) throw res.error;
-        if (authMode === "signup" && !res.data.session) {
-          if (err) { err.textContent = "Ҳисоб сохта шуд. Почтаи худро тасдиқ кунед, баъд ворид шавед."; err.hidden = false; }
-        } else {
+        if(authMode==="signup"){
+          const res=await sb.auth.signUp({email,password,options:{data:{full_name,phone}}});
+          if(res.error)throw res.error;
+          if(res.data.session){
+            form.reset();notifyAuth();window.dispatchEvent(new CustomEvent("bozorcha:auth-success"));
+          }else{
+            window.__bozorchaPendingSignup={email,password,full_name,phone};
+            form.hidden=true;$("#googleSignIn").hidden=true;$(".auth-divider").forEach(x=>x.hidden=true);$("#authToggle").hidden=true;
+            $("#emailOtpPanel").hidden=false;$("#otpSentTo").textContent="Рамзи 6-рақама ба "+email+" фиристода шуд. Почтаи воридотӣ ва папкаи Spam-ро санҷед.";
+            $("#otpError").hidden=true;$("#emailOtpPanel [name=token]").focus();
+          }
+        }else{
+          const res=await sb.auth.signInWithPassword({email,password});
+          if(res.error)throw res.error;
           form.reset();notifyAuth();window.dispatchEvent(new CustomEvent("bozorcha:auth-success"));
         }
       } catch(error) {
@@ -94,6 +101,33 @@
       } finally { btn.disabled = false; }
     });
     $("#authToggle")?.addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
+    $("#emailOtpForm")?.addEventListener("submit",async e=>{
+      e.preventDefault();const pending=window.__bozorchaPendingSignup,token=String(new FormData(e.currentTarget).get("token")||"").trim(),button=$("#verifyEmailOtp"),error=$("#otpError");
+      if(!pending){if(error){error.textContent="Маълумоти регистрация ёфт нашуд. Аз нав регистрация кунед.";error.hidden=false;}return;}
+      button.disabled=true;if(error)error.hidden=true;
+      try{
+        const {data,error:verifyError}=await sb.auth.verifyOtp({email:pending.email,token,type:"signup"});
+        if(verifyError)throw verifyError;
+        if(!data.session)throw new Error("Почта тасдиқ шуд, аммо сессия оғоз нашуд. Ба аккаунт ворид шавед.");
+        delete window.__bozorchaPendingSignup;$("#authForm").reset();$("#emailOtpForm").reset();
+        $("#emailOtpPanel").hidden=true;$("#authForm").hidden=false;$("#googleSignIn").hidden=false;$(".auth-divider").forEach(x=>x.hidden=false);$("#authToggle").hidden=false;
+        notifyAuth();window.dispatchEvent(new CustomEvent("bozorcha:auth-success"));
+      }catch(error){if(error){error.textContent=messageFromError(error,"Рамз нодуруст ё муҳлати он гузаштааст.");error.hidden=false;}}
+      finally{button.disabled=false;}
+    });
+    $("#resendEmailOtp")?.addEventListener("click",async()=>{
+      const pending=window.__bozorchaPendingSignup,error=$("#otpError"),button=$("#resendEmailOtp");
+      if(!pending)return;button.disabled=true;if(error)error.hidden=true;
+      try{const {error:sendError}=await sb.auth.resend({type:"signup",email:pending.email});if(sendError)throw sendError;
+        if(error){error.textContent="Рамзи нав фиристода шуд.";error.hidden=false;error.classList.remove("error");}
+      }catch(e){if(error){error.classList.add("error");error.textContent=messageFromError(e,"Рамз фиристода нашуд.");error.hidden=false;}}
+      finally{button.disabled=false;}
+    });
+    $("#backToAuth")?.addEventListener("click",()=>{
+      $("#emailOtpPanel").hidden=true;$("#authForm").hidden=false;$("#googleSignIn").hidden=false;$(".auth-divider").forEach(x=>x.hidden=false);$("#authToggle").hidden=false;
+      $("#otpError").hidden=true;
+    });
+
     $("#googleSignIn")?.addEventListener("click",async()=>{
       const button=$("#googleSignIn"),err=$("#authError");button.disabled=true;if(err)err.hidden=true;
       try{
