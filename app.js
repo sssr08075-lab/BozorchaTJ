@@ -692,7 +692,7 @@
       const b=e.target.closest("button[data-id]");if(!b)return;
       if(!confirm("Ҳолати мағозаро тағйир диҳем?"))return;
       b.disabled=true;
-      const {error}=await sb.from("stores").update({status:b.dataset.status}).eq("id",b.dataset.id);
+      const {error}=await sb.rpc("owner_set_store_status",{p_store_id:b.dataset.id,p_status:b.dataset.status});
       if(error)alert("Статус иваз нашуд: "+messageFromError(error));
       await refresh();
     });
