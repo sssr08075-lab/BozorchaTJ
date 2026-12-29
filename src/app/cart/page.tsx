@@ -14,7 +14,7 @@ export default async function CartPage() {
   }, 0);
 
   return (
-    <InnerPage title="Сабад" description="Маҳсулотеро, ки барои харид интихоб кардед, бинед." active="/catalog">
+    <InnerPage title="Сабад" description="Маҳсулотеро, ки барои харид интихоб кардед, бинед." active="/cart">
       {lines.length ? (
         <div className="cart-list">
           {lines.map((line) => {
