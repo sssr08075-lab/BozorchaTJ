@@ -1,0 +1,44 @@
+/* BOZORCHA TJ multi-view application shell */
+.app-frame { min-height: 100dvh; }
+.app-topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 9px max(16px, calc((100vw - 1360px)/2)); border-bottom: 1px solid #e3ebe4; background: rgba(255,255,255,.94); box-shadow: 0 5px 22px rgba(9,57,29,.07); backdrop-filter: blur(16px); }
+.app-menu-button { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 42px; height: 42px; padding: 10px; border: 1px solid #dce8de; border-radius: 13px; background: #f5faf6; cursor: pointer; }
+.app-menu-button span { display: block; height: 2px; border-radius: 2px; background: #087038; }
+.app-topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+.app-brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #d5e8d9; border-radius: 13px; background: linear-gradient(145deg,#fff,#e6f4e9); color: #07552b; font-size: 24px; font-weight: 900; }
+.app-topbar-brand strong { display: block; color: #06391f; font-size: 17px; letter-spacing: -.5px; }
+.app-topbar-brand i { color: #d52e32; font-style: normal; }
+.app-topbar-brand small { display: block; margin-top: 2px; color: #718078; font-size: 10px; }
+.app-topbar-actions { display: flex; align-items: center; gap: 9px; }
+.app-flag { font-size: 23px; }
+.app-settings-button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #dce8de; border-radius: 13px; background: #f5faf6; color: #07552b; font-size: 21px; }
+.route-loader { position: absolute; left: 50%; bottom: -2px; width: 18px; height: 18px; border: 2px solid #dceee1; border-top-color: #08783c; border-right-color: #d52e32; border-radius: 50%; opacity: 0; pointer-events: none; transform: translateX(-50%); }
+.route-loader.is-visible { opacity: 1; animation: bozorcha-spin .72s linear infinite; }
+@keyframes bozorcha-spin { to { transform: translateX(-50%) rotate(360deg); } }
+.app-content { min-height: calc(100dvh - 70px); }
+.category-drawer-backdrop { position: fixed; inset: 70px 0 0; z-index: 60; background: rgba(9,30,17,.34); backdrop-filter: blur(2px); }
+.category-drawer { width: min(340px, 88vw); height: 100%; overflow-y: auto; padding: 17px; border-right: 1px solid #e1ebe3; border-radius: 0 20px 0 0; background: #fff; box-shadow: 12px 0 35px #001b0d22; animation: drawer-in .2s ease-out; }
+@keyframes drawer-in { from { opacity: .5; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+.drawer-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: #06391f; font-size: 18px; }
+.drawer-heading button { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #f0f6f1; color: #07552b; font-size: 24px; cursor: pointer; }
+.drawer-link { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 10px; border-bottom: 1px solid #edf2ee; color: #26352b; font-size: 13px; font-weight: 700; }
+.drawer-link > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #edf7ef; font-size: 20px; }
+.drawer-link b { margin-left: auto; color: #0b8745; font-size: 20px; }
+.ai-chat-panel { margin-top: 18px; padding: 18px; border: 1px solid #dce9de; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.ai-chat-panel h2 { margin: 0 0 8px; color: #06391f; font-size: 17px; }
+.ai-chat-panel p { color: #66746b; font-size: 12px; line-height: 1.6; }
+.ai-prompt-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ai-prompt-list a { padding: 9px 12px; border: 1px solid #d8e9dc; border-radius: 999px; background: #f4faf5; color: #07552b; font-size: 11px; font-weight: 800; }
+@media (max-width: 560px) {
+  .app-topbar { min-height: 62px; gap: 8px; padding: 7px 10px; }
+  .app-brand-mark { width: 38px; height: 38px; font-size: 21px; }
+  .app-topbar-brand strong { font-size: 15px; }
+  .app-topbar-brand small { font-size: 9px; }
+  .app-menu-button, .app-settings-button { width: 37px; height: 37px; }
+  .app-flag { font-size: 20px; }
+  .category-drawer-backdrop { top: 62px; }
+  .app-content { min-height: calc(100dvh - 62px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-loader.is-visible { animation-duration: 1.5s; }
+  .category-drawer { animation: none; }
+}

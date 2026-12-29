@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - rebuild/nextjs-supabase
+      - feature/multiview-foundation
   pull_request:
     branches:
       - main
+      - rebuild/nextjs-supabase
 
 permissions:
   contents: read
