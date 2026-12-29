@@ -1,0 +1,2 @@
+import { InnerPage } from "@/components/inner-page";
+export default function AssistantPage(){return <InnerPage title="Ёрдамчии BOZORCHA" description="Ёрдамчии рақамии бозор" active="/assistant"><section className="assistant-panel"><div className="assistant-panel__avatar">✧</div><h2>Салом! Ман ёрдамчии BOZORCHA TJ ҳастам.</h2><p>Метавонам дар ёфтани маҳсулот, фаҳмидани қоидаҳои бозор ва истифодаи барнома кӯмак кунам.</p><p className="sample-note">Намоиши аввалия: пайвасти модели AI ва ирсоли паём баъди танзими серверӣ фаъол карда мешавад.</p></section></InnerPage>}
