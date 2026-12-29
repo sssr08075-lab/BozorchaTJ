@@ -106,6 +106,33 @@ export type Database = {
           },
         ]
       }
+      favorites: {
+        Row: {
+          created_at: string
+          product_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_messages: {
         Row: {
           created_at: string
@@ -145,38 +172,47 @@ export type Database = {
       orders: {
         Row: {
           buyer_id: string
+          buyer_phone: string | null
           created_at: string
           id: string
+          payment_method: string
           price: number
           product_id: string
           product_name: string
           quantity: number
           seller_id: string
+          shipping_address: string | null
           status: string
           store_id: string
         }
         ComputedFields: never
         Insert: {
           buyer_id: string
+          buyer_phone?: string | null
           created_at?: string
           id?: string
+          payment_method?: string
           price?: number
           product_id: string
           product_name: string
           quantity?: number
           seller_id: string
+          shipping_address?: string | null
           status?: string
           store_id: string
         }
         Update: {
           buyer_id?: string
+          buyer_phone?: string | null
           created_at?: string
           id?: string
+          payment_method?: string
           price?: number
           product_id?: string
           product_name?: string
           quantity?: number
           seller_id?: string
+          shipping_address?: string | null
           status?: string
           store_id?: string
         }
@@ -226,6 +262,129 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          phone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      staff_audit_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          event_type: string
+          id: number
+          severity: string
+          summary: string
+          target_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          event_type: string
+          id?: never
+          severity: string
+          summary: string
+          target_user_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          event_type?: string
+          id?: never
+          severity?: string
+          summary?: string
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
+      staff_members: {
+        Row: {
+          active: boolean
+          assigned_by: string | null
+          created_at: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          assigned_by?: string | null
+          created_at?: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          assigned_by?: string | null
+          created_at?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      staff_notifications: {
+        Row: {
+          created_at: string
+          event_id: number
+          id: number
+          read_at: string | null
+          recipient_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: number
+          id?: never
+          read_at?: string | null
+          recipient_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: number
+          id?: never
+          read_at?: string | null
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "staff_audit_events"
             referencedColumns: ["id"]
           },
         ]
@@ -296,10 +455,54 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_manage_moderator: {
+        Args: { p_action: string; p_user_id: string }
+        Returns: Json
+      }
+      admin_manage_moderator_by_email: {
+        Args: { p_action: string; p_email: string }
+        Returns: Json
+      }
+      current_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
+      get_owner_dashboard_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_bozorcha_owner_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      is_staff_role: { Args: { p_roles: string[] }; Returns: boolean }
+      list_staff_audit_events: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actor_id: string
+          created_at: string
+          event_type: string
+          id: number
+          severity: string
+          summary: string
+          target_user_id: string
+        }[]
+      }
+      list_staff_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          created_at: string
+          email: string
+          role: string
+          user_id: string
+        }[]
+      }
+      owner_manage_staff: {
+        Args: { p_action: string; p_role: string; p_user_id: string }
+        Returns: Json
+      }
+      owner_manage_staff_by_email: {
+        Args: { p_action: string; p_email: string; p_role: string }
+        Returns: Json
       }
       owner_publish_store: {
         Args: { p_slug: string; p_store_id: string }
@@ -308,6 +511,16 @@ export type Database = {
       owner_set_store_status: {
         Args: { p_status: string; p_store_id: string }
         Returns: Json
+      }
+      record_staff_event: {
+        Args: {
+          p_details?: Json
+          p_event_type: string
+          p_severity: string
+          p_summary: string
+          p_target_user_id?: string
+        }
+        Returns: number
       }
       reply_bozorcha_message: {
         Args: { p_chat_id: string; p_message: string }
