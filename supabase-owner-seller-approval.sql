@@ -1,5 +1,5 @@
 -- BOZORCHA TJ: Owner-only seller approval.
--- Canonical Owner UUID: 70686d52-4551-4078-bef0-3a2a60b29ed7
+-- Canonical Owner UUID: ee371d38-0fca-4a4a-aab0-8dbf66a64e9a
 -- The canonical staff migration defines is_bozorcha_owner_admin() and owner_set_store_status().
 -- This optional trigger blocks direct client-side status changes; use the protected RPC instead.
 
