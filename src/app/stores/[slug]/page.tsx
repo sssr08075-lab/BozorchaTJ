@@ -2,12 +2,16 @@ import Link from "next/link";
 import { InnerPage } from "@/components/inner-page";
 import { getApprovedStore } from "@/lib/marketplace/stores";
 
+function socialUrl(value: string, base: string) {
+  return value.startsWith("http") ? value : `${base}${value.replace(/^@/, "")}`;
+}
+
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const store = await getApprovedStore(slug);
 
   return (
-    <InnerPage title={store?.name ?? "Мағоза"} description="Саҳифаи оммавии фурӯшанда дар BOZORCHA TJ." active="/sales">
+    <InnerPage title={store?.name ?? "Мағоза"} description="Саҳифаи оммавии фурӯшанда дар BOZORCHA TJ." active="/catalog">
       {store ? (
         <section className="store-profile">
           <div className="store-profile__avatar">
@@ -17,14 +21,16 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             ) : "🏪"}
           </div>
           <div className="store-profile__info">
-            <span className="store-status">Мағозаи тасдиқшуда</span>
+            <span className="store-status">✓ Мағозаи тасдиқшуда</span>
             <h2>{store.name}</h2>
             {store.address ? <p>📍 {store.address}</p> : null}
-            {store.phone ? <p>☎ {store.phone}</p> : null}
-            <div className="store-profile__links">
+            {store.phone ? <p>☎ <a href={`tel:${store.phone.replace(/[^+0-9]/g, "")}`}>{store.phone}</a></p> : null}
+            <div className="store-profile__links" aria-label="Роҳҳои тамос бо мағоза">
               {store.whatsapp ? <a href={`https://wa.me/${store.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a> : null}
-              {store.instagram ? <a href={store.instagram.startsWith("http") ? store.instagram : `https://instagram.com/${store.instagram.replace("@", "")}`} target="_blank" rel="noreferrer">Instagram</a> : null}
-              {store.telegram ? <a href={store.telegram.startsWith("http") ? store.telegram : `https://t.me/${store.telegram.replace("@", "")}`} target="_blank" rel="noreferrer">Telegram</a> : null}
+              {store.telegram ? <a href={socialUrl(store.telegram, "https://t.me/")} target="_blank" rel="noreferrer">Telegram</a> : null}
+              {store.instagram ? <a href={socialUrl(store.instagram, "https://instagram.com/")} target="_blank" rel="noreferrer">Instagram</a> : null}
+              {store.tiktok ? <a href={socialUrl(store.tiktok, "https://www.tiktok.com/@")} target="_blank" rel="noreferrer">TikTok</a> : null}
+              {store.facebook ? <a href={socialUrl(store.facebook, "https://facebook.com/")} target="_blank" rel="noreferrer">Facebook</a> : null}
             </div>
           </div>
         </section>
