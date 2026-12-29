@@ -1,6 +1,6 @@
 -- BOZORCHA TJ: secure Owner/Admin/Moderator access for the existing Supabase project.
 -- The immutable Owner is the already-confirmed account; no passwords or service keys are stored.
--- Owner auth UUID: 70686d52-4551-4078-bef0-3a2a60b29ed7
+-- Owner auth UUID: ee371d38-0fca-4a4a-aab0-8dbf66a64e9a
 -- Safe to re-run: tables, indexes, policies and functions are created/replaced idempotently.
 
 create table if not exists public.staff_members (
@@ -40,29 +40,56 @@ do $$
 begin
   if not exists (
     select 1 from auth.users
-    where id = '70686d52-4551-4078-bef0-3a2a60b29ed7'::uuid
+    where id = 'ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid
       and lower(email) = 'ramazonsafarov467@gmail.com'
   ) then
     raise exception 'Confirmed BOZORCHA Owner account was not found; migration stopped safely';
   end if;
+  -- Replace the obsolete owner identity with the account confirmed for this project.
+  delete from public.staff_members
+  where role='owner' and user_id <> 'ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid;
   insert into public.staff_members(user_id,role,active)
-  values ('70686d52-4551-4078-bef0-3a2a60b29ed7'::uuid,'owner',true)
+  values ('ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid,'owner',true)
   on conflict (user_id) do update
     set role='owner', active=true, updated_at=now();
-end $$;
+  delete from public.admins where user_id='c7825b44-4bc8-40ba-a05f-ab5fd76e447d'::uuid;
+  insert into public.admins(user_id)
+  values ('ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid)
+  on conflict (user_id) do nothing;
+end $;
 
 create or replace function public.is_bozorcha_owner_admin()
 returns boolean
 language sql stable security definer
 set search_path = ''
 as $$
-  select coalesce((select auth.uid()) = '70686d52-4551-4078-bef0-3a2a60b29ed7'::uuid, false)
+  select coalesce((select auth.uid()) = 'ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid, false)
      and exists (
        select 1 from public.staff_members sm
        where sm.user_id = (select auth.uid())
          and sm.role = 'owner' and sm.active = true
      );
 $$;
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.staff_members sm
+    where sm.user_id=(select auth.uid())
+      and sm.active=true and sm.role in ('owner','admin')
+  );
+$;
+
+drop policy if exists admins_delete_owner_only on public.admins;
+create policy admins_delete_owner_only on public.admins
+for delete to authenticated
+using (
+  public.is_bozorcha_owner_admin()
+  and user_id <> 'ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid
+);
 
 create or replace function public.current_staff_role()
 returns text
@@ -128,7 +155,7 @@ begin
   if p_role not in ('admin','moderator') or p_action not in ('assign','suspend','remove') then
     raise exception 'Invalid staff action';
   end if;
-  if p_user_id is null or p_user_id='70686d52-4551-4078-bef0-3a2a60b29ed7'::uuid then
+  if p_user_id is null or p_user_id='ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid then
     raise exception 'Owner account is immutable';
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('bozorcha_staff_caps'));
@@ -173,7 +200,7 @@ declare v_count integer; v_role text;
 begin
   if not public.is_staff_role(array['owner','admin']) then raise exception 'Admin access required'; end if;
   if p_action not in ('assign','suspend','remove') or p_user_id is null
-     or p_user_id='70686d52-4551-4078-bef0-3a2a60b29ed7'::uuid then
+     or p_user_id='ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid then
     raise exception 'Invalid moderator action';
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('bozorcha_staff_caps'));
@@ -296,6 +323,7 @@ with check (recipient_id=(select auth.uid()));
 revoke all on public.staff_members,public.staff_audit_events,public.staff_notifications from anon,authenticated;
 grant select on public.staff_members,public.staff_audit_events,public.staff_notifications to authenticated;
 revoke all on function public.is_bozorcha_owner_admin() from public,anon;
+revoke all on function public.is_admin() from public,anon;
 revoke all on function public.current_staff_role() from public,anon;
 revoke all on function public.is_staff_role(text[]) from public,anon;
 revoke all on function public.notify_staff_for_audit() from public,anon,authenticated;
@@ -306,6 +334,7 @@ revoke all on function public.get_owner_dashboard_metrics() from public,anon;
 revoke all on function public.owner_set_store_status(uuid,text) from public,anon;
 revoke all on function public.owner_publish_store(uuid,text) from public,anon;
 grant execute on function public.is_bozorcha_owner_admin() to authenticated;
+grant execute on function public.is_admin() to authenticated;
 grant execute on function public.current_staff_role() to authenticated;
 grant execute on function public.is_staff_role(text[]) to authenticated;
 grant execute on function public.owner_manage_staff(uuid,text,text) to authenticated;
