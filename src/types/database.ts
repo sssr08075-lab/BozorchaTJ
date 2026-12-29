@@ -296,6 +296,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_manage_moderator_by_email: { Args: { p_email: string; p_action: string }; Returns: Json }
+      current_staff_role: { Args: Record<PropertyKey, never>; Returns: string | null }
+      get_owner_dashboard_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
+      list_staff_members: { Args: Record<PropertyKey, never>; Returns: { user_id: string; email: string; role: string; active: boolean; created_at: string }[] }
+      owner_manage_staff_by_email: { Args: { p_email: string; p_role: string; p_action: string }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_bozorcha_owner_admin: {
         Args: Record<PropertyKey, never>
