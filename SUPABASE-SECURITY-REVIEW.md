@@ -88,8 +88,8 @@ The next order workflow has now been implemented in Supabase and the application
 - Direct authenticated INSERT and UPDATE (including the status column) on `orders` are revoked. Authenticated users can execute only the protected RPCs; anonymous users cannot execute either function. Verification returned: direct insert=false, table update=false, status-column update=false, create RPC=true, status RPC=true, anon create RPC=false.
 - The cart checkout now captures delivery address and buyer phone, and the order list exposes delivery contact details only in the seller's participant-authorized view. Cash on delivery remains the only payment method; no card or online payment is enabled.
 - Versioned migrations were added under `supabase/migrations/`:
-  - `20261229074500_secure_order_creation_and_status.sql`
-  - `20261229075000_revoke_direct_order_status.sql`
-  - `20261229075500_use_staff_roles_for_order_admin_override.sql`
+  - `20261229074634_secure_order_creation_and_status_workflow.sql`
+  - `20261229074748_revoke_direct_order_status_updates.sql`
+  - `20261229074848_use_staff_roles_for_order_admin_override.sql`
 
 The migrations were applied to the connected Supabase project and corresponding files committed to the feature branch. The checkout and status workflow still needs end-to-end testing using real buyer and seller accounts; do not treat successful SQL application or CI as proof of a full purchase test.
