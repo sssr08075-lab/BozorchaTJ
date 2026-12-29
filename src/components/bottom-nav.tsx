@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const items = [
   { href: "/", tj: "Асосӣ", ru: "Главная", icon: "⌂" },
@@ -11,21 +11,41 @@ const items = [
   { href: "/profile", tj: "Профил", ru: "Профиль", icon: "◉" },
 ];
 
-export function BottomNav({ active = "/" }: { active?: string }) {
-  const [language, setLanguage] = useState<"tg" | "ru">("tg");
+function subscribeToLocationChanges(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener("bozorcha:locationchange", onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener("bozorcha:locationchange", onChange);
+  };
+}
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setLanguage(params.get("lang") === "ru" ? "ru" : "tg");
-  }, []);
+function getLanguageSnapshot(): "tg" | "ru" {
+  return new URLSearchParams(window.location.search).get("lang") === "ru" ? "ru" : "tg";
+}
+
+function getServerLanguageSnapshot(): "tg" {
+  return "tg";
+}
+
+export function BottomNav({ active = "/" }: { active?: string }) {
+  const language = useSyncExternalStore(
+    subscribeToLocationChanges,
+    getLanguageSnapshot,
+    getServerLanguageSnapshot,
+  );
 
   function toggleLanguage() {
     const params = new URLSearchParams(window.location.search);
     const nextLanguage = language === "tg" ? "ru" : "tg";
+
     if (nextLanguage === "ru") params.set("lang", "ru");
     else params.delete("lang");
+
     const query = params.toString();
-    window.location.assign(`${window.location.pathname}${query ? `?${query}` : ""}`);
+    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    window.history.pushState(null, "", nextUrl);
+    window.dispatchEvent(new Event("bozorcha:locationchange"));
   }
 
   return (
