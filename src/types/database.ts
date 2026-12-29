@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      seller_story_uploads: {
+        Row: {
+          id: string
+          owner_id: string
+          storage_path: string
+          uploaded_on: string
+          uploaded_at: string
+          expires_at: string
+          deleted_at: string | null
+        }
+        Insert: {
+          id?: string
+          owner_id: string
+          storage_path: string
+          uploaded_on: string
+          uploaded_at?: string
+          expires_at: string
+          deleted_at?: string | null
+        }
+        Update: {
+          id?: string
+          owner_id?: string
+          storage_path?: string
+          uploaded_on?: string
+          uploaded_at?: string
+          expires_at?: string
+          deleted_at?: string | null
+        }
+        Relationships: []
+      }
       admins: {
         Row: {
           user_id: string

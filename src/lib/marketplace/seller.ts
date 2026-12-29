@@ -41,7 +41,6 @@ export async function getMyStoreProducts(storeId: string) {
   }
 }
 
-
 export type SellerMediaUsage = {
   images_used: number;
   images_limit: number;
@@ -50,6 +49,13 @@ export type SellerMediaUsage = {
   stories_today: number;
   stories_daily_limit: number;
   timezone: string;
+};
+
+export type SellerStory = {
+  id: string;
+  storage_path: string;
+  uploaded_at: string;
+  expires_at: string;
 };
 
 export async function getMyMediaUsage(): Promise<SellerMediaUsage | null> {
@@ -70,5 +76,28 @@ export async function getMyMediaUsage(): Promise<SellerMediaUsage | null> {
     };
   } catch {
     return null;
+  }
+}
+
+export async function getMyStories(): Promise<SellerStory[]> {
+  if (!hasSupabasePublicEnv()) return [];
+  try {
+    const supabase = await createClient();
+    const { data: authData, error: authError } = await supabase.auth.getClaims();
+    const userId = authData?.claims?.sub;
+    if (authError || typeof userId !== "string") return [];
+
+    const { data, error } = await supabase
+      .from("seller_story_uploads")
+      .select("id,storage_path,uploaded_at,expires_at")
+      .eq("owner_id", userId)
+      .is("deleted_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .order("uploaded_at", { ascending: false });
+
+    if (error) return [];
+    return data ?? [];
+  } catch {
+    return [];
   }
 }
