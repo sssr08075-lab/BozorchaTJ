@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BottomNav } from "@/components/bottom-nav";
+import { MarketplaceMenu } from "@/components/marketplace-menu";
 import { ProductCard, type ProductCardData } from "@/components/product-card";
 import { getLatestProducts } from "@/lib/marketplace/products";
 
@@ -30,6 +31,7 @@ export default async function HomePage() {
     <main className="market-shell">
       <header className="site-header">
         <div className="site-header__top">
+          <MarketplaceMenu />
           <Link className="brand" href="/" aria-label="BOZORCHA TJ — саҳифаи асосӣ">
             <span className="brand__mark" aria-hidden="true">🛍️</span>
             <span><strong>BOZORCHA <em>TJ</em></strong><small>Бозори онлайни Тоҷикистон</small></span>
