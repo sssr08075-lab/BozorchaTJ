@@ -1,10 +1,19 @@
 import { InnerPage } from "@/components/inner-page";
 
-export default function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const { lang } = await searchParams;
+  const ru = lang === "ru";
+  const t = ru
+    ? { title: "Настройки", description: "Настройте язык, уведомления и безопасность аккаунта.", language: "Язык", languageValue: "Русский", notifications: "Уведомления", enabled: "Включены", security: "Безопасность и конфиденциальность", note: "Некоторые настройки пока являются информационными. Управление уведомлениями и параметрами безопасности будет подключено после настройки серверной части." }
+    : { title: "Танзимот", description: "Забон, огоҳинома ва амнияти аккаунтро танзим кунед.", language: "Забон", languageValue: "Тоҷикӣ", notifications: "Огоҳиномаҳо", enabled: "Фаъол", security: "Амният ва махфият", note: "Баъзе танзимот ҳоло танҳо маълумотӣ мебошанд. Идоракунии огоҳиномаҳо ва амният баъди танзими қисми серверӣ пайваст карда мешавад." };
   return (
-    <InnerPage title="Танзимот" description="Забон, огоҳинома ва амнияти аккаунтро танзим кунед." active="/profile">
-      <div className="link-list"><div><span>🌐</span><strong>Забон</strong><b>Тоҷикӣ</b></div><div><span>🔔</span><strong>Огоҳиномаҳо</strong><b>Фаъол</b></div><div><span>🔒</span><strong>Амният ва махфият</strong><b>→</b></div></div>
-      <p className="sample-note">Ин танзимот ҳоло намоишӣ мебошанд; пас аз пайвасти аккаунт ба маълумоти воқеӣ пайваст мешаванд.</p>
+    <InnerPage title={t.title} description={t.description} active="/profile">
+      <div className="link-list">
+        <div><span>🌐</span><strong>{t.language}</strong><b>{t.languageValue}</b></div>
+        <div><span>🔔</span><strong>{t.notifications}</strong><b>{t.enabled}</b></div>
+        <div><span>🔒</span><strong>{t.security}</strong><b>→</b></div>
+      </div>
+      <p className="sample-note">{t.note}</p>
     </InnerPage>
   );
 }
