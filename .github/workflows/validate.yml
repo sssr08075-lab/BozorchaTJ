@@ -1,0 +1,62 @@
+name: BOZORCHA validation
+
+on:
+  push:
+    branches: ["fix/bozorcha-secure-owner-dashboard"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript files
+        run: |
+          for file in app.js owner.js store.js ai-local.js; do
+            node --check "$file"
+          done
+      - name: Check inline scripts in HTML
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.external = False
+                  self.parts = []
+                  self.all = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.active = True
+                      self.external = "src" in attrs
+                      self.parts = []
+              def handle_data(self, data):
+                  if self.active and not self.external:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      code = "".join(self.parts).strip()
+                      if code:
+                          self.all.append(code)
+                      self.active = False
+                      self.external = False
+
+          for page in Path(".").glob("*.html"):
+              parser = Scripts()
+              parser.feed(page.read_text(encoding="utf-8"))
+              for index, code in enumerate(parser.all, 1):
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as temp:
+                      temp.write(code)
+                      temp.flush()
+                      subprocess.run(["node", "--check", temp.name], check=True)
+              print(f"Checked inline scripts: {page}")
+          PY
