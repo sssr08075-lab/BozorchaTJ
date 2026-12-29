@@ -63,6 +63,17 @@ The app does not contain a service-role key. Keep all privileged keys out of Git
 - `/cart` — guest cart stored in an HttpOnly cookie
 - `/orders` — authenticated order history
 - `/profile`, `/profile/favorites`, `/settings`
-- `/admin` — owner-admin-only store approval
+- `/dashboard` — Owner/Admin staff management, role limits, metrics and audit log
+- `/admin` — Owner store approval; Admins can view pending seller applications
 
 The guest cart and favorites are device/browser-local cookie features. Payment checkout is not enabled yet.
+
+
+## Staff access model
+
+- One immutable Owner account is resolved against the existing `bozorchatj` Supabase project.
+- Owner can appoint up to 3 active Admins and 10 active Moderators.
+- Admins can appoint, suspend and remove Moderators only.
+- Moderators do not receive access to staff management or credentials.
+- Staff assignment uses the registered account email; passwords and Auth secrets are never requested or displayed.
+- Database RPCs enforce every role change and limit; the dashboard is not the security boundary.
