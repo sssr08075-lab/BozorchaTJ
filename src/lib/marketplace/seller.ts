@@ -40,3 +40,35 @@ export async function getMyStoreProducts(storeId: string) {
     return [];
   }
 }
+
+
+export type SellerMediaUsage = {
+  images_used: number;
+  images_limit: number;
+  videos_used: number;
+  videos_limit: number;
+  stories_today: number;
+  stories_daily_limit: number;
+  timezone: string;
+};
+
+export async function getMyMediaUsage(): Promise<SellerMediaUsage | null> {
+  if (!hasSupabasePublicEnv()) return null;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("get_seller_media_usage");
+    if (error || !data || typeof data !== "object" || Array.isArray(data)) return null;
+    const value = data as Record<string, unknown>;
+    return {
+      images_used: Number(value.images_used ?? 0),
+      images_limit: Number(value.images_limit ?? 280),
+      videos_used: Number(value.videos_used ?? 0),
+      videos_limit: Number(value.videos_limit ?? 20),
+      stories_today: Number(value.stories_today ?? 0),
+      stories_daily_limit: Number(value.stories_daily_limit ?? 5),
+      timezone: typeof value.timezone === "string" ? value.timezone : "Asia/Dushanbe",
+    };
+  } catch {
+    return null;
+  }
+}
