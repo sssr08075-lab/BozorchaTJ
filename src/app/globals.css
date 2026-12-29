@@ -544,3 +544,43 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .order-private-details{display:grid;gap:5px;margin-top:12px;padding:12px;border-radius:10px;background:#f5f8f5;color:#44574a;font-size:11px;overflow-wrap:anywhere}
 .order-status-action{margin-top:12px}
 .order-status-action button{width:100%;min-height:44px}
+
+
+/* BOZORCHA TJ — unified multi-view shell */
+.site-header--global {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  isolation: isolate;
+  margin-bottom: 18px;
+  box-shadow: 0 12px 30px rgba(4, 61, 30, .18);
+}
+.site-header--global .site-header__top { min-height: 48px; }
+.site-header--global .brand { flex-shrink: 0; }
+.site-header--global .header-actions { flex-shrink: 0; }
+.inner-shell { padding-top: 0; }
+.inner-shell .site-header--global { margin-right: -24px; margin-left: -24px; }
+.inner-content { padding-bottom: 20px; }
+.inner-heading { position: relative; }
+.inner-heading__home {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #d7e7da;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--green-800);
+  font-size: 23px;
+  box-shadow: 0 5px 14px #173c2410;
+}
+.site-header--global .search-bar { max-width: 100%; }
+@media (max-width: 560px) {
+  .site-header--global { margin-bottom: 13px; }
+  .inner-shell .site-header--global { margin-right: -10px; margin-left: -10px; }
+  .inner-heading { gap: 10px; min-height: 118px; padding: 15px 12px; }
+  .inner-heading__home { flex-basis: 34px; width: 34px; height: 34px; border-radius: 11px; font-size: 19px; }
+  .inner-heading__ornament { font-size: 48px; }
+  .inner-heading h1 { font-size: clamp(21px, 6vw, 29px); }
+}
