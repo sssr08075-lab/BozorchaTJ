@@ -8,7 +8,7 @@ Scope: inspected live RLS policies, grants, chat RPCs, storage configuration, an
 
 - Public tables include `stores`, `products`, `orders`, `buyer_store_chats`, `buyer_store_messages`, and `order_messages`.
 - RLS is enabled on all six inspected tables.
-- `product-photos` is a public-read Storage bucket. Authenticated uploads and deletes are scoped to a first folder segment matching the user's UID. The bucket currently allows images up to 5 MiB and JPEG/PNG/WebP only.
+- `product-photos` is a public-read Storage bucket for product media. Authenticated uploads are scoped to a first folder segment matching the user's UID. The current bucket limit is 30 MiB; accepted MIME types are JPEG/PNG/WebP and MP4/WebM. A database trigger enforces per-file type/size and seller quota checks.
 - Chat writes use SECURITY DEFINER RPCs `send_bozorcha_message` and `reply_bozorcha_message`. Both require `auth.uid()`, validate message length (1–500 characters), and check participant/store/product ownership. The buyer RPC enforces the 15-message limit per product chat.
 - Owner store approval is guarded by `guard_store_status()` and `is_bozorcha_owner_admin()`.
 - Current product/store rows include demo/test content; do not present them as verified seller inventory.
@@ -45,9 +45,13 @@ Next correction: route order creation through a database function that derives s
 
 Column-level grants now prevent sellers from changing order identity, price, quantity, buyer details, or product snapshots. The seller RLS policy still allows a seller to write any status value accepted by the table CHECK constraint. Add a validated transition function/policy (for example, only allowed forward transitions) before public launch. Buyer cancellation must be limited to status `new` as specified in the project requirements.
 
-### Medium — Storage quota and media lifecycle are not implemented
+### Media quota foundation — implemented, lifecycle still partial
 
-The current bucket is public-read and has a 5 MiB per-file limit. It does not yet enforce the intended seller quota of 280 images and 20 videos, image compression to 2048 px, 30 MiB video upload limit/720p processing, story daily limit, 24-hour story deletion, or subscription grace-period cleanup. Those require server-side enforcement and a verified cleanup mechanism; UI-only counters are insufficient.
+- Database trigger `bozorcha_storage_quota_guard` validates authenticated seller ownership, approved-store status, MIME type, image size up to 3 MiB, video size up to 30 MiB, and limits of 280 permanent images plus 20 permanent videos. An advisory transaction lock serializes uploads per seller to reduce quota races.
+- Bucket `product-photos` now accepts JPEG/PNG/WebP and MP4/WebM, with a 30 MiB bucket ceiling. Product image uploads are converted client-side to WebP, resized to a maximum 2048 px long edge, and compressed to 3 MiB before upload.
+- Seller dashboard reads a server-side usage RPC and displays image/video quotas plus daily Stories usage. Store logo objects count toward the image quota when stored under the seller UID folder.
+- Story uploads are expected at `{uid}/stories/YYYY-MM-DD/{file}`. A durable daily upload ledger enforces five combined uploads per Tajikistan calendar day and does not refund a slot when an object is deleted. Stories become unavailable through the public Storage read policy 24 hours after upload; manually deleted stories are also hidden.
+- Not yet complete: there is no Stories upload/view UI yet; no scheduled Storage API worker physically deletes expired story files; no 720p video transcoding pipeline; and no subscription billing/grace-period enforcement or scheduled listing/media cleanup. The current extension check showed `pg_cron` and `pg_net` are not installed, and no Edge Functions are deployed. Do not claim these lifecycle jobs are active.
 
 ### Medium — duplicate Storage policies
 
@@ -93,3 +97,12 @@ The next order workflow has now been implemented in Supabase and the application
   - `20261229074848_use_staff_roles_for_order_admin_override.sql`
 
 The migrations were applied to the connected Supabase project and corresponding files committed to the feature branch. The checkout and status workflow still needs end-to-end testing using real buyer and seller accounts; do not treat successful SQL application or CI as proof of a full purchase test.
+
+
+## Seller media quota migrations — 2026-12-29
+
+Applied to the connected Supabase project and committed to the feature branch:
+- `20261229075516_bozorcha_seller_media_quota_guard.sql`
+- `20261229075706_bozorcha_story_expiry_visibility_and_daily_slots.sql`
+
+The quota guard and usage RPC were verified in the live database; anonymous execution of the usage RPC is denied and authenticated execution is allowed. The Storage trigger is enabled. This is database-level verification, not a real file-upload test. Stories UI, physical file cleanup, video transcoding, and subscription lifecycle remain incomplete.
