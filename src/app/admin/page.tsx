@@ -1,14 +1,15 @@
 import { notFound } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
 import { AdminStoreActions } from "@/components/admin-store-actions";
-import { getPendingStores, isOwnerAdmin } from "@/lib/marketplace/admin";
+import { getCurrentStaffRole, getPendingStores } from "@/lib/marketplace/admin";
 
 export default async function AdminPage() {
-  if (!(await isOwnerAdmin())) notFound();
+  const role = await getCurrentStaffRole();
+  if (role !== "owner" && role !== "admin") notFound();
   const stores = await getPendingStores();
 
   return (
-    <InnerPage title="Панели идоракунӣ" description="Танҳо барои соҳиби асосии BOZORCHA TJ." active="/profile">
+    <InnerPage title="Назорати мағозаҳо" description="Дархостҳои мағоза ва ҳолати тасдиқ." active="/profile">
       <section className="admin-summary">
         <span>Дархостҳои интизорӣ</span>
         <strong>{stores.length}</strong>
@@ -28,7 +29,7 @@ export default async function AdminPage() {
                 <span>{store.phone}</span>
                 <small>{store.address ?? "Суроға нишон дода нашудааст"}</small>
                 <small>Дархост: {new Date(store.created_at).toLocaleDateString("tg-TJ")}</small>
-                <AdminStoreActions store={store} />
+                {role === "owner" ? <AdminStoreActions store={store} /> : <span className="staff-readonly">Назорати Admin · тасдиқ танҳо аз ҷониби Owner</span>}
               </div>
             </article>
           ))}
