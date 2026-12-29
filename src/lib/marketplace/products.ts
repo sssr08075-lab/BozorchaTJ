@@ -8,21 +8,33 @@ function formatSomoni(value: number) {
     .replaceAll(",", " ");
 }
 
-export async function getLatestProducts(filters: { q?: string; category?: string } = {}): Promise<ProductCardData[]> {
+export type ProductFilters = {
+  q?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: "newest" | "price-asc" | "price-desc";
+};
+
+export async function getLatestProducts(filters: ProductFilters = {}): Promise<ProductCardData[]> {
   if (!hasSupabasePublicEnv()) return [];
 
   try {
     const supabase = await createClient();
     let query = supabase
       .from("products")
-      .select("id,name,price,photo_url,category,store_id")
-      .order("created_at", { ascending: false });
+      .select("id,name,price,photo_url,category,store_id");
 
     if (filters.q) query = query.ilike("name", `%${filters.q}%`);
     if (filters.category) query = query.eq("category", filters.category);
+    if (typeof filters.minPrice === "number") query = query.gte("price", filters.minPrice);
+    if (typeof filters.maxPrice === "number") query = query.lte("price", filters.maxPrice);
+
+    if (filters.sort === "price-asc") query = query.order("price", { ascending: true });
+    else if (filters.sort === "price-desc") query = query.order("price", { ascending: false });
+    else query = query.order("created_at", { ascending: false });
 
     const { data: rows, error } = await query.limit(24);
-
     if (error || !rows?.length) return [];
 
     const storeIds = [...new Set(rows.map((row) => row.store_id))];
