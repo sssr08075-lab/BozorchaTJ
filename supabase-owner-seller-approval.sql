@@ -1,7 +1,7 @@
--- BOZORCHA TJ: Owner-only seller approval
--- Owner UUID: c7825b44-4bc8-40ba-a05f-ab5fd76e447d
--- Customers may submit store applications, but every new store must start as pending.
--- Only the fixed OWNER may change a store status (approve/reject/activate/deactivate).
+-- BOZORCHA TJ: Owner-only seller approval.
+-- Canonical Owner UUID: 70686d52-4551-4078-bef0-3a2a60b29ed7
+-- The canonical staff migration defines is_bozorcha_owner_admin() and owner_set_store_status().
+-- This optional trigger blocks direct client-side status changes; use the protected RPC instead.
 
 create or replace function public.guard_store_status()
 returns trigger
@@ -19,14 +19,9 @@ begin
 end;
 $function$;
 
-revoke execute on function public.guard_store_status() from public, anon, authenticated;
+drop trigger if exists stores_guard_status on public.stores;
+create trigger stores_guard_status
+before update of status on public.stores
+for each row execute function public.guard_store_status();
 
-drop policy if exists stores_insert_own on public.stores;
-create policy stores_insert_own
-on public.stores
-for insert
-to authenticated
-with check (
-  owner_id = (select auth.uid())
-  and status = 'pending'
-);
+revoke execute on function public.guard_store_status() from public, anon, authenticated;
