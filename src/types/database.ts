@@ -152,6 +152,9 @@ export type Database = {
           product_name: string
           quantity: number
           seller_id: string
+          shipping_address: string | null
+          buyer_phone: string | null
+          payment_method: string
           status: string
           store_id: string
         }
@@ -165,20 +168,14 @@ export type Database = {
           product_name: string
           quantity?: number
           seller_id: string
+          shipping_address?: string | null
+          buyer_phone?: string | null
+          payment_method?: string
           status?: string
           store_id: string
         }
         Update: {
-          buyer_id?: string
-          created_at?: string
-          id?: string
-          price?: number
-          product_id?: string
-          product_name?: string
-          quantity?: number
-          seller_id?: string
           status?: string
-          store_id?: string
         }
         Relationships: []
       }
@@ -301,6 +298,8 @@ export type Database = {
       get_owner_dashboard_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       list_staff_members: { Args: Record<PropertyKey, never>; Returns: { user_id: string; email: string; role: string; active: boolean; created_at: string }[] }
       owner_manage_staff_by_email: { Args: { p_email: string; p_role: string; p_action: string }; Returns: Json }
+      create_bozorcha_orders: { Args: { p_items: Json; p_shipping_address: string; p_buyer_phone: string }; Returns: Json }
+      set_bozorcha_order_status: { Args: { p_order_id: string; p_status: string }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_bozorcha_owner_admin: {
         Args: Record<PropertyKey, never>
