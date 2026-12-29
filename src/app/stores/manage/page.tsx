@@ -2,11 +2,12 @@ import Link from "next/link";
 import { InnerPage } from "@/components/inner-page";
 import { ProductCreateForm } from "@/components/product-create-form";
 import { ProductDeleteButton } from "@/components/product-delete-button";
-import { getMyStore, getMyStoreProducts } from "@/lib/marketplace/seller";
+import { getMyStore, getMyStoreProducts, getMyMediaUsage } from "@/lib/marketplace/seller";
 
 export default async function ManageStorePage() {
   const store = await getMyStore();
   const products = store ? await getMyStoreProducts(store.id) : [];
+  const mediaUsage = store?.status === "approved" ? await getMyMediaUsage() : null;
 
   return (
     <InnerPage title="Идоракунии мағоза" description="Маълумоти мағоза ва маҳсулоти худро идора кунед." active="/sales">
@@ -20,6 +21,14 @@ export default async function ManageStorePage() {
             <div><span className="store-status">Мағозаи фаъол</span><h2>{store.name}</h2></div>
             {store.public_slug ? <Link className="text-link" href={`/stores/${store.public_slug}`}>Саҳифаи оммавӣ →</Link> : null}
           </div>
+          {mediaUsage ? (
+            <section className="store-form-panel">
+              <h2>Квота ва истифодаи медиа</h2>
+              <p>Аксҳо: {mediaUsage.images_used} / {mediaUsage.images_limit} · Видеоҳо: {mediaUsage.videos_used} / {mediaUsage.videos_limit}</p>
+              <p>Stories имрӯз: {mediaUsage.stories_today} / {mediaUsage.stories_daily_limit} · минтақаи вақт: Тоҷикистон</p>
+              <p className="sample-note">Аксҳо то 2048 px ва 3 МБ фишурда мешаванд. Логотипи мағоза низ ба квотаи аксҳо дохил мешавад.</p>
+            </section>
+          ) : null}
           <section className="store-form-panel">
             <h2>Илова кардани маҳсулот</h2>
             <p>Акс, ном, нарх ва тавсифи маҳсулотро ворид кунед.</p>
