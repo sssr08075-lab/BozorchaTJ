@@ -497,3 +497,36 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media(max-width:420px){.bottom-nav{width:calc(100% - 14px);bottom:max(6px,env(safe-area-inset-bottom));padding:6px 4px;border-radius:18px}.bottom-nav__item{min-height:50px;font-size:9px}.bottom-nav__icon{font-size:20px}.language-switch{right:10px;bottom:calc(76px + env(safe-area-inset-bottom))}}
 
 .marketplace-menu-trigger{min-width:44px;min-height:44px;border:0;background:#f1f7f3;color:#155c37;border-radius:14px;font-size:21px;cursor:pointer}.market-menu-backdrop{position:fixed;inset:0;z-index:150;background:rgba(10,25,16,.38);display:flex;align-items:stretch}.market-menu{width:min(340px,88vw);padding:20px;background:#fff;box-shadow:12px 0 40px rgba(0,0,0,.15);overflow:auto;animation:menu-in .2s ease-out}.market-menu__head{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:8px;border-bottom:1px solid #e8eee9;color:#173c29;font-size:20px}.market-menu__head button{width:42px;height:42px;border:0;border-radius:12px;background:#f2f6f3;font-size:25px}.market-menu>a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 4px;border-bottom:1px solid #edf1ee;color:#273b2f;text-decoration:none;font-weight:600}.market-menu>a span{font-size:22px}.market-menu>a b{margin-left:auto;color:#839188;font-size:20px}@keyframes menu-in{from{transform:translateX(-18px);opacity:.5}to{transform:translateX(0);opacity:1}}
+
+
+/* BOZORCHA Owner/Admin staff management */
+.owner-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin:18px 0}
+.owner-metrics article{display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid #e1ebe4;border-radius:14px;background:#fff}
+.owner-metrics span{color:#68776d;font-size:10px;font-weight:700}
+.owner-metrics strong{color:#075b2c;font-size:23px}
+.staff-panel,.owner-pending-section{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.staff-panel__heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.staff-panel__heading h2,.owner-pending-section>h2{margin:0;color:#123c26;font-size:17px}
+.staff-panel__heading p{margin:6px 0 0;color:#69766d;font-size:11px;line-height:1.5}
+.staff-role-pill{padding:7px 10px;border-radius:999px;background:#edf7ef;color:#075b2c;font-size:9px;font-weight:900;letter-spacing:.06em}
+.staff-add-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:14px;border-radius:14px;background:#f7faf7}
+.staff-add-form>label,.staff-role-select{display:flex;flex-direction:column;gap:6px;color:#23432e;font-size:10px;font-weight:800}
+.staff-add-form input,.staff-role-select select{width:100%;min-height:42px;padding:9px 11px;border:1px solid #dce7de;border-radius:10px;background:#fff;color:#172d20;font:inherit;font-size:11px}
+.staff-add-form button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#086b38;color:#fff;font-size:10px;font-weight:900}
+.staff-add-form button:disabled,.staff-member__actions button:disabled{opacity:.55}
+.staff-role-select{grid-column:1/-1}
+.staff-list{display:flex;flex-direction:column;margin-top:14px}
+.staff-member{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #edf1ee}
+.staff-member__info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.staff-member__info strong{overflow-wrap:anywhere;color:#173c29;font-size:11px}
+.staff-member__info span,.staff-member__info small{color:#65736a;font-size:9px}
+.staff-member__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.staff-member__actions button{min-height:33px;padding:0 9px;border:1px solid #dce7de;border-radius:9px;background:#f6faf7;color:#175b36;font-size:9px;font-weight:800}
+.staff-member__actions .staff-remove{border-color:#f1d3d0;background:#fff5f4;color:#b42318}
+.staff-protected{color:#77847b;font-size:9px}
+.staff-feedback{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:10px}
+.staff-feedback--success{background:#edf8ef;color:#075b2c}
+.staff-feedback--error{background:#fff1f0;color:#a51d18;overflow-wrap:anywhere}
+.staff-empty,.staff-note{color:#748078;font-size:10px;line-height:1.55}
+.staff-note{margin:14px 0 0;padding-top:12px;border-top:1px solid #edf1ee}
+@media(max-width:520px){.staff-panel,.owner-pending-section{padding:13px}.staff-add-form{grid-template-columns:1fr}.staff-add-form button{width:100%}.staff-member{align-items:flex-start;flex-direction:column}.staff-member__actions{justify-content:flex-start}}
