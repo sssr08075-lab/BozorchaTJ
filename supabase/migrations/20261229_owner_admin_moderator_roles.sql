@@ -56,7 +56,7 @@ begin
   insert into public.admins(user_id)
   values ('ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid)
   on conflict (user_id) do nothing;
-end $;
+end $$;
 
 create or replace function public.is_bozorcha_owner_admin()
 returns boolean
@@ -75,13 +75,13 @@ create or replace function public.is_admin()
 returns boolean
 language sql stable security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.staff_members sm
     where sm.user_id=(select auth.uid())
       and sm.active=true and sm.role in ('owner','admin')
   );
-$;
+$$;
 
 drop policy if exists admins_delete_owner_only on public.admins;
 create policy admins_delete_owner_only on public.admins
