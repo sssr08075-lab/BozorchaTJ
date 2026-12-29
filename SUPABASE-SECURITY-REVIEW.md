@@ -77,3 +77,19 @@ Live OAuth/email OTP delivery, browser/device end-to-end flows for buyer/seller/
 ## Release rule
 
 Before production launch, back up the database, generate and commit a versioned migration containing the direct SQL hardening above, test it on a staging database, and run the Supabase security advisor. Do not treat the current direct SQL changes as a substitute for migration history.
+
+
+## Order workflow implementation — 2026-12-29
+
+The next order workflow has now been implemented in Supabase and the application branch:
+
+- `create_bozorcha_orders(jsonb,text,text)` is a SECURITY DEFINER transaction function. It requires an authenticated buyer, validates the cart size (1–50 distinct items), quantity (1–99), delivery address and phone, verifies each product belongs to an approved store, and derives seller ID, store ID, product name and price from the database. All order rows are inserted in one transaction; any invalid product aborts the complete cart.
+- `set_bozorcha_order_status(uuid,text)` is a SECURITY DEFINER function with role-aware transitions. Buyers can cancel only `new` orders or confirm completion after `shipped`; sellers can accept a new order, mark it prepared, then shipped, or cancel while new. Owner/Admin override is based on `current_staff_role()` and not the legacy admin list.
+- Direct authenticated INSERT and UPDATE (including the status column) on `orders` are revoked. Authenticated users can execute only the protected RPCs; anonymous users cannot execute either function. Verification returned: direct insert=false, table update=false, status-column update=false, create RPC=true, status RPC=true, anon create RPC=false.
+- The cart checkout now captures delivery address and buyer phone, and the order list exposes delivery contact details only in the seller's participant-authorized view. Cash on delivery remains the only payment method; no card or online payment is enabled.
+- Versioned migrations were added under `supabase/migrations/`:
+  - `20261229074500_secure_order_creation_and_status.sql`
+  - `20261229075000_revoke_direct_order_status.sql`
+  - `20261229075500_use_staff_roles_for_order_admin_override.sql`
+
+The migrations were applied to the connected Supabase project and corresponding files committed to the feature branch. The checkout and status workflow still needs end-to-end testing using real buyer and seller accounts; do not treat successful SQL application or CI as proof of a full purchase test.
