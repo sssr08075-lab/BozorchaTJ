@@ -13,14 +13,14 @@ export async function getMyOrders() {
 
     const { data, error } = await supabase
       .from("orders")
-      .select("id,product_name,price,quantity,status,created_at,buyer_id,seller_id")
+      .select("id,product_name,price,quantity,status,created_at,buyer_id,seller_id,shipping_address,buyer_phone")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .order("created_at", { ascending: false })
       .limit(50);
 
-    if (error) return [];
-    return data ?? [];
+    if (error) return { orders: [], userId };
+    return { orders: data ?? [], userId };
   } catch {
-    return [];
+    return { orders: [], userId: "" };
   }
 }
