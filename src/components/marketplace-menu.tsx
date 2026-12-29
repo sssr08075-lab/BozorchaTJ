@@ -1,0 +1,5 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+const categories=[["📱","Телефонҳо","phones"],["💻","Компютер ва ноутбук","computers"],["👕","Либос ва пойафзол","clothes"],["🏠","Хона ва боғ","home"],["🚗","Мошинҳо","cars"],["🛋️","Мебел","furniture"],["🎁","Тӯҳфаҳо","gifts"],["🛠️","Асбобҳо","tools"]];
+export function MarketplaceMenu(){const [open,setOpen]=useState(false);return <><button type="button" className="icon-button marketplace-menu-trigger" aria-label="Кушодани категорияҳо" aria-expanded={open} onClick={()=>setOpen(true)}>☰</button>{open&&<div className="market-menu-backdrop" role="presentation" onClick={()=>setOpen(false)}><aside className="market-menu" role="dialog" aria-modal="true" aria-label="Категорияҳои маҳсулот" onClick={e=>e.stopPropagation()}><div className="market-menu__head"><strong>Категорияҳо</strong><button type="button" aria-label="Пӯшидан" onClick={()=>setOpen(false)}>×</button></div>{categories.map(([icon,label,id])=><Link key={id} href={`/catalog?category=${id}`} onClick={()=>setOpen(false)}><span>{icon}</span>{label}<b>›</b></Link>)}</aside></div>}</>}
