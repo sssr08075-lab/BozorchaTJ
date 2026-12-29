@@ -9,6 +9,7 @@ import { getMyStore } from "@/lib/marketplace/seller";
 const links = [
   { href: "/profile/favorites", icon: "♡", title: "Дӯстдоштаҳо" },
   { href: "/orders", icon: "▣", title: "Фармоишҳои ман" },
+  { href: "/chat", icon: "💬", title: "Паёмҳо бо фурӯшандагон" },
   { href: "/stores", icon: "⌂", title: "Мағозаҳо" },
   { href: "/settings", icon: "⚙", title: "Танзимоти аккаунт" },
 ];
