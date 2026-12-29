@@ -35,15 +35,13 @@ These changes were applied directly through Supabase SQL. They are live database
 
 ## Remaining high-priority findings
 
-### High — order creation still trusts client-supplied snapshot fields
+### Resolved — order creation snapshot integrity
 
-The buyer INSERT policy checks that the buyer is the authenticated user and that the store is approved and owned by the supplied seller. It does not yet guarantee that `product_id` belongs to the selected store or that `product_name` and `price` match the current product row.
+Order creation now uses `create_bozorcha_orders(jsonb,text,text)`, which derives seller, store, product name and price from the current product row, verifies approved-store ownership, and inserts the complete cart atomically. See the Order workflow implementation section below.
 
-Next correction: route order creation through a database function that derives seller, store, product name, and price from the selected product row and validates quantity and product/store ownership.
+### Resolved — order status transition validation
 
-### Medium — order status transitions need validation
-
-Column-level grants now prevent sellers from changing order identity, price, quantity, buyer details, or product snapshots. The seller RLS policy still allows a seller to write any status value accepted by the table CHECK constraint. Add a validated transition function/policy (for example, only allowed forward transitions) before public launch. Buyer cancellation must be limited to status `new` as specified in the project requirements.
+Direct authenticated status updates are revoked. `set_bozorcha_order_status(uuid,text)` enforces buyer cancellation only from `new`, buyer completion only from `shipped`, seller forward transitions, and Owner/Admin override using the current staff role. Real buyer/seller browser testing remains pending.
 
 ### Media quota foundation — implemented, lifecycle still partial
 
