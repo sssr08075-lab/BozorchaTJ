@@ -57,3 +57,12 @@ This file preserves the product requirements for rebuilding BOZORCHA TJ from a c
 - Previous website and migration attempts were not accepted by the user.
 - The current source files are being cleared to make room for a clean rebuild.
 - This document is the retained product brief only; it does not mean the new application has been built.
+
+
+## Confirmed implementation baseline (2026-12-29)
+- Interface languages: Tajik and Russian; Tajik is the default.
+- Shared application chrome: fixed top bar with category drawer on the left and settings on the right; fixed five-item bottom navigation for Home, Search/Catalog, AI Helper, Cart, and Profile.
+- Each destination is a distinct view with its own page composition.
+- Internal route changes show a small circular spinner at the top; the spinner rotates while the destination loads and clears after the route changes.
+- Seller media quota baseline: 280 images and 20 videos per active seller subscription. Store logo counts as an image; Stories are excluded from this persistent quota. Confirm image/video maximum file sizes and compression settings against the latest media policy before enabling uploads.
+- This baseline is for implementation planning; it does not certify that all workflows, backend permissions, or media cleanup jobs are implemented.
