@@ -41,7 +41,6 @@ begin
   if not exists (
     select 1 from auth.users
     where id = 'ee371d38-0fca-4a4a-aab0-8dbf66a64e9a'::uuid
-      and lower(email) = 'ramazonsafarov467@gmail.com'
   ) then
     raise exception 'Confirmed BOZORCHA Owner account was not found; migration stopped safely';
   end if;
