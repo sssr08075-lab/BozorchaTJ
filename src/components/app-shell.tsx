@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="app-flag" aria-label="Тоҷикистон">🇹🇯</span>
           <Link className="app-settings-button" href="/settings" aria-label="Танзимот">⚙</Link>
         </div>
-        <span className={loading ? "route-loader is-visible" : "route-loader"} role="status" aria-label="Саҳифа бор шуда истодааст"} />
+        <span className={loading ? "route-loader is-visible" : "route-loader"} role="status" aria-label="Саҳифа бор шуда истодааст" />
       </header>
       {menuOpen ? (
         <div className="category-drawer-backdrop" onClick={() => setMenuOpen(false)}>
