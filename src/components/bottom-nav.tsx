@@ -1,30 +1,5 @@
+"use client";
 import Link from "next/link";
-
-const items = [
-  { href: "/", label: "Асосӣ", icon: "🏠" },
-  { href: "/catalog", label: "Каталог", icon: "▦" },
-  { href: "/sales", label: "Фурӯш+Чат", icon: "🏪" },
-  { href: "/orders", label: "Фармоишҳо", icon: "🧾" },
-  { href: "/profile", label: "Профил аккаунт", icon: "👤" },
-];
-
-export function BottomNav({ active = "/" }: { active?: string }) {
-  return (
-    <nav className="bottom-nav" aria-label="Менюи асосӣ">
-      {items.map((item) => {
-        const selected = active === item.href;
-        return (
-          <Link
-            aria-current={selected ? "page" : undefined}
-            className={selected ? "bottom-nav__item is-active" : "bottom-nav__item"}
-            href={item.href}
-            key={item.href}
-          >
-            <span aria-hidden="true" className="bottom-nav__icon">{item.icon}</span>
-            <span className="bottom-nav__label">{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
+import { useState } from "react";
+const items=[{href:"/",tj:"Асосӣ",ru:"Главная",icon:"⌂"},{href:"/catalog",tj:"Ҷустуҷӯ",ru:"Поиск",icon:"⌕"},{href:"/assistant",tj:"Ёрдамчӣ",ru:"AI-помощник",icon:"✧"},{href:"/cart",tj:"Сабад",ru:"Корзина",icon:"▱"},{href:"/profile",tj:"Профил",ru:"Профиль",icon:"◉"}];
+export function BottomNav({active="/"}:{active?:string}){const [language,setLanguage]=useState<"tg"|"ru">("tg");return <><nav className="bottom-nav" aria-label={language==="tg"?"Менюи асосӣ":"Главная навигация"}>{items.map(item=>{const selected=active===item.href||(item.href!=="/"&&active.startsWith(item.href));return <Link aria-current={selected?"page":undefined} className={selected?"bottom-nav__item is-active":"bottom-nav__item"} href={item.href} key={item.href}><span aria-hidden="true" className="bottom-nav__icon">{item.icon}</span><span className="bottom-nav__label">{language==="tg"?item.tj:item.ru}</span></Link>;})}</nav><button className="language-switch" type="button" onClick={()=>setLanguage(v=>v==="tg"?"ru":"tg")} aria-label={language==="tg"?"Переключить на русский":"Ба тоҷикӣ гузаштан"}>{language==="tg"?"Тоҷикӣ · RU":"Русский · TJ"}</button></>}
