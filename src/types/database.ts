@@ -14,6 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          user_id: string
+          full_name: string
+          phone: string
+          avatar_url: string | null
+          first_name: string
+          last_name: string
+          work_phone: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          full_name?: string
+          phone?: string
+          avatar_url?: string | null
+          first_name?: string
+          last_name?: string
+          work_phone?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          full_name?: string
+          phone?: string
+          avatar_url?: string | null
+          first_name?: string
+          last_name?: string
+          work_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seller_applications: {
+        Row: {
+          id: string
+          user_id: string
+          first_name: string
+          last_name: string
+          organization_name: string
+          organization_type: string
+          latitude: number | null
+          longitude: number | null
+          address_text: string
+          building_photo_path: string | null
+          whatsapp_phone: string | null
+          telegram_contact: string | null
+          status: string
+          owner_note: string | null
+          submitted_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          first_name: string
+          last_name: string
+          organization_name: string
+          organization_type: string
+          latitude?: number | null
+          longitude?: number | null
+          address_text: string
+          building_photo_path?: string | null
+          whatsapp_phone?: string | null
+          telegram_contact?: string | null
+          status?: string
+          owner_note?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          first_name?: string
+          last_name?: string
+          organization_name?: string
+          organization_type?: string
+          latitude?: number | null
+          longitude?: number | null
+          address_text?: string
+          building_photo_path?: string | null
+          whatsapp_phone?: string | null
+          telegram_contact?: string | null
+          status?: string
+          owner_note?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Relationships: []
+      }
       seller_story_uploads: {
         Row: {
           id: string
