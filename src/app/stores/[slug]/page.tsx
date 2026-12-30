@@ -15,6 +15,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   return (
     <InnerPage title={store?.name ?? "Мағоза"} description="Саҳифаи оммавии фурӯшанда дар BOZORCHA TJ." active="/catalog">
       {store ? (
+        <>
         <section className="store-profile">
           <div className="store-profile__avatar">
             {store.logo_url ? (
@@ -37,6 +38,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
           </div>
         </section>
         {stories.length ? <PublicStories stories={stories} title="Stories-и ин мағоза" compact /> : null}
+        </>
       ) : (
         <div className="empty-state"><span>🏪</span><h2>Мағоза ёфт нашуд</h2><p>Ин саҳифа вуҷуд надорад ё мағоза ҳоло тасдиқ нашудааст.</p><Link className="button button--green" href="/stores">Ҳамаи мағозаҳо →</Link></div>
       )}
