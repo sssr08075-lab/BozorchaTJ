@@ -4,131 +4,111 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+type OrganizationType = "shop" | "warehouse" | "store" | "stall" | "factory" | "workshop" | "other";
+
 export function StoreRegistrationForm() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
+  const [organizationType, setOrganizationType] = useState<OrganizationType>("shop");
   const [address, setAddress] = useState("");
-  const [instagram, setInstagram] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [telegram, setTelegram] = useState("");
-  const [facebook, setFacebook] = useState("");
-  const [tiktok, setTiktok] = useState("");
-  const [logo, setLogo] = useState<File | null>(null);
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [locationMessage, setLocationMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  function useCurrentLocation() {
+    setLocationMessage("");
+    if (!navigator.geolocation) {
+      setLocationMessage("Ҷойгиршавӣ дар ин дастгоҳ дастгирӣ намешавад. Суроғаро дастӣ нависед.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLatitude(position.coords.latitude);
+        setLongitude(position.coords.longitude);
+        setLocationMessage("Ҷойгиршавӣ муайян шуд.");
+      },
+      () => setLocationMessage("Иҷозати ҷойгиршавӣ дода нашуд. Суроғаро дастӣ ворид кунед."),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setError("");
-
-    let uploadedPath: string | null = null;
-
     try {
       const supabase = createClient();
       const { data: authData, error: authError } = await supabase.auth.getUser();
       const user = authData.user;
-
       if (authError || !user) {
-        setError("Аввал ба аккаунти худ ворид шавед.");
+        setError("Аввал бо Google ба аккаунти худ ворид шавед.");
         return;
       }
 
-      let logoUrl: string | null = null;
-      if (logo) {
-        const extension = logo.type === "image/png" ? "png" : logo.type === "image/webp" ? "webp" : "jpg";
-        uploadedPath = `${user.id}/store-logos/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage
-          .from("product-photos")
-          .upload(uploadedPath, logo, {
-            cacheControl: "3600",
-            contentType: logo.type,
-            upsert: false,
-          });
-
-        if (uploadError) {
-          setError("Акси мағоза бор нашуд. Андоза ва формати файлро санҷед.");
-          return;
-        }
-        logoUrl = supabase.storage.from("product-photos").getPublicUrl(uploadedPath).data.publicUrl;
-      }
-
-      const { error: insertError } = await supabase.from("stores").insert({
-        name: name.trim(),
-        phone: phone.trim(),
-        whatsapp: whatsapp.trim() || null,
-        address: address.trim() || null,
-        instagram: instagram.trim() || null,
-        telegram: telegram.trim() || null,
-        facebook: facebook.trim() || null,
-        tiktok: tiktok.trim() || null,
-        logo_url: logoUrl,
-        owner_id: user.id,
+      const { error: insertError } = await supabase.from("seller_applications").insert({
+        user_id: user.id,
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        organization_name: organizationName.trim(),
+        organization_type: organizationType,
+        latitude,
+        longitude,
+        address_text: address.trim(),
+        whatsapp_phone: whatsapp.trim() || null,
+        telegram_contact: telegram.trim() || null,
         status: "pending",
       });
 
       if (insertError) {
-        if (uploadedPath) await supabase.storage.from("product-photos").remove([uploadedPath]);
-        setError("Мағоза сабт нашуд. Эҳтимол, шумо аллакай мағоза доред ё маълумот нодуруст аст.");
+        setError(insertError.message.includes("duplicate")
+          ? "Дархости шумо аллакай сабт шудааст."
+          : "Дархост сабт нашуд. Маълумотро санҷида, дубора кӯшиш кунед.");
         return;
       }
-
-      router.push("/profile?store=pending");
+      router.push("/profile?application=pending");
       router.refresh();
     } catch {
-      if (uploadedPath) {
-        try {
-          const supabase = createClient();
-          await supabase.storage.from("product-photos").remove([uploadedPath]);
-        } catch {
-          // Preserve the original upload/registration error.
-        }
-      }
-      setError("Пайвастшавӣ ба Supabase ноком шуд. Танзимоти муҳитро санҷед.");
+      setError("Пайвастшавӣ ноком шуд. Танзимоти Supabase ва интернетро санҷед.");
     } finally {
       setLoading(false);
     }
   }
 
-  function chooseLogo(file: File | undefined) {
-    setError("");
-    if (!file) {
-      setLogo(null);
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Танҳо JPG, PNG ё WEBP иҷозат аст.");
-      setLogo(null);
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Акс бояд аз 5 МБ хурд бошад.");
-      setLogo(null);
-      return;
-    }
-    setLogo(file);
-  }
-
   return (
     <form className="store-form" onSubmit={submit}>
       <div className="store-form__grid">
-        <label>Номи мағоза<input onChange={(event) => setName(event.target.value)} required maxLength={80} value={name} placeholder="Масалан: Мағозаи Сомон" /></label>
-        <label>Рақами телефон<input onChange={(event) => setPhone(event.target.value)} required maxLength={24} value={phone} placeholder="+992..." type="tel" /></label>
-        <label>WhatsApp<input onChange={(event) => setWhatsapp(event.target.value)} maxLength={24} value={whatsapp} placeholder="+992..." type="tel" /></label>
-        <label>Суроғаи мағоза<input onChange={(event) => setAddress(event.target.value)} maxLength={180} value={address} placeholder="Шаҳр, кӯча, бозор..." /></label>
-        <label>Instagram<input onChange={(event) => setInstagram(event.target.value)} maxLength={120} value={instagram} placeholder="@username ё пайванд" /></label>
-        <label>Telegram<input onChange={(event) => setTelegram(event.target.value)} maxLength={120} value={telegram} placeholder="@username ё пайванд" /></label>
-        <label>Facebook<input onChange={(event) => setFacebook(event.target.value)} maxLength={180} value={facebook} placeholder="Пайванди саҳифа" /></label>
-        <label>TikTok<input onChange={(event) => setTiktok(event.target.value)} maxLength={180} value={tiktok} placeholder="@username ё пайванд" /></label>
+        <label>Ном<input required maxLength={80} value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label>
+        <label>Насаб<input required maxLength={80} value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label>
+        <label>Номи ташкилот / нуқтаи савдо<input required minLength={2} maxLength={120} value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} placeholder="Масалан: Мағозаи Сомон" /></label>
+        <label>Навъи фаъолият
+          <select value={organizationType} onChange={(event) => setOrganizationType(event.target.value as OrganizationType)}>
+            <option value="shop">Мағоза</option>
+            <option value="warehouse">Анбор</option>
+            <option value="store">Маркази савдо</option>
+            <option value="stall">Дӯкон / раста</option>
+            <option value="factory">Корхона</option>
+            <option value="workshop">Коргоҳ</option>
+            <option value="other">Дигар</option>
+          </select>
+        </label>
+        <label>Суроғаи пурра<input required minLength={3} maxLength={500} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Вилоят, шаҳр, кӯча, бозор..." /></label>
+        <label>WhatsApp<input type="tel" maxLength={30} value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+992..." /></label>
+        <label>Telegram<input maxLength={120} value={telegram} onChange={(event) => setTelegram(event.target.value)} placeholder="@username ё рақам" /></label>
       </div>
-      <label className="store-form__upload">Акси мағоза (то 5 МБ)
-        <input accept="image/jpeg,image/png,image/webp" onChange={(event) => chooseLogo(event.target.files?.[0])} type="file" />
-        <small>{logo ? logo.name : "JPG, PNG ё WEBP"}</small>
-      </label>
+      <div className="store-form__upload">
+        <button className="button button--secondary" type="button" onClick={useCurrentLocation}>Муайян кардани ҷойгиршавӣ</button>
+        {locationMessage ? <small role="status">{locationMessage}</small> : null}
+        {latitude !== null && longitude !== null ? <small>Координатаҳо сабт шуданд.</small> : null}
+      </div>
       {error ? <p className="auth-error" role="alert">{error}</p> : null}
-      <button className="button button--green" disabled={loading} type="submit">{loading ? "Сабт шуда истодааст..." : "Фиристодан барои тасдиқ →"}</button>
-      <p className="sample-note">Мағоза бо ҳолати «интизорӣ» сабт мешавад. Пас аз тасдиқи администратор саҳифаи он оммавӣ мегардад.</p>
+      <button className="button button--green" disabled={loading} type="submit">{loading ? "Фиристода мешавад..." : "Фиристодани дархост ба Owner →"}</button>
+      <p className="sample-note">Маълумот махфӣ мемонад ва танҳо Owner онро мебинад. Баррасӣ то 72 соат давом мекунад. То тасдиқ шудан, нашри маҳсулот дастрас нест.</p>
     </form>
   );
 }
