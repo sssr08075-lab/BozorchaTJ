@@ -15,6 +15,7 @@ export function StoreRegistrationForm() {
   const [address, setAddress] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [telegram, setTelegram] = useState("");
+  const [buildingPhoto, setBuildingPhoto] = useState<File | null>(null);
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
@@ -42,6 +43,7 @@ export function StoreRegistrationForm() {
     event.preventDefault();
     setLoading(true);
     setError("");
+    let uploadedPhotoPath: string | null = null;
     try {
       const supabase = createClient();
       const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -49,6 +51,18 @@ export function StoreRegistrationForm() {
       if (authError || !user) {
         setError("Аввал бо Google ба аккаунти худ ворид шавед.");
         return;
+      }
+
+      if (buildingPhoto) {
+        const extension = buildingPhoto.type === "image/png" ? "png" : buildingPhoto.type === "image/webp" ? "webp" : "jpg";
+        uploadedPhotoPath = `${user.id}/applications/${crypto.randomUUID()}.${extension}`;
+        const { error: photoError } = await supabase.storage.from("seller-application-private").upload(uploadedPhotoPath, buildingPhoto, {
+          cacheControl: "3600", contentType: buildingPhoto.type, upsert: false,
+        });
+        if (photoError) {
+          setError("Акси бино бор нашуд. Андоза ва формати файлро санҷед.");
+          return;
+        }
       }
 
       const { error: insertError } = await supabase.from("seller_applications").insert({
@@ -60,12 +74,14 @@ export function StoreRegistrationForm() {
         latitude,
         longitude,
         address_text: address.trim(),
+        building_photo_path: uploadedPhotoPath,
         whatsapp_phone: whatsapp.trim() || null,
         telegram_contact: telegram.trim() || null,
         status: "pending",
       });
 
       if (insertError) {
+        if (uploadedPhotoPath) await supabase.storage.from("seller-application-private").remove([uploadedPhotoPath]);
         setError(insertError.message.includes("duplicate")
           ? "Дархости шумо аллакай сабт шудааст."
           : "Дархост сабт нашуд. Маълумотро санҷида, дубора кӯшиш кунед.");
@@ -74,6 +90,9 @@ export function StoreRegistrationForm() {
       router.push("/profile?application=pending");
       router.refresh();
     } catch {
+      if (uploadedPhotoPath) {
+        try { const supabase = createClient(); await supabase.storage.from("seller-application-private").remove([uploadedPhotoPath]); } catch { /* Keep the original submission error. */ }
+      }
       setError("Пайвастшавӣ ноком шуд. Танзимоти Supabase ва интернетро санҷед.");
     } finally {
       setLoading(false);
@@ -101,6 +120,15 @@ export function StoreRegistrationForm() {
         <label>WhatsApp<input type="tel" maxLength={30} value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+992..." /></label>
         <label>Telegram<input maxLength={120} value={telegram} onChange={(event) => setTelegram(event.target.value)} placeholder="@username ё рақам" /></label>
       </div>
+      <label className="store-form__upload">Акси бино (ихтиёрӣ, то 5 МБ)
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+          const file = event.target.files?.[0] ?? null;
+          if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setBuildingPhoto(null); setError("Танҳо JPG, PNG ё WEBP иҷозат аст."); return; }
+          if (file && file.size > 5 * 1024 * 1024) { setBuildingPhoto(null); setError("Акси бино бояд аз 5 МБ хурд бошад."); return; }
+          setError(""); setBuildingPhoto(file);
+        }} />
+        <small>{buildingPhoto ? buildingPhoto.name : "Акс махфӣ нигоҳ дошта мешавад ва танҳо шумо ва Owner мебинед."}</small>
+      </label>
       <div className="store-form__upload">
         <button className="button button--secondary" type="button" onClick={useCurrentLocation}>Муайян кардани ҷойгиршавӣ</button>
         {locationMessage ? <small role="status">{locationMessage}</small> : null}
