@@ -453,6 +453,10 @@ export type Database = {
         Args: { p_status: string; p_store_id: string }
         Returns: Json
       }
+      owner_review_seller_application: {
+        Args: { p_application_id: string; p_status: string; p_owner_note?: string | null }
+        Returns: Json
+      }
       reply_bozorcha_message: {
         Args: { p_chat_id: string; p_message: string }
         Returns: Json
