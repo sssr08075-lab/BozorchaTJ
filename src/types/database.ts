@@ -14,6 +14,131 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          user_id: string
+          full_name: string
+          phone: string
+          avatar_url: string | null
+          first_name: string
+          last_name: string
+          work_phone: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          full_name?: string
+          phone?: string
+          avatar_url?: string | null
+          first_name?: string
+          last_name?: string
+          work_phone?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          full_name?: string
+          phone?: string
+          avatar_url?: string | null
+          first_name?: string
+          last_name?: string
+          work_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seller_applications: {
+        Row: {
+          id: string
+          user_id: string
+          first_name: string
+          last_name: string
+          organization_name: string
+          organization_type: string
+          latitude: number | null
+          longitude: number | null
+          address_text: string
+          building_photo_path: string | null
+          whatsapp_phone: string | null
+          telegram_contact: string | null
+          status: string
+          owner_note: string | null
+          submitted_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          first_name: string
+          last_name: string
+          organization_name: string
+          organization_type: string
+          latitude?: number | null
+          longitude?: number | null
+          address_text: string
+          building_photo_path?: string | null
+          whatsapp_phone?: string | null
+          telegram_contact?: string | null
+          status?: string
+          owner_note?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          first_name?: string
+          last_name?: string
+          organization_name?: string
+          organization_type?: string
+          latitude?: number | null
+          longitude?: number | null
+          address_text?: string
+          building_photo_path?: string | null
+          whatsapp_phone?: string | null
+          telegram_contact?: string | null
+          status?: string
+          owner_note?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Relationships: []
+      }
+      seller_story_uploads: {
+        Row: {
+          id: string
+          owner_id: string
+          storage_path: string
+          uploaded_on: string
+          uploaded_at: string
+          expires_at: string
+          deleted_at: string | null
+        }
+        Insert: {
+          id?: string
+          owner_id: string
+          storage_path: string
+          uploaded_on: string
+          uploaded_at?: string
+          expires_at: string
+          deleted_at?: string | null
+        }
+        Update: {
+          id?: string
+          owner_id?: string
+          storage_path?: string
+          uploaded_on?: string
+          uploaded_at?: string
+          expires_at?: string
+          deleted_at?: string | null
+        }
+        Relationships: []
+      }
       admins: {
         Row: {
           user_id: string
@@ -152,6 +277,9 @@ export type Database = {
           product_name: string
           quantity: number
           seller_id: string
+          shipping_address: string | null
+          buyer_phone: string | null
+          payment_method: string
           status: string
           store_id: string
         }
@@ -165,20 +293,14 @@ export type Database = {
           product_name: string
           quantity?: number
           seller_id: string
+          shipping_address?: string | null
+          buyer_phone?: string | null
+          payment_method?: string
           status?: string
           store_id: string
         }
         Update: {
-          buyer_id?: string
-          created_at?: string
-          id?: string
-          price?: number
-          product_id?: string
-          product_name?: string
-          quantity?: number
-          seller_id?: string
           status?: string
-          store_id?: string
         }
         Relationships: []
       }
@@ -296,6 +418,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_manage_moderator_by_email: { Args: { p_email: string; p_action: string }; Returns: Json }
+      current_staff_role: { Args: Record<PropertyKey, never>; Returns: string | null }
+      get_owner_dashboard_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_seller_media_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      list_public_bozorcha_stories: {
+        Args: { p_store_id?: string | null }
+        Returns: {
+          story_id: string
+          store_id: string
+          store_name: string
+          public_slug: string | null
+          logo_url: string | null
+          storage_path: string
+          mime_type: string
+          uploaded_at: string
+          expires_at: string
+        }[]
+      }
+      list_staff_members: { Args: Record<PropertyKey, never>; Returns: { user_id: string; email: string; role: string; active: boolean; created_at: string }[] }
+      owner_manage_staff_by_email: { Args: { p_email: string; p_role: string; p_action: string }; Returns: Json }
+      create_bozorcha_orders: { Args: { p_items: Json; p_shipping_address: string; p_buyer_phone: string }; Returns: Json }
+      set_bozorcha_order_status: { Args: { p_order_id: string; p_status: string }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_bozorcha_owner_admin: {
         Args: Record<PropertyKey, never>
@@ -307,6 +451,10 @@ export type Database = {
       }
       owner_set_store_status: {
         Args: { p_status: string; p_store_id: string }
+        Returns: Json
+      }
+      owner_review_seller_application: {
+        Args: { p_application_id: string; p_status: string; p_owner_note?: string | null }
         Returns: Json
       }
       reply_bozorcha_message: {

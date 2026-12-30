@@ -6,7 +6,6 @@ import { hasSupabasePublicEnv } from "@/lib/supabase/env";
 
 export default async function NewStorePage() {
   let signedIn = false;
-
   if (hasSupabasePublicEnv()) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.getClaims();
@@ -14,15 +13,15 @@ export default async function NewStorePage() {
   }
 
   return (
-    <InnerPage title="Кушодани мағоза" description="Мағозаи худро дар BOZORCHA TJ ба харидорон муаррифӣ кунед." active="/sales">
+    <InnerPage title="Дархости фурӯшанда" description="Барои гирифтани иҷозати фурӯш дар BOZORCHA TJ дархост фиристед." active="/sales">
       {signedIn ? (
         <div className="store-form-panel">
-          <h2>Маълумоти мағоза</h2>
-          <p>Маълумот ва акси мағозаро ворид кунед. Пас аз санҷиши администратор саҳифа фаъол мешавад.</p>
+          <h2>Маълумоти шахсӣ ва фаъолияти шумо</h2>
+          <p>Дархост мустақиман ба Owner меравад. Пас аз тасдиқ, дастрасии фурӯшанда фаъол мешавад.</p>
           <StoreRegistrationForm />
         </div>
       ) : (
-        <div className="empty-state"><span>🔐</span><h2>Аввал ворид шавед</h2><p>Барои сабти мағоза бояд аккаунти тасдиқшуда дошта бошед.</p><Link className="button button--green" href="/auth">Даромадан →</Link></div>
+        <div className="empty-state"><span>🔐</span><h2>Аввал бо Google ворид шавед</h2><p>Барои фиристодани дархости фурӯшанда аккаунти Google лозим аст.</p><Link className="button button--green" href="/auth?next=%2Fstores%2Fnew">Идома бо Google →</Link></div>
       )}
     </InnerPage>
   );

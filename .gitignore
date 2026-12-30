@@ -18,6 +18,7 @@
 
 # Hosting
 .vercel
+.netlify
 
 # TypeScript
 *.tsbuildinfo

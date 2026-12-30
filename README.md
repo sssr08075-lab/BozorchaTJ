@@ -30,6 +30,12 @@ The repository is being rebuilt on the `rebuild/nextjs-supabase` branch. The ret
 
 Only the Supabase project URL and publishable key belong in the browser environment. Never put a Supabase service-role key, database password, or other privileged secret in a `NEXT_PUBLIC_*` variable or a committed file.
 
+## Installable app (PWA)
+
+BOZORCHA TJ uses one responsive Next.js application for both the online website and the installable Android home-screen app. The PWA manifest and service worker are included in the repository. The service worker caches only static Next.js assets and the offline fallback; marketplace pages and private Supabase data are always requested from the live server and are not stored in the service-worker cache.
+
+To install on Android, open the deployed HTTPS website in Chrome, open the browser menu, and choose **Install app** or **Add to Home screen**. The installed app uses the same live website and Supabase project, so new website releases and shared marketplace data appear in both places. An APK/AAB package is a separate Android build and is not produced by this PWA setup.
+
 ## Design requirements
 
 The approved BOZORCHA TJ reference screens are the source of truth for the visual identity: Tajik national ornament, green/white/red/gold palette, glossy 3D category icons, product feed, promotional panels, and five working bottom-navigation destinations. Improve polish and usability without replacing the approved composition.

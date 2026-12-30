@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { BottomNav } from "@/components/bottom-nav";
+import { MarketplaceTopBar } from "@/components/marketplace-topbar";
 import { ProductCard, type ProductCardData } from "@/components/product-card";
 import { getLatestProducts } from "@/lib/marketplace/products";
+import { getPublicStories } from "@/lib/marketplace/stores";
+import { PublicStories } from "@/components/public-stories";
 
 const categories = [
   { label: "Телефон", icon: "📱", href: "/catalog?category=phones" },
@@ -23,30 +26,13 @@ const demoProducts: ProductCardData[] = [
 ];
 
 export default async function HomePage() {
-  const liveProducts = await getLatestProducts();
+  const [liveProducts, stories] = await Promise.all([getLatestProducts(), getPublicStories()]);
   const visibleProducts = liveProducts.length ? liveProducts : demoProducts;
 
   return (
     <main className="market-shell">
-      <header className="site-header">
-        <div className="site-header__top">
-          <Link className="brand" href="/" aria-label="BOZORCHA TJ — саҳифаи асосӣ">
-            <span className="brand__mark" aria-hidden="true">🛍️</span>
-            <span><strong>BOZORCHA <em>TJ</em></strong><small>Бозори онлайни Тоҷикистон</small></span>
-          </Link>
-          <div className="header-actions">
-            <span className="header-flag" aria-label="Парчами Тоҷикистон">🇹🇯</span>
-            <Link className="icon-button" href="/settings" aria-label="Танзимот">⚙</Link>
-            <Link className="icon-button notification" href="/notifications" aria-label="Огоҳиномаҳо">♧</Link>
-          </div>
-        </div>
-        <div className="flag-ribbon"><span>✦</span><b>Бозори Тоҷикистон — ҳама чиз дар як ҷо</b><span>✦</span></div>
-        <form action="/catalog" className="search-bar">
-          <span aria-hidden="true">⌕</span>
-          <input aria-label="Ҷустуҷӯ дар бозор" name="q" placeholder="Ҷустуҷӯ дар бозор..." />
-          <button aria-label="Ҷустуҷӯ" type="submit">⌕</button>
-        </form>
-      </header>
+      <MarketplaceTopBar />
+      {stories.length ? <PublicStories stories={stories} title="Stories-и мағозаҳо" /> : null}
 
       <div className="home-layout">
         <section className="home-main">
