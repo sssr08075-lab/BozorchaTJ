@@ -3,6 +3,8 @@ import { BottomNav } from "@/components/bottom-nav";
 import { MarketplaceTopBar } from "@/components/marketplace-topbar";
 import { ProductCard, type ProductCardData } from "@/components/product-card";
 import { getLatestProducts } from "@/lib/marketplace/products";
+import { getPublicStories } from "@/lib/marketplace/stores";
+import { PublicStories } from "@/components/public-stories";
 
 const categories = [
   { label: "Телефон", icon: "📱", href: "/catalog?category=phones" },
@@ -24,12 +26,13 @@ const demoProducts: ProductCardData[] = [
 ];
 
 export default async function HomePage() {
-  const liveProducts = await getLatestProducts();
+  const [liveProducts, stories] = await Promise.all([getLatestProducts(), getPublicStories()]);
   const visibleProducts = liveProducts.length ? liveProducts : demoProducts;
 
   return (
     <main className="market-shell">
       <MarketplaceTopBar />
+      {stories.length ? <PublicStories stories={stories} title="Stories-и мағозаҳо" /> : null}
 
       <div className="home-layout">
         <section className="home-main">

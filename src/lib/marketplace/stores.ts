@@ -38,3 +38,34 @@ export async function getApprovedStore(identifier: string) {
     return null;
   }
 }
+
+
+export type PublicStory = {
+  story_id: string;
+  store_id: string;
+  store_name: string;
+  public_slug: string | null;
+  logo_url: string | null;
+  storage_path: string;
+  mime_type: string;
+  uploaded_at: string;
+  expires_at: string;
+  media_url: string;
+};
+
+export async function getPublicStories(storeId?: string): Promise<PublicStory[]> {
+  if (!hasSupabasePublicEnv()) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("list_public_bozorcha_stories", {
+      p_store_id: storeId ?? null,
+    });
+    if (error || !data) return [];
+    return data.map((story) => ({
+      ...story,
+      media_url: supabase.storage.from("product-photos").getPublicUrl(story.storage_path).data.publicUrl,
+    }));
+  } catch {
+    return [];
+  }
+}

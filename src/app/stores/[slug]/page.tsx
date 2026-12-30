@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { InnerPage } from "@/components/inner-page";
-import { getApprovedStore } from "@/lib/marketplace/stores";
+import { getApprovedStore, getPublicStories } from "@/lib/marketplace/stores";
+import { PublicStories } from "@/components/public-stories";
 
 function socialUrl(value: string, base: string) {
   return value.startsWith("http") ? value : `${base}${value.replace(/^@/, "")}`;
@@ -9,6 +10,7 @@ function socialUrl(value: string, base: string) {
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const store = await getApprovedStore(slug);
+  const stories = store ? await getPublicStories(store.id) : [];
 
   return (
     <InnerPage title={store?.name ?? "Мағоза"} description="Саҳифаи оммавии фурӯшанда дар BOZORCHA TJ." active="/catalog">
@@ -34,6 +36,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             </div>
           </div>
         </section>
+        {stories.length ? <PublicStories stories={stories} title="Stories-и ин мағоза" compact /> : null}
       ) : (
         <div className="empty-state"><span>🏪</span><h2>Мағоза ёфт нашуд</h2><p>Ин саҳифа вуҷуд надорад ё мағоза ҳоло тасдиқ нашудааст.</p><Link className="button button--green" href="/stores">Ҳамаи мағозаҳо →</Link></div>
       )}

@@ -327,6 +327,20 @@ export type Database = {
       current_staff_role: { Args: Record<PropertyKey, never>; Returns: string | null }
       get_owner_dashboard_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       get_seller_media_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      list_public_bozorcha_stories: {
+        Args: { p_store_id?: string | null }
+        Returns: {
+          story_id: string
+          store_id: string
+          store_name: string
+          public_slug: string | null
+          logo_url: string | null
+          storage_path: string
+          mime_type: string
+          uploaded_at: string
+          expires_at: string
+        }[]
+      }
       list_staff_members: { Args: Record<PropertyKey, never>; Returns: { user_id: string; email: string; role: string; active: boolean; created_at: string }[] }
       owner_manage_staff_by_email: { Args: { p_email: string; p_role: string; p_action: string }; Returns: Json }
       create_bozorcha_orders: { Args: { p_items: Json; p_shipping_address: string; p_buyer_phone: string }; Returns: Json }
